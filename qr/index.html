@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  ПОСТОЯННАЯ ССЫЛКА ДЛЯ QR-КОДА: https://furtex-xq.github.io/qr/
+  Чтобы QR-код вёл в другое место, поменяй адрес в строке  const TARGET = "...";
+  Больше ничего менять не нужно, сам QR-код остаётся прежним.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Переход…</title>
+<script>
+  const TARGET = "https://furtex-xq.github.io/";
+  location.replace(TARGET);
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#0b0d12;color:#e8eaf0}
+  a{color:#7aa2ff}
+</style>
+</head>
+<body>
+  <p>Переходим… <a id="go" href="/">Нажмите, если ничего не произошло</a></p>
+  <script>document.getElementById("go").href = TARGET;</script>
+</body>
+</html>
