@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:;Davyd;;;
+FN:Davyd (Ansaro Technologies)
+ORG:Ansaro Technologies
+TITLE:Founder
+URL:https://furtex-xq.github.io/
+URL;TYPE=Telegram:https://t.me/AnsaroDev
+URL;TYPE=Instagram:https://instagram.com/nochevvsky
+X-SOCIALPROFILE;TYPE=telegram:https://t.me/AnsaroDev
+X-SOCIALPROFILE;TYPE=instagram:https://instagram.com/nochevvsky
+NOTE:Telegram @AnsaroDev · Канал @AnsaroTechnologies · Instagram @nochevvsky
+END:VCARD
