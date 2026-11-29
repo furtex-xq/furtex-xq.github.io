@@ -103,7 +103,7 @@ uk: {
   "demo.hint.tm":"Це вебверсія справжнього застосунку з живими цінами. Відкривай монети, дивись графіки та індикатори. Новини оновлюються раз на годину. Графіки деяких рідкісних монет у браузері можуть не завантажитися, а сповіщення працюють лише в застосунку на телефоні.","demo.hint.py":"Це вебверсія справжнього застосунку. Читай розділи, проходь тести й запускай код на Python просто тут. Інтерфейс застосунку російською. Прогрес зберігається лише в цьому браузері.",
   "demo.hint.monko":"Це вебверсія справжнього застосунку з демо-даними. Додавай витрати, дивись статистику та бюджети. Сканер чеків, сповіщення й резервні копії працюють лише в застосунку на телефоні.",
   "try":"Спробувати онлайн","try.hint":"Без встановлення, просто в браузері","demo.hint.mfs":"Це справжній застосунок, а не відео. Натискай кнопки, розв’язуй приклади. Прогрес зберігається лише в цьому браузері.","demo.full":"Відкрити на весь екран","demo.close":"Закрити",
-  'nav.updates':'Оновлення','nav.contacts':'Контакти','u.apps':'Застосунки',
+  'nav.updates':'Оновлення','nav.nfc':'NFC-візитка','nav.contacts':'Контакти','u.apps':'Застосунки',
   
   'hero.title':'Застосунки, які <span class="grad">хочеться відкривати</span>',
   'hero.sub':'Ansaro Technologies створює Android-застосунки для грошей, крипти, навчання та швидкості думки. Обери застосунок, подивись, що він уміє, і встанови APK просто на телефон.',
@@ -269,7 +269,7 @@ en: {
   "demo.hint.tm":"This is the web version of the real app with live prices. Open coins, explore charts and indicators. News refreshes hourly. Charts for some rare coins may not load in a browser, and alerts only work in the phone app.","demo.hint.py":"This is the web version of the real app. Read chapters, take quizzes and run Python code right here. The app interface is in Russian. Progress is saved only in this browser.",
   "demo.hint.monko":"This is the web version of the real app with demo data. Add expenses, explore stats and budgets. Receipt scanning, notifications and backups only work in the phone app.",
   "try":"Try it online","try.hint":"No install, right in your browser","demo.hint.mfs":"This is the real app, not a video. Tap the buttons and solve problems. Progress is saved only in this browser.","demo.full":"Open full screen","demo.close":"Close",
-  'nav.updates':'Updates','nav.contacts':'Contacts','u.apps':'Apps',
+  'nav.updates':'Updates','nav.nfc':'NFC card','nav.contacts':'Contacts','u.apps':'Apps',
   
   'hero.title':'Apps you’ll <span class="grad">actually want to open</span>',
   'hero.sub':'Ansaro Technologies builds Android apps for money, crypto, learning and quick thinking. Pick an app, see what it can do and install the APK right on your phone.',
@@ -435,7 +435,7 @@ cs: {
   "demo.hint.tm":"Tohle je webová verze skutečné aplikace s živými cenami. Otevírej mince, prohlížej grafy a indikátory. Zprávy se obnovují každou hodinu. Grafy některých vzácných mincí se v prohlížeči nemusí načíst a upozornění fungují jen v aplikaci v telefonu.","demo.hint.py":"Tohle je webová verze skutečné aplikace. Čti kapitoly, dělej kvízy a spouštěj kód v Pythonu přímo tady. Rozhraní aplikace je v ruštině. Pokrok se ukládá jen v tomto prohlížeči.",
   "demo.hint.monko":"Tohle je webová verze skutečné aplikace s ukázkovými daty. Přidávej výdaje, prohlížej statistiky a rozpočty. Skenování účtenek, upozornění a zálohy fungují jen v aplikaci v telefonu.",
   "try":"Vyzkoušet online","try.hint":"Bez instalace, přímo v prohlížeči","demo.hint.mfs":"Tohle je skutečná aplikace, ne video. Klikej na tlačítka a počítej příklady. Pokrok se ukládá jen v tomto prohlížeči.","demo.full":"Otevřít na celou obrazovku","demo.close":"Zavřít",
-  'nav.updates':'Novinky','nav.contacts':'Kontakty','u.apps':'Aplikace',
+  'nav.updates':'Novinky','nav.nfc':'NFC vizitka','nav.contacts':'Kontakty','u.apps':'Aplikace',
   
   'hero.title':'Aplikace, které <span class="grad">budeš chtít otevírat</span>',
   'hero.sub':'Ansaro Technologies vytváří aplikace pro Android na peníze, kryptoměny, učení a rychlé myšlení. Vyber si aplikaci, podívej se, co umí, a nainstaluj APK přímo do telefonu.',

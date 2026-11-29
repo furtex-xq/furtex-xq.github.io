@@ -59,7 +59,7 @@ nav .bar{overflow:visible;display:flex;align-items:center;justify-content:space-
 .logo{font-family:Unbounded;font-weight:700;font-size:16px;display:flex;align-items:center;gap:11px;white-space:nowrap}
 .mk{width:30px;height:30px;border-radius:10px;background:var(--rainbow);display:grid;place-items:center;font-size:15px;color:#fff;font-weight:800;box-shadow:0 6px 20px -6px #8b5cf6}
 nav ul{display:flex;gap:2px;list-style:none;font-size:14px;font-weight:600;color:var(--muted)}
-nav ul a{padding:8px 12px;border-radius:12px;transition:.2s}
+nav ul a{padding:8px 7px;white-space:nowrap;border-radius:12px;transition:.2s}
 nav ul a:hover,nav ul a.cur{color:var(--text);background:var(--glass2)}
 .tools{display:flex;align-items:center;gap:6px}
 .ibtn{height:40px;min-width:40px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;border:1px solid var(--stroke2);background:var(--glass);transition:.2s}
@@ -76,6 +76,7 @@ nav ul a:hover,nav ul a.cur{color:var(--text);background:var(--glass2)}
 .theme-ico .sun{display:none}
 :root[data-theme="light"] .theme-ico .sun{display:block}:root[data-theme="light"] .theme-ico .moon{display:none}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .theme-ico .sun{display:block}:root:not([data-theme="dark"]) .theme-ico .moon{display:none}}
+@media(max-width:1240px){nav ul{font-size:13px}nav ul a{padding:8px 6px}.logo .tx{display:none}}
 @media(max-width:980px){nav ul{display:none}}
 @media(max-width:560px){.logo .tx{display:none}nav .bar{padding:0 8px 0 12px;height:56px}}
 
