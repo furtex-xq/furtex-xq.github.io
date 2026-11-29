@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+  ЛИЧНАЯ ВИЗИТКА: https://furtex-xq.github.io/card/
+  Не переименовывай папку card/, иначе карта перестанет открываться.
+  Контакты меняются в блоке ниже (CARD) и в файле card/contact.vcf (кнопка «Сохранить контакт»).
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Davyd · Ansaro Technologies</title>
+<meta name="description" content="Цифровая визитка Davyd, Ansaro Technologies: контакты, Telegram, Instagram и сайт.">
+<meta name="theme-color" content="#0a0718">
+<link rel="canonical" href="https://furtex-xq.github.io/card/">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Davyd · Ansaro Technologies">
+<meta property="og:description" content="Цифровая визитка: контакты, Telegram, Instagram и сайт.">
+<meta property="og:url" content="https://furtex-xq.github.io/card/">
+<meta property="og:image" content="https://furtex-xq.github.io/img/og.png?v=2">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0718; --text:#f5f3ff; --muted:#a9a3c9; --stroke:rgba(255,255,255,.1);
+  --card:linear-gradient(160deg,rgba(22,17,48,.92),rgba(12,9,28,.96));
+  --row:rgba(255,255,255,.05); --rowh:rgba(255,255,255,.09);
+  --rainbow:linear-gradient(100deg,#22d3ee,#8b5cf6 35%,#ec4899 65%,#fbbf24);
+  --btn:#f5f3ff; --btntx:#0a0718; color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f7f4ff; --text:#17122e; --muted:#5b5480; --stroke:rgba(40,25,110,.12);
+  --card:linear-gradient(160deg,rgba(255,255,255,.96),rgba(246,242,255,.98));
+  --row:rgba(40,25,110,.04); --rowh:rgba(40,25,110,.08);
+  --rainbow:linear-gradient(100deg,#0891b2,#7c3aed 35%,#db2777 65%,#d97706);
+  --btn:#17122e; --btntx:#ffffff; color-scheme:light;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f7f4ff; --text:#17122e; --muted:#5b5480; --stroke:rgba(40,25,110,.12);
+  --card:linear-gradient(160deg,rgba(255,255,255,.96),rgba(246,242,255,.98));
+  --row:rgba(40,25,110,.04); --rowh:rgba(40,25,110,.08);
+  --rainbow:linear-gradient(100deg,#0891b2,#7c3aed 35%,#db2777 65%,#d97706);
+  --btn:#17122e; --btntx:#ffffff; color-scheme:light;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(40% 35% at 20% 15%,rgba(139,92,246,.35),transparent 70%),radial-gradient(35% 30% at 85% 85%,rgba(236,72,153,.25),transparent 70%),radial-gradient(30% 30% at 80% 10%,rgba(34,211,238,.2),transparent 70%);z-index:-1;pointer-events:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--stroke);border-radius:28px;padding:28px 22px 22px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--rainbow)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:8px;font:700 13px Unbounded,sans-serif;letter-spacing:.02em;color:var(--muted)}
+.brand img{width:22px;height:22px;border-radius:6px}
+.langs{display:flex;gap:2px;background:var(--row);border-radius:999px;padding:3px}
+.langs button{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;color:var(--muted)}
+.langs button.on{background:var(--btn);color:var(--btntx)}
+.who{text-align:center}
+.ava{width:112px;height:112px;margin:0 auto 16px;border-radius:50%;padding:3px;background:var(--rainbow)}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--bg);display:block}
+h1{font:800 26px/1.15 Unbounded,sans-serif;letter-spacing:-.01em}
+.role{margin-top:6px;color:var(--muted);font-weight:600}
+.role b{background:var(--rainbow);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about{margin-top:12px;font-size:14.5px;color:var(--muted)}
+.save{margin:22px 0 14px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;border-radius:16px;background:var(--btn);color:var(--btntx);font-weight:800;font-size:16px;transition:transform .15s}
+.save:active{transform:scale(.98)}
+.save svg{width:20px;height:20px}
+.links{display:grid;gap:8px}
+.lnk{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:var(--row);border:1px solid var(--stroke);transition:background .15s}
+.lnk:hover{background:var(--rowh)}
+.lnk .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.lnk .ic svg{width:21px;height:21px}
+.lnk span{min-width:0;flex:1}
+.lnk b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk small{display:block;color:var(--muted);font-size:13px}
+.lnk .arr{flex:none;color:var(--muted)}
+.tg .ic{background:#229ED9}.ig .ic{background:linear-gradient(45deg,#f9a825,#e91e63 50%,#7b1fa2)}
+.web .ic{background:linear-gradient(135deg,#8b5cf6,#ec4899)}.tel .ic{background:#10b981}.mail .ic{background:#f59e0b}
+.foot{margin-top:18px;display:flex;justify-content:center;gap:16px;font-size:13px;color:var(--muted)}
+.foot a,.foot button{text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--btn);color:var(--btntx);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <a class="brand" href="/"><img src="/img/ansaro-logo.webp" alt="">Ansaro Technologies</a>
+    <div class="langs" id="langs">
+      <button data-lang="ru">RU</button><button data-lang="uk">UA</button><button data-lang="en">EN</button><button data-lang="cs">CZ</button>
+    </div>
+  </div>
+
+  <div class="who">
+    <div class="ava"><img id="photo" src="/img/ansaro-avatar.webp" alt="Davyd"></div>
+    <h1 id="name">Davyd</h1>
+    <p class="role"><span data-i="role">Основатель</span> · <b>Ansaro Technologies</b></p>
+    <p class="about" data-i="about">Делаю Android-приложения и сайты. Напиши, если есть идея или проект.</p>
+  </div>
+
+  <a class="save" href="contact.vcf" download="Davyd-Ansaro.vcf">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+    <span data-i="save">Сохранить контакт</span>
+  </a>
+
+  <div class="links" id="links"></div>
+
+  <div class="foot">
+    <button id="share" data-i="share">Поделиться</button>
+    <a href="/" data-i="site">Все приложения</a>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== КОНТАКТЫ НА ВИЗИТКЕ =====
+   Пустой адрес ("") — строка не показывается. Порядок здесь = порядок на карте. */
+const CARD = [
+  { type:'tg',   url:'https://t.me/AnsaroDev',          title:'@AnsaroDev',          sub:'tgMe' },
+  { type:'tg',   url:'https://t.me/AnsaroTechnologies', title:'@AnsaroTechnologies', sub:'tgCh' },
+  { type:'ig',   url:'https://instagram.com/nochevvsky', title:'@nochevvsky',        sub:'ig' },
+  { type:'web',  url:'https://furtex-xq.github.io/',    title:'furtex-xq.github.io', sub:'web' },
+  { type:'tel',  url:'', title:'', sub:'tel' },   // например url:'tel:+420123456789', title:'+420 123 456 789'
+  { type:'mail', url:'', title:'', sub:'mail' },  // например url:'mailto:hello@example.com', title:'hello@example.com'
+];
+
+const T = {
+  ru:{role:'Основатель',about:'Делаю Android-приложения и сайты. Напиши, если есть идея или проект.',save:'Сохранить контакт',share:'Поделиться',site:'Все приложения',tgMe:'Telegram · написать лично',tgCh:'Telegram-канал студии',ig:'Instagram',web:'Сайт и приложения',tel:'Позвонить',mail:'Почта',copied:'Ссылка скопирована'},
+  uk:{role:'Засновник',about:'Роблю Android-застосунки та сайти. Напиши, якщо є ідея чи проєкт.',save:'Зберегти контакт',share:'Поділитися',site:'Усі застосунки',tgMe:'Telegram · написати особисто',tgCh:'Telegram-канал студії',ig:'Instagram',web:'Сайт і застосунки',tel:'Зателефонувати',mail:'Пошта',copied:'Посилання скопійовано'},
+  en:{role:'Founder',about:'I build Android apps and websites. Message me if you have an idea or a project.',save:'Save contact',share:'Share',site:'All apps',tgMe:'Telegram · message me',tgCh:'Studio Telegram channel',ig:'Instagram',web:'Website and apps',tel:'Call',mail:'Email',copied:'Link copied'},
+  cs:{role:'Zakladatel',about:'Dělám aplikace pro Android a weby. Napiš mi, pokud máš nápad nebo projekt.',save:'Uložit kontakt',share:'Sdílet',site:'Všechny aplikace',tgMe:'Telegram · napiš mi',tgCh:'Telegram kanál studia',ig:'Instagram',web:'Web a aplikace',tel:'Zavolat',mail:'E-mail',copied:'Odkaz zkopírován'},
+};
+const ICON = {
+  tg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2l-4.7-1.5c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></svg>',
+  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+};
+const store = { get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}} };
+function detect(){
+  const s = store.get('lang'); if (s && T[s]) return s;
+  for (const l of navigator.languages || [navigator.language || '']) {
+    const c = l.slice(0,2).toLowerCase();
+    if (c==='uk') return 'uk'; if (c==='cs'||c==='sk') return 'cs'; if (c==='ru'||c==='be') return 'ru'; if (c==='en') return 'en';
+  }
+  return 'en';
+}
+let lang = detect();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t[el.dataset.i]; });
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  document.getElementById('links').innerHTML = CARD.filter(c => c.url).map(c => {
+    const ext = /^https?:/.test(c.url) ? ' target="_blank" rel="noopener"' : '';
+    return `<a class="lnk ${c.type}" href="${esc(c.url)}"${ext}><i class="ic">${ICON[c.type]}</i><span><b>${esc(c.title)}</b><small>${esc(t[c.sub] || c.sub)}</small></span><i class="arr">→</i></a>`;
+  }).join('');
+}
+document.querySelectorAll('#langs button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); render(); }));
+const toast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1800); };
+document.getElementById('share').addEventListener('click', async () => {
+  const url = 'https://furtex-xq.github.io/card/';
+  if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); toast(T[lang].copied); } catch (e) { prompt('', url); }
+});
+render();
+</script>
+</body>
+</html>

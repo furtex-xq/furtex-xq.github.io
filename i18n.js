@@ -1,6 +1,7 @@
 // Переводы сайта. Русский текст берётся прямо из HTML, здесь только то, чего в HTML нет (подписи слайдов).
 window.I18N = {
 ru: {
+  "nf.title":"NFC-карточки для отзывов",
   'kr.s1':'Главный экран и защита хранилища','kr.s2':'Каталог из 3498 сервисов','kr.s3':'Запись с логином и паролем','kr.s4':'Банковская карта','kr.s5':'Генератор паролей','kr.s6':'Аудит безопасности','kr.s7':'Настройки: тема, цвет и язык',
   'tm.s1':'Обзор рынка','tm.s2':'График с индикаторами','tm.s3':'Все монеты','tm.s4':'Тепловая карта','tm.s5':'Новости с переводом','tm.s6':'Инструменты',
   'mfs.s1':'Главная: награды и уровни','mfs.s2':'Спринт: считай быстрее таймера','mfs.s3':'Режимы, учебник и Путь','mfs.s4':'Знакомство с приложением',
@@ -10,6 +11,7 @@ ru: {
 },
 
 uk: {
+  "nf.title":"NFC-картки для відгуків","nf.order":"Замовити","nf.kicker":"Для бізнесу","nf.h1":"NFC-картки","nf.h1b":"для відгуків у Google","nf.sub":"Клієнт підносить телефон до картки, і в нього одразу відкривається вікно відгуку про ваш бізнес у Google Картах. Без QR-кодів, застосунків і пошуку.","nf.orderTg":"Замовити в Telegram","nf.howBtn":"Як це працює","nf.priceL":"Ціна:","nf.price":"уточнюйте в Telegram","nf.tap":"Торкнись телефоном","nf.howK":"3 кроки","nf.howT":"Як це працює","nf.s1t":"Ви надсилаєте назву бізнесу","nf.s1":"Ми знаходимо ваш профіль у Google Картах і записуємо в картку посилання прямо на відгук.","nf.s2t":"Ставите картку на видне місце","nf.s2":"Біля каси, на столику, на рецепції або біля виходу. Там, де клієнт уже задоволений.","nf.s3t":"Клієнт торкається телефоном","nf.s3":"Відкривається вікно з п’ятьма зірками. Залишити відгук займає 20 секунд.","nf.whyK":"Чому це зручно","nf.whyT":"Більше відгуків без зайвих прохань","nf.b1t":"Більше відгуків","nf.b1":"Клієнту не треба шукати вас у картах. Один дотик, і відгук готовий.","nf.b2t":"iPhone і Android","nf.b2":"Працює на сучасних смартфонах з NFC, нічого встановлювати не потрібно.","nf.b3t":"Без батарейок","nf.b3":"Картку не треба заряджати чи підключати. Поклав і працює.","nf.b4t":"Можна переналаштувати","nf.b4":"Змінили адресу чи профіль? Посилання в картці можна переписати.","nf.forK":"Кому підходить","nf.forT":"Будь-якому бізнесу з відгуками в Google Картах","nf.f1":"☕ Кафе й ресторани","nf.f2":"💇 Салони й барбершопи","nf.f3":"🛍️ Магазини","nf.f4":"🔧 Автосервіси","nf.f5":"🏨 Готелі й хостели","nf.f6":"🦷 Клініки","nf.f7":"🏋️ Фітнес-клуби","nf.oT":"Замовте картку для свого бізнесу","nf.oP":"Напишіть у Telegram назву бізнесу і скільки карток потрібно. Ми налаштуємо їх під ваш профіль і розповімо про доставку.","nf.tm":"Google і Google Карти є товарними знаками Google LLC. Ansaro Technologies не пов’язана з Google.",
   "gp.soon":"Незабаром у Google Play",
   "privacy":"Політика конфіденційності",
   "mfs.n101":"Велике оновлення: мініігри, нові навчальні режими та інструменти для батьків.",
@@ -103,7 +105,7 @@ uk: {
   "demo.hint.tm":"Це вебверсія справжнього застосунку з живими цінами. Відкривай монети, дивись графіки та індикатори. Новини оновлюються раз на годину. Графіки деяких рідкісних монет у браузері можуть не завантажитися, а сповіщення працюють лише в застосунку на телефоні.","demo.hint.py":"Це вебверсія справжнього застосунку. Читай розділи, проходь тести й запускай код на Python просто тут. Інтерфейс застосунку російською. Прогрес зберігається лише в цьому браузері.",
   "demo.hint.monko":"Це вебверсія справжнього застосунку з демо-даними. Додавай витрати, дивись статистику та бюджети. Сканер чеків, сповіщення й резервні копії працюють лише в застосунку на телефоні.",
   "try":"Спробувати онлайн","try.hint":"Без встановлення, просто в браузері","demo.hint.mfs":"Це справжній застосунок, а не відео. Натискай кнопки, розв’язуй приклади. Прогрес зберігається лише в цьому браузері.","demo.full":"Відкрити на весь екран","demo.close":"Закрити",
-  'nav.updates':'Оновлення','nav.nfc':'NFC-візитка','nav.contacts':'Контакти','u.apps':'Застосунки',
+  'nav.updates':'Оновлення','nav.nfc':'NFC-картки','nav.contacts':'Контакти','u.apps':'Застосунки',
   
   'hero.title':'Застосунки, які <span class="grad">хочеться відкривати</span>',
   'hero.sub':'Ansaro Technologies створює Android-застосунки для грошей, крипти, навчання та швидкості думки. Обери застосунок, подивись, що він уміє, і встанови APK просто на телефон.',
@@ -176,6 +178,7 @@ uk: {
 },
 
 en: {
+  "nf.title":"NFC review cards","nf.order":"Order","nf.kicker":"For business","nf.h1":"NFC cards","nf.h1b":"for Google reviews","nf.sub":"A customer taps their phone on the card and the review window for your business in Google Maps opens right away. No QR codes, apps or searching.","nf.orderTg":"Order on Telegram","nf.howBtn":"How it works","nf.priceL":"Price:","nf.price":"ask on Telegram","nf.tap":"Tap with your phone","nf.howK":"3 steps","nf.howT":"How it works","nf.s1t":"You send us your business name","nf.s1":"We find your Google Maps profile and write a direct review link to the card.","nf.s2t":"Put the card where people see it","nf.s2":"At the till, on a table, at reception or by the exit. Where customers are already happy.","nf.s3t":"The customer taps their phone","nf.s3":"A window with five stars opens. Leaving a review takes 20 seconds.","nf.whyK":"Why it works","nf.whyT":"More reviews without asking twice","nf.b1t":"More reviews","nf.b1":"Customers don’t have to search for you on the map. One tap and the review is done.","nf.b2t":"iPhone and Android","nf.b2":"Works on modern smartphones with NFC, nothing to install.","nf.b3t":"No batteries","nf.b3":"No charging or wiring. Put it down and it works.","nf.b4t":"Can be reconfigured","nf.b4":"New address or profile? The link on the card can be rewritten.","nf.forK":"Who it’s for","nf.forT":"Any business with Google Maps reviews","nf.f1":"☕ Cafés and restaurants","nf.f2":"💇 Salons and barbershops","nf.f3":"🛍️ Shops","nf.f4":"🔧 Car services","nf.f5":"🏨 Hotels and hostels","nf.f6":"🦷 Clinics","nf.f7":"🏋️ Gyms","nf.oT":"Order a card for your business","nf.oP":"Message us on Telegram with your business name and how many cards you need. We’ll set them up for your profile and tell you about delivery.","nf.tm":"Google and Google Maps are trademarks of Google LLC. Ansaro Technologies is not affiliated with Google.",
   "gp.soon":"Coming soon to Google Play",
   "privacy":"Privacy policy",
   "mfs.n101":"A big update: mini-games, new study modes and tools for parents.",
@@ -269,7 +272,7 @@ en: {
   "demo.hint.tm":"This is the web version of the real app with live prices. Open coins, explore charts and indicators. News refreshes hourly. Charts for some rare coins may not load in a browser, and alerts only work in the phone app.","demo.hint.py":"This is the web version of the real app. Read chapters, take quizzes and run Python code right here. The app interface is in Russian. Progress is saved only in this browser.",
   "demo.hint.monko":"This is the web version of the real app with demo data. Add expenses, explore stats and budgets. Receipt scanning, notifications and backups only work in the phone app.",
   "try":"Try it online","try.hint":"No install, right in your browser","demo.hint.mfs":"This is the real app, not a video. Tap the buttons and solve problems. Progress is saved only in this browser.","demo.full":"Open full screen","demo.close":"Close",
-  'nav.updates':'Updates','nav.nfc':'NFC card','nav.contacts':'Contacts','u.apps':'Apps',
+  'nav.updates':'Updates','nav.nfc':'NFC cards','nav.contacts':'Contacts','u.apps':'Apps',
   
   'hero.title':'Apps you’ll <span class="grad">actually want to open</span>',
   'hero.sub':'Ansaro Technologies builds Android apps for money, crypto, learning and quick thinking. Pick an app, see what it can do and install the APK right on your phone.',
@@ -342,6 +345,7 @@ en: {
 },
 
 cs: {
+  "nf.title":"NFC karty pro recenze","nf.order":"Objednat","nf.kicker":"Pro firmy","nf.h1":"NFC karty","nf.h1b":"pro recenze na Googlu","nf.sub":"Zákazník přiloží telefon ke kartě a hned se mu otevře okno recenze vaší firmy v Mapách Google. Bez QR kódů, aplikací a hledání.","nf.orderTg":"Objednat přes Telegram","nf.howBtn":"Jak to funguje","nf.priceL":"Cena:","nf.price":"zeptejte se na Telegramu","nf.tap":"Přilož telefon","nf.howK":"3 kroky","nf.howT":"Jak to funguje","nf.s1t":"Pošlete nám název firmy","nf.s1":"Najdeme váš profil v Mapách Google a zapíšeme do karty přímý odkaz na recenzi.","nf.s2t":"Kartu dáte na viditelné místo","nf.s2":"K pokladně, na stůl, na recepci nebo k východu. Tam, kde je zákazník spokojený.","nf.s3t":"Zákazník přiloží telefon","nf.s3":"Otevře se okno s pěti hvězdami. Napsat recenzi zabere 20 sekund.","nf.whyK":"Proč je to pohodlné","nf.whyT":"Víc recenzí bez opakovaného prošení","nf.b1t":"Víc recenzí","nf.b1":"Zákazník vás nemusí hledat v mapách. Jeden dotek a recenze je hotová.","nf.b2t":"iPhone i Android","nf.b2":"Funguje na moderních telefonech s NFC, nic se neinstaluje.","nf.b3t":"Bez baterií","nf.b3":"Kartu není třeba nabíjet ani zapojovat. Položíte a funguje.","nf.b4t":"Lze přenastavit","nf.b4":"Změnila se adresa nebo profil? Odkaz v kartě se dá přepsat.","nf.forK":"Pro koho","nf.forT":"Pro každou firmu s recenzemi v Mapách Google","nf.f1":"☕ Kavárny a restaurace","nf.f2":"💇 Salony a barbershopy","nf.f3":"🛍️ Obchody","nf.f4":"🔧 Autoservisy","nf.f5":"🏨 Hotely a hostely","nf.f6":"🦷 Kliniky","nf.f7":"🏋️ Fitness centra","nf.oT":"Objednejte kartu pro svou firmu","nf.oP":"Napište nám na Telegram název firmy a kolik karet potřebujete. Nastavíme je na váš profil a domluvíme doručení.","nf.tm":"Google a Mapy Google jsou ochranné známky společnosti Google LLC. Ansaro Technologies není s Googlem spojena.",
   "gp.soon":"Brzy na Google Play",
   "privacy":"Zásady ochrany soukromí",
   "mfs.n101":"Velká aktualizace: minihry, nové studijní režimy a nástroje pro rodiče.",
@@ -435,7 +439,7 @@ cs: {
   "demo.hint.tm":"Tohle je webová verze skutečné aplikace s živými cenami. Otevírej mince, prohlížej grafy a indikátory. Zprávy se obnovují každou hodinu. Grafy některých vzácných mincí se v prohlížeči nemusí načíst a upozornění fungují jen v aplikaci v telefonu.","demo.hint.py":"Tohle je webová verze skutečné aplikace. Čti kapitoly, dělej kvízy a spouštěj kód v Pythonu přímo tady. Rozhraní aplikace je v ruštině. Pokrok se ukládá jen v tomto prohlížeči.",
   "demo.hint.monko":"Tohle je webová verze skutečné aplikace s ukázkovými daty. Přidávej výdaje, prohlížej statistiky a rozpočty. Skenování účtenek, upozornění a zálohy fungují jen v aplikaci v telefonu.",
   "try":"Vyzkoušet online","try.hint":"Bez instalace, přímo v prohlížeči","demo.hint.mfs":"Tohle je skutečná aplikace, ne video. Klikej na tlačítka a počítej příklady. Pokrok se ukládá jen v tomto prohlížeči.","demo.full":"Otevřít na celou obrazovku","demo.close":"Zavřít",
-  'nav.updates':'Novinky','nav.nfc':'NFC vizitka','nav.contacts':'Kontakty','u.apps':'Aplikace',
+  'nav.updates':'Novinky','nav.nfc':'NFC karty','nav.contacts':'Kontakty','u.apps':'Aplikace',
   
   'hero.title':'Aplikace, které <span class="grad">budeš chtít otevírat</span>',
   'hero.sub':'Ansaro Technologies vytváří aplikace pro Android na peníze, kryptoměny, učení a rychlé myšlení. Vyber si aplikaci, podívej se, co umí, a nainstaluj APK přímo do telefonu.',
