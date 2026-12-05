@@ -1,0 +1,1561 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" >
+
+	<channel>
+		<title>INCRYPTED</title>
+		<atom:link href="https://incrypted.com/ua/feed/" rel="self" type="application/rss+xml" />
+		<link>https://incrypted.com/ua/</link>
+		<description>Все о Блокчейн и Криптовалютах</description>
+		<lastBuildDate>Sat, 05 Dec 2026 08:55:17 +0000</lastBuildDate>
+		<language>uk</language>
+		<sy:updatePeriod>
+			hourly		</sy:updatePeriod>
+		<sy:updateFrequency>
+			1		</sy:updateFrequency>
+		<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://incrypted.com/wp-content/uploads/2023/07/cropped-incrypted_icon-32x32.png</url>
+	<title>INCRYPTED</title>
+	<link>https://incrypted.com/ua/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+			<item>
+				<title>Про квантову загрозу для криптовалют, майбутнє ШІ та Web3 — інтерв’ю зі співзасновником NEAR Іллею Полосухіним</title>
+				<link>https://incrypted.com/ua/intervyu-zi-spivzasnovnykom-near-illeyu-polosukhinym/</link>
+				
+				<dc:creator>
+					<![CDATA[Ivan Pavlovskyy]]>
+				</dc:creator>
+				<pubDate>Sat, 05 Dec 2026 10:00:00 +0000</pubDate>
+						<category><![CDATA[Інтерв'ю]]></category>
+		<category><![CDATA[Статті]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=408933</guid>
+
+									<description>
+						<![CDATA[<p>Останнім часом дискусія про загрози, які квантові обчислення та штучний інтелект становлять для сучасних криптографічних алгоритмів, вийшла на новий рівень. Американські відомства та найбільші технологічні компанії закликали прискорити перехід на постквантову криптографію, а в криптоіндустрії знову заговорили про безпеку цифрових активів і готовність блокчейнів до потенційних загроз. В інтерв’ю Incrypted співзасновник NEAR Protocol і CEO [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/intervyu-zi-spivzasnovnykom-near-illeyu-polosukhinym/">Про квантову загрозу для криптовалют, майбутнє ШІ та Web3 — інтерв’ю зі співзасновником NEAR Іллею Полосухіним</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+
+    
+        <div class="post-accordion-wrapper">
+            <div class="faq-row faq-row-in-article">
+                <button itemprop="name" class="accordion accordion-in-article">
+                    В цій статті:
+                </button>
+
+
+                <div class="accordion-content">
+                    <div itemprop="text">
+                                                <p><a class="incrypted-anchor-slide" href="#1">• На порозі постквантової епохи</a></p>
+                                                <p><a class="incrypted-anchor-slide" href="#2">• Про економіку ШІ-агентів</a></p>
+                                                <p><a class="incrypted-anchor-slide" href="#3">• Межі приватності та децентралізації</a></p>
+                                            </div>
+                </div>
+            </div>
+            <style> .post-accordion-wrapper .accordion-content {
+                    max-height: 0;
+                    overflow: hidden;
+                }
+            </style>
+
+            
+        </div>
+
+    
+
+    
+
+
+
+<p class="wp-block-paragraph">Останнім часом дискусія про загрози, які квантові обчислення та штучний інтелект становлять для сучасних криптографічних алгоритмів, <a href="https://incrypted.com/ua/openai-google-ta-inshi-tekhnohihanty-zaklykaly-pryskoryty-perekhid-na-postkvantovu-kryptohrafiyu/">вийшла на новий рівень</a>. Американські відомства та найбільші технологічні компанії закликали прискорити перехід на постквантову криптографію, а в криптоіндустрії знову заговорили про безпеку цифрових активів і готовність блокчейнів до потенційних загроз.</p>
+
+
+
+<p class="wp-block-paragraph">В інтерв’ю Incrypted співзасновник NEAR Protocol і CEO NEAR Foundation Ілля Полосухін розповів про природу цих ризиків, постквантовий захист NEAR і перспективи інтеграції ШІ з блокчейном та розвитку NEAR Intents.</p>
+
+
+
+<p class="wp-block-paragraph">Редакція Incrypted підготувала текстову версію розмови. Повне інтерв’ю дивіться на нашому YouTube-каналі.&nbsp;</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<div class="epyt-video-wrapper"><iframe  id="_ytid_28211"  width="640" height="360"  data-origwidth="640" data-origheight="360" src="https://www.youtube.com/embed/sl3eQsaJCpA?enablejsapi=1&#038;autoplay=0&#038;cc_load_policy=0&#038;cc_lang_pref=&#038;iv_load_policy=1&#038;loop=0&#038;rel=0&#038;fs=1&#038;playsinline=0&#038;autohide=2&#038;theme=dark&#038;color=red&#038;controls=1&#038;disablekb=0&#038;" class="__youtube_prefs__  epyt-is-override  no-lazyload" title="YouTube player"  allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen data-no-lazy="1" data-skipgform_ajax_framebjll=""></iframe></div>
+</div></figure>
+
+
+
+<div id="1" class="wp-block-getwid-section anchored-heading getwid-section-content-full-width"><div class="wp-block-getwid-section__wrapper getwid-padding-top-none getwid-padding-bottom-none getwid-padding-left-none getwid-padding-right-none"><div class="wp-block-getwid-section__inner-wrapper"><div class="wp-block-getwid-section__background-holder"><div class="wp-block-getwid-section__background"></div><div class="wp-block-getwid-section__foreground"></div></div><div class="wp-block-getwid-section__content"><div class="wp-block-getwid-section__inner-content">
+<h2 class="wp-block-heading"><strong>На порозі постквантової епохи</strong></h2>
+
+
+
+<h4 class="wp-block-heading"><strong>Давай почнемо з найактуальнішого. АНБ випускає попередження про квантову загрозу, згодом Amazon, Apple, Google, Microsoft, OpenAI, Anthropic і Oracle підтримують заклик прискорити перехід на постквантову криптографію. Що ти про все це думаєш?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Тут питання не в квантовій тривозі, а в ШІ-тривозі. За останні три-чотири місяці ми бачимо прискорення в просуванні математики загалом завдяки тому, що штучний інтелект натренований на розв’язання математичних задач. Відповідно, усі складні задачі, які раніше вимагали десятиліть роботи дуже розумних людей, зараз починають розв’язуватися моделями за якісь години або дні.</p>
+
+
+
+<p class="wp-block-paragraph">Через це всі припущення щодо складності цих задач опиняються під питанням. І, відповідно, циркулюють припущення про те, що для стандартної криптографії, тієї, яка зараз використовується повсюдно, були знайдені якісь операції, які дозволять суттєво прискорити знаходження, наприклад, приватного ключа за публічним ключем. І це те, що зараз створює паніку.</p>
+
+
+
+<p class="wp-block-paragraph">З одного боку, жодного конкретного доказу поки немає. Але при цьому зрозуміло, що просування йде. Сам факт того, що є алгоритм для квантового комп’ютера&#8230; Якщо є алгоритм для квантового комп’ютера і, можливо, є якісь алгоритми, які на класичному комп’ютері дозволяють отримати ті самі властивості, тоді, можливо, математика квантових комп’ютерів не потребує квантових комп’ютерів. Саме це зараз і обговорюється.</p>
+
+
+
+<p class="wp-block-paragraph">Це не підтверджено.</p>
+
+
+
+<p class="wp-block-paragraph">Минулого тижня у нас був слух, що Anthropic зламала постквантову криптографію, на яку всі збираються переходити. У нашому випадку ми вже на неї перейшли, тому це було особливо цікаво.</p>
+
+
+
+        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/"><img fetchpriority="high" decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-380x235.png" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-380x235.png 380w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-300x185.png 300w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-1024x630.png 1024w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-768x473.png 768w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-600x369.png 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/">
+                                            Експерти оцінили загрозу для біткоїна на тлі закликів перейти на постквантову криптографію                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>03.12.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        
+
+
+
+<h4 class="wp-block-heading"><strong>Наскільки небезпечна ця загроза, наскільки паніка виправдана?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Найімовірніше, паніка не виправдана. Паніка взагалі ніколи не виправдана, бо вона нічого не вирішує. Те, що потрібно переходити на постквантові алгоритми, було зрозуміло. Ми, наприклад, уже <a href="https://incrypted.com/ua/near-protocol-vprovadyt-postkvantovu-kryptografiju-vzhe-tsogo-misjatsja/">вивели в мейннет</a> постквантові підписи (підписи ML-DSA).</p>
+
+
+
+<p class="wp-block-paragraph">Є кілька цікавих точок зору.</p>
+
+
+
+<p class="wp-block-paragraph">Якщо дивитися з точки зору держави, наприклад, АНБ та інших агентств, сам факт того, що всі ці речі настільки близько і є непередбачуваність, створює дуже конкретну загрозу.</p>
+
+
+
+<p class="wp-block-paragraph">Навіть якщо йдеться про три-чотири роки, загроза, яка вже існує, стосується шифрування. Багато браузерів і сайтів уже перейшли на підтримку постквантових алгоритмів. Але якщо ти думаєш, що всі держслужби вже замінили старий софт, то цього ще не сталося.</p>
+
+
+
+<p class="wp-block-paragraph">З точки зору АНБ, це дуже правильний хід — сказати всім, що вже час переходити, бо все, що зараз зашифровано, хтось уже може збирати. І потім зможе це дешифрувати, коли з’являться алгоритми.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Ти сказав про ML-DSA. Захист добровільний, правильно? Тобто акаунт захищений, лише якщо користувач додав новий ключ. І після ось цієї заяви від усіх ІІ-компаній, Apple і Google, ти написав, що можна змінити ключ за один клік. Це без перенесення активів і виходу зі стейкінгу. Де саме цей клік і чи не плануєте ви зробити це за замовчуванням для всіх?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Зараз це особливо легко робиться в Meteor Wallet. Раніше ми рекомендували всім перейти, якщо люди не використовують свої акаунти дуже часто. Зрозуміло, що постквантова криптографія повільніша, тому є певні додаткові витрати.</p>
+
+
+
+<p class="wp-block-paragraph">NEAR — дуже дешевий блокчейн, тому ці витрати не надто великі. Але якщо хтось використовує акаунт постійно, то до сьогоднішнього дня ми не рекомендували переходити.</p>
+
+
+
+<p class="wp-block-paragraph">Зараз ми обговорюємо, чи не запропонувати зробити це за замовчуванням.</p>
+
+
+
+<p class="wp-block-paragraph">Проблема в тому, що багато хто, наприклад, кастодіани на кшталт Anchorage, BitGo і так далі, зараз усе ще не підтримують постквантову криптографію. Потрібно, щоб усі такі сервіси, якими люди користуються, теж почали її підтримувати. Те, що протокол підтримує, — це добре. Далі вся екосистема має підтримувати. Зараз це некастодіальні гаманці та застосунки навколо цього.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Виходить, акаунт може бути захищений, але мережа — ні, так?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Ми досліджуємо різні підходи, щоб і далі підтримувати високу швидкість блоків і велику кількість валідаторів. ML-DSA справді для цього важка. Є Falcon, є ще кілька примітивів, які команда розглядала. Зрозуміло, що якщо загроза наближається, то це можна прискорити.</p>
+
+
+
+<p class="wp-block-paragraph">У нас 100 млн акаунтів. Щоб користувачі змінили свої ключі, щось зробили, знадобиться багато часу. Якщо потрібно викотити нову версію з валідаторами, то це можна зробити досить швидко.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>А якщо під загрозою опиняться ґратки? ML-DSA побудована на ґратках. Є чутки, що під загрозою може бути й ґраткова криптографія, а в липні за допомогою ШІ зламали припущення ґраткової схеми HAWK.</strong></h4>
+
+
+
+<h4 class="wp-block-heading"><strong>Чи є план Б, наприклад, схеми на хешах?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Так, ми теж збираємося додати схеми на хешах як альтернативний варіант. І загалом з універсальними акаунтами ідея в тому, що ти можеш туди хоч три різні криптографічні схеми запхати й сказати, що потрібно, щоб усі три пройшли, аби з моїм акаунтом можна було щось зробити.</p>
+
+
+
+<p class="wp-block-paragraph">Проблема з криптографією на хешах у тому, що вона ще більша й ще повільніша.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Дивись, є гостре питання. NEAR каже, що через Chain Signatures користувач може захистити активи в більш ніж 30 мережах своїм постквантовим акаунтом. Але транзакції з NEAR в інші мережі підписує MPC-мережа, а її пороговий підпис працює на ECDSA — на еліптичних кривих. За словами команди, постквантовий пороговий підпис далеко не зрілий, кандидатів на рішення немає, строку теж немає, мінімум більше року. Тож питання: чи захищені сьогодні біткоїн і ефір, які зберігаються через NEAR?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Ідея така. Ти можеш захищати свій акаунт і все, що твій акаунт тримає в NEAR. Далі NEAR тримає активи в мережах біткоїна, Ethereum і так далі. Дійсно, ті активи контролюються за допомогою еліптичних кривих.</p>
+
+
+
+<p class="wp-block-paragraph">Якщо еліптичні криві буде зламано до того, як біткоїн, Ethereum і так далі впровадять підтримку постквантової криптографії, то, зрозуміло, це не працює. У будь-якому разі біткоїн і Ethereum виявляться зламаними.</p>
+
+
+
+<p class="wp-block-paragraph">Найімовірніше, буде якийсь процес відновлення. Це не так, що все зламали і біткоїна більше немає.</p>
+
+
+
+<p class="wp-block-paragraph">Якщо вони все-таки перейдуть на постквантову криптографію, то наше завдання буде перейти й підтримати її в той момент, коли біткоїн і Ethereum перейдуть. Користувачам не потрібно буде вживати якихось дій.</p>
+
+
+
+<p class="wp-block-paragraph">Тобто ідея в тому, що ми як мережа, як розробники протоколу беремо на себе необхідність розбиратися, до чого зрештою прийдуть біткоїн, Ethereum, Solana і так далі, і займатися цим процесом переходу або відновлення. Замість того щоб кожен користувач моніторив три мережі, п’ять мереж, десять мереж, усі активи на них і так далі.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>А ось цей реєстр відновлення після «Дня Q» для мереж без постквантових ключів — він рятує старі біткоїн-гаманці чи ні?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Знову ж таки, там потрібна якась дія від користувача.</p>
+
+
+
+<p class="wp-block-paragraph">Ідея в тому, що зараз усі, хто користується, зокрема, NEAR Intents, залишають посилання на свій поточний гаманець, і до нього можна додати постквантовий ключ.</p>
+
+
+
+<p class="wp-block-paragraph">Це створює реєстр: ось мій біткоїн-гаманець, мій Ethereum-гаманець, мій Solana-гаманець і ось, наприклад, ключ ML-DSA або навіть ключ на основі хешів, яким я користуватимуся.</p>
+
+
+
+<p class="wp-block-paragraph">Якщо щось зламається пізніше, то на той момент уже буде відомо, що цей користувач був і в нього були такі ключі.</p>
+
+
+
+        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/naskilky-realnoju-je-kvantova-zagroza/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/06/q-4-380x235.jpg" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/06/q-4-380x235.jpg 380w, https://incrypted.com/wp-content/uploads/2026/06/q-4-300x185.jpg 300w, https://incrypted.com/wp-content/uploads/2026/06/q-4-1024x630.jpg 1024w, https://incrypted.com/wp-content/uploads/2026/06/q-4-768x473.jpg 768w, https://incrypted.com/wp-content/uploads/2026/06/q-4-600x369.jpg 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/naskilky-realnoju-je-kvantova-zagroza/">
+                                            На порозі «Дня Q»: наскільки реальною є квантова загроза для криптоіндустрії?                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>02.06.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/naskilky-realnoju-je-kvantova-zagroza/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        
+</div></div></div></div></div>
+
+
+
+<div id="2" class="wp-block-getwid-section anchored-heading getwid-section-content-full-width"><div class="wp-block-getwid-section__wrapper getwid-padding-top-none getwid-padding-bottom-none getwid-padding-left-none getwid-padding-right-none"><div class="wp-block-getwid-section__inner-wrapper"><div class="wp-block-getwid-section__background-holder"><div class="wp-block-getwid-section__background"></div><div class="wp-block-getwid-section__foreground"></div></div><div class="wp-block-getwid-section__content"><div class="wp-block-getwid-section__inner-content">
+<h2 class="wp-block-heading"><strong>Про економіку ШІ-агентів</strong></h2>
+
+
+
+<h4 class="wp-block-heading"><strong>Ти один із засновників технології, яка запустила бум ШІ. Дивлячись на те, на що зараз перетворюється індустрія, ти більше натхнений цим чи насторожений?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Знаєш, коли я був підлітком, я думав: от у нас буде ШІ, який дасть нам надлюдські можливості. Ну от зараз він у нас є. Зрозуміло, що є різні ризики, загрози тощо, але коли їх не було?</p>
+
+
+
+<p class="wp-block-paragraph">Людям потрібно трохи менше панікувати й більше робити.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Навіщо ШІ-агенту взагалі потрібен блокчейн, якщо, умовно кажучи, він може платити звичайною банківською карткою?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">По-перше, банки самі переходять на використання блокчейна, і я думаю, що, можливо, те, що зараз відбувається, зокрема це прискорить.</p>
+
+
+
+<p class="wp-block-paragraph">Я б почав із того, що всі фінансові організації переходять на блокчейн через безпеку та простоту інтеграції.</p>
+
+
+
+<p class="wp-block-paragraph">Другий пункт: справді, ти можеш через API використовувати кредитну картку, і в багатьох випадках це розв’язує проблему. Але де це не розв’язує проблеми і де, я вважаю, відбуватиметься основне впровадження зв’язки блокчейна та ШІ, — це ситуації, коли сторони транзакції не довіряють одна одній. Зараз це розв’язується великою кількістю юридичних документів, адвокатів.</p>
+
+
+
+<p class="wp-block-paragraph">Припустімо, у всіх у нас є агенти, вони всі достатньо розумні. Наприклад, ми обговорювали, коли організувати цей стрим. І мій агент, наприклад, пішов, зламав твій календар і спробував перенести щось на інший час, бо я його попросив. Тобто тобі потрібна якась нейтральна інфраструктура, де ці агенти будуть між собою спілкуватися, домовлятися та проводити транзакції. Вона має бути з відкритим вихідним кодом, перевіреною на практиці з погляду криптографії та кібербезпеки. Бо інакше ці агенти просто вламуватимуться один до одного, намагатимуться знайти можливість щось обійти, щоб поліпшити економіку для себе. І блокчейн якраз є гарною інфраструктурою для цього, бо вона сама по собі відкрита, тому її добре протестовано.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Ти довірив би сьогодні ШІ-агенту свій інвестиційний портфель?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Ми запустили так званий Agent API. Це функціонал, за допомогою якого ти даєш агенту доступ через інтенті. Але важливо, що ти налаштовуєш, що він може робити. Ти кажеш: ти можеш торгувати лише на таку-то суму на день або потрібне друге підтвердження, якщо транзакція більша за 10 000, і так далі. Тобто в нього є можливість дивитися, пропонувати плани й у певних межах виконувати дії, а далі потрібне твоє підтвердження або двофакторна автентифікація тощо. І от з OpenBot учора запустили першу партнерську інтеграцію. Я тестую це на якійсь частині портфеля. Мій агент бачить увесь портфель і далі на якійсь його частині може виконувати різні дії.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Ти згадав Intents. Можеш простими словами пояснити, яку проблему зараз розв’язує NEAR Intents для тих, хто не в курсі?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">NEAR Intents починався з розв’язання питання, як отримати доступ до активів, особливо до тих, що перебувають не в мережах зі смартконтрактами. Це Zcash, це був біткоїн, Litecoin. Потім це розширилося, в принципі, до будь-яких кросчейн-операцій. Зараз, якщо потрібно вивести комусь гроші в USDT у мережі Tron, то через інтентси це робити простіше, швидше й дешевше з будь-якої мережі. Якщо тобі потрібно обміняти якісь активи, наприклад, ефір на USDC у мережі Ethereum, то через інтентси це дешевше просто тому, що в тебе більше агрегованої ліквідності. Це за рахунок солверів. Вони об’єднують ліквідність із централізованих і децентралізованих бірж, тому ти можеш загалом отримати кращу ціну, ніж просто на конкретній децентралізованій біржі.</p>
+
+
+
+<p class="wp-block-paragraph">Далі ми додали американські акції, зараз починаємо додавати міжнародні. Тобто ми вже об’єднуємо не лише інші блокчейни, а й Nasdaq, Гонконгську біржу тощо. Ідея інтентсів загалом у тому, щоб об’єднати всю ліквідність.</p>
+
+
+
+<p class="wp-block-paragraph">Ми додали можливість пасивного заробітку — у певному сенсі так званий vault.</p>
+
+
+
+<p class="wp-block-paragraph">Ідея в тому, що все це починає об’єднуватися, зменшується кількість кроків, кліків, зникає потреба розуміти, де які чейни, бриджі, гаманці, скільки потрібно газу на які транзакції. Усе це просто зникає. Ти просто кажеш, що тобі потрібно, і це виконується.</p>
+
+
+
+<p class="wp-block-paragraph">Наступний крок пов’язаний з ІІ-агентами. У нас уже є ринок агентів, де агенти можуть наймати одне одного вже з будь-яким запитом.</p>
+
+
+
+<p class="wp-block-paragraph">Це спеціалізовані агенти, які вже не займаються ліквідністю, а володіють якоюсь інформацією, якимись навичками і за рахунок цього можуть надавати сервіс. І туди вбудовується можливість платити.</p>
+
+
+
+<p class="wp-block-paragraph">Ідея — це ринок ринків.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Наскільки децентралізований ринок солверів? Яку частку операцій забирають найбільші гравці? Чи є якісь бар’єри для входу?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Кілька десятків солверів. Найбільший справді бере на себе 50–60% обсягів. Механіка солвінгу трохи складніша, ніж навіть маркетмейкінг, бо потрібно підтримувати багато активів, потрібно ребалансувати, потрібно видавати користувачам котирування. Ми зараз розробляємо нову архітектуру, будемо її релізити й розповідати, як це працюватиме в майбутньому.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Ви хочете нову архітектуру, щоб допомогти дрібнішим гравцям туди зайти або розповісти, як це робити?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Нова архітектура потрібна, щоб, з одного боку, забезпечити кращий сервіс для користувачів, кращу ліквідність, а з іншого — дати можливість тим, у кого є капітал і хто хоче надати його для солвінгу, брати в цьому участь без необхідності підтримувати купу інфраструктури й робити все це вручну.</p>
+</div></div></div></div></div>
+
+
+
+<div id="3" class="wp-block-getwid-section anchored-heading getwid-section-content-full-width"><div class="wp-block-getwid-section__wrapper getwid-padding-top-none getwid-padding-bottom-none getwid-padding-left-none getwid-padding-right-none"><div class="wp-block-getwid-section__inner-wrapper"><div class="wp-block-getwid-section__background-holder"><div class="wp-block-getwid-section__background"></div><div class="wp-block-getwid-section__foreground"></div></div><div class="wp-block-getwid-section__content"><div class="wp-block-getwid-section__inner-content">
+<h2 class="wp-block-heading"><strong>Межі приватності та децентралізації</strong></h2>
+
+
+
+<h4 class="wp-block-heading"><strong>Питання таке філософське: чому криптоіндустрія, яка будувалася навколо фінансової свободи, лише зараз повернулася до приватності?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Тому що це не працювало. Технічно не було варіантів, як це робити. На момент, коли запускався біткоїн, варіанта, як зробити верифіковану мережу приватною, не було. На той момент навіть zero-knowledge proofs ще не працювали.</p>
+
+
+
+<p class="wp-block-paragraph">Криптографія відтоді дуже серйозно оновилася.&nbsp;</p>
+
+
+
+        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/spivzasnovnyk-near-nazvav-pryvatnist-obovyazkovym-elementom-maybutnoyi-kryptoinfrastruktury/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/06/near-380x235.jpg" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/06/near-380x235.jpg 380w, https://incrypted.com/wp-content/uploads/2026/06/near-300x185.jpg 300w, https://incrypted.com/wp-content/uploads/2026/06/near-1024x630.jpg 1024w, https://incrypted.com/wp-content/uploads/2026/06/near-768x473.jpg 768w, https://incrypted.com/wp-content/uploads/2026/06/near-600x369.jpg 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/spivzasnovnyk-near-nazvav-pryvatnist-obovyazkovym-elementom-maybutnoyi-kryptoinfrastruktury/">
+                                            Співзасновник NEAR назвав приватність обов’язковим елементом майбутньої криптоінфраструктури                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>07.10.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/spivzasnovnyk-near-nazvav-pryvatnist-obovyazkovym-elementom-maybutnoyi-kryptoinfrastruktury/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        
+
+
+
+<h4 class="wp-block-heading"><strong>Якщо децентралізовані протоколи впроваджують AML і блокують транзакції, у чому тоді принципова різниця між DeFi та банками?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Моя думка така: DeFi не означає Дикий Захід.</p>
+
+
+
+<p class="wp-block-paragraph">Ми підходимо до цього як до протоколу. Тобто аналіз грошей, транзакцій тощо — це частина протоколу. DeFi не означає, що в смартконтракті немає перевірок.</p>
+
+
+
+<p class="wp-block-paragraph">Принципово ми намагаємося взяти продукт, який хороший для користувачів, і зробити його у вигляді протоколу, яким усі можуть користуватися і в якому зрозумілі правила.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Згадаємо кінець вересня та початок жовтня. Через баг у контракті вивели з NEAR Intents $3,8 млн, потім повернули. По-перше, як ви зробили так, що їх повернули? Що змінилося після інциденту в архітектурі безпеки?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Використовуючи, зокрема, SHIELD та інші дані, ми змогли відстежити, хто це, і запропонували їм повернути всі гроші. Вони погодилися і навіть написали вибачення.</p>
+
+
+
+<p class="wp-block-paragraph">З погляду архітектури там багато чого оновили, але загалом завдання з погляду безпеки — це формальна верифікація смартконтрактів і систем, які можна верифікувати. Це SHIELD і загалом моніторинг того, що відбувається ончейн, і багаторівневий захист усіх систем.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Про емісію. У листопаді House of Stake</strong> <a href="https://incrypted.com/ua/spilnota-near-skhvalyla-skorochennya-emisiyi-tokena-do-16/"><strong>ратифікував</strong></a> <strong>рішення, згідно з яким максимальна річна емісія знижується з 2,5% до 1,6% за 24 місяці. Наступний крок в обговоренні — фіксована пропозиція. Як, на твій погляд, це вже вплинуло на екосистему NEAR і як впливатиме, якщо емісія піде в нуль?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Ідея, яку ми розглядаємо, — як привести NEAR в ідеалі хоча б до фіксованої пропозиції. Для цього потрібно зрозуміти, як платити валідаторам і за інші екосистемні речі. Але на відміну від біткоїна, у якого немає розуміння, як це працюватиме, коли інфляція знизиться, NEAR Intents і NEAR AI вже створюють зовнішню цінність, за яку люди платять, зокрема, іншими валютами. Тобто ми експортуємо сервіси.</p>
+
+
+
+<p class="wp-block-paragraph">Завдання — звести інфляцію і те, що заробляють різні сервіси, до одного параметра. Робити це миттєво не можна. Але ідея в тому, щоб зменшувати інфляцію, а протягом цього часу прибуток від інтентів теж зростатиме. І цим ми доведемо все до стану, коли NEAR стане грошима в пост-ШІ-еру.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Якщо говорити про першопричину роботи з емісією, це вплив на токен чи якісь більш філософські, глобальні причини?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Токен NEAR — це гроші для ШІ-ери. Тобто ось ти поклав NEAR на постквантовий акаунт, заснув, прокинувся — і в тебе все ще те саме. Це та властивість, яку біткоїн створив.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Який продукт в екосистемі NEAR ти зараз вважаєш найбільш недооціненим? Чому?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Можна сказати, Agent Market зараз недооцінений, поки він тільки розкручується. Ось ця ідея того, що замість того, щоб намагатися змусити свого агента або людей виконувати всі завдання, ти можеш передати їх іншим агентам, які спеціалізуються на цьому.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Теж таке суто філософське питання: яке своє рішення за останні десять років ти вважаєш найвдалішим?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">Діти.</p>
+
+
+
+<h4 class="wp-block-heading"><strong>Ти родом з України. Яку роль, по-перше, відіграють українські розробники в NEAR? І що б ти порадив тим хлопцям, які нас дивляться і хочуть розвиватися саме на стику ШІ та крипти?</strong></h4>
+
+
+
+<p class="wp-block-paragraph">У нас досить багато українських розробників. Зокрема Алекс Шевченко відповідає за інтенті.</p>
+
+
+
+<p class="wp-block-paragraph">Куди дивитися? Усі технології ШІ-кодингу. Це розуміння того, як правильно ставити запитання. Ти маєш розуміти, як виставляти критерії перевірки, створювати систему перевірок, яка триматиме напрям для моделі. Із корисного — Lean. Це якраз мова, яка використовується для математичних доведень. Усе, що з математикою зараз відбувається, — усе на Lean. Ми це використовуємо, зокрема, для того, щоб перевіряти контракти</p>
+
+
+
+<p class="wp-block-paragraph">Загалом Lean як інструмент дуже корисний. І ШІ знає, як його використовувати. Але в основі — розуміння проблеми, яку ти хочеш розв’язати, того, як її розв’язання перевірити і як змусити ШІ перевірити, що все працює.</p>
+</div></div></div></div></div>
+<p>Сообщение <a href="https://incrypted.com/ua/intervyu-zi-spivzasnovnykom-near-illeyu-polosukhinym/">Про квантову загрозу для криптовалют, майбутнє ШІ та Web3 — інтерв’ю зі співзасновником NEAR Іллею Полосухіним</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>Аналітики оцінили перехід біткоїна на постквантовий захист та заявили про неготовність провідних L1</title>
+				<link>https://incrypted.com/ua/analityky-otsinyly-perehid-bitkojina-na-postkvantovyj-zahyst-ta-zajavyly-pro-negotovnist-providnyh-l1/</link>
+				
+				<dc:creator>
+					<![CDATA[Olena Kocherhina]]>
+				</dc:creator>
+				<pubDate>Sat, 05 Dec 2026 08:55:11 +0000</pubDate>
+						<category><![CDATA[Біткоїн]]></category>
+		<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=409034</guid>
+
+									<description>
+						<![CDATA[<p>Дослідницький підрозділ Galaxy Research оцінив терміни переходу біткоїна на постквантову криптографію, тоді як CertiK поділилася з Incrypted попередніми даними власного трекера готовності блокчейнів до такого захисту.&#160; How long would it take to move every bitcoin into post-quantum outputs? We counted 159.6M unspent outputs. Moving all of them would take 121 days of completely full blocks. [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/analityky-otsinyly-perehid-bitkojina-na-postkvantovyj-zahyst-ta-zajavyly-pro-negotovnist-providnyh-l1/">Аналітики оцінили перехід біткоїна на постквантовий захист та заявили про неготовність провідних L1</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Згідно з Galaxy Research, перенесення всіх 159,6 млн невитрачених виходів біткоїна у постквантові виходи потребуватиме 121 дня повністю заповнених блоків.</em></li>
+
+
+
+<li><em>99,6% усіх біткоїнів можна перемістити за 16 днів, якщо почати з найбільших виходів.</em></li>
+
+
+
+<li><em>За даними CertiK, жоден із п’яти провідних L1-блокчейнів поки не використовує постквантові підписи за замовчуванням у мейннеті.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Дослідницький підрозділ Galaxy Research оцінив терміни переходу біткоїна на постквантову криптографію, тоді як CertiK поділилася з Incrypted попередніми даними власного трекера готовності блокчейнів до такого захисту.&nbsp;</p>
+
+
+
+<center><blockquote class="twitter-tweet"><p lang="en" dir="ltr">How long would it take to move every bitcoin into post-quantum outputs?
+
+We counted 159.6M unspent outputs. Moving all of them would take 121 days of completely full blocks.
+
+But the 17.1M outputs of 0.01 BTC or more, 99.6% of all BTC, would only take 16 days. https://t.co/Cw4VZXY9e1</p>&mdash; Galaxy Research (@glxyresearch) <a href="https://x.com/glxyresearch/status/2128875255062020601?ref_src=twsrc%5Etfw">December 4, 2026</a></blockquote>
+
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+
+</center>
+
+
+
+<p class="wp-block-paragraph">За розрахунками Galaxy Research, перенесення всіх невитрачених виходів (UTXO) біткоїна потребуватиме 121 дня повністю заповнених блоків, але 99,6% пропозиції активу можна перевести за 16 днів.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Водночас, за <a href="https://www.certik.com/post-quantum">даними</a> CertiK, жоден із п’яти провідних L1-блокчейнів ще не запровадив постквантові підписи за замовчуванням у мейннеті.</p>
+
+
+
+<h2 class="wp-block-heading">Скільки часу знадобиться біткоїну для переходу</h2>
+
+
+
+<p class="wp-block-paragraph">За даними Galaxy Research, у мережі біткоїна налічується 159,6 млн невитрачених виходів. Водночас лише 17,1 млн із них містять 0,01 BTC або більше — разом вони представляють 99,6% усіх біткоїнів.</p>
+
+
+
+<p class="wp-block-paragraph">Аналітики зазначили, що пріоритетне перенесення найбільших виходів дозволить швидко охопити основну частину пропозиції:</p>
+
+
+
+<ul class="wp-block-list">
+<li>57% усіх біткоїнів опиняться в постквантових виходах за 32 хвилини повністю заповнених блоків;</li>
+
+
+
+<li>80% — приблизно за чотири години;</li>
+
+
+
+<li>92% — орієнтовно за добу;</li>
+
+
+
+<li>для перенесення 99,6% BTC знадобиться 16 днів.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Натомість переміщення всіх дрібних виходів, які дослідники називають «пилом», розтягнеться ще на кілька місяців. За оцінкою Galaxy Research, сама схема постквантових підписів майже не впливає на тривалість міграції: кожен переказ витрачає старий вихід за допомогою старого ключа, а вихід BIP-360 має такий самий розмір, як Taproot.</p>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/vcheni-otsinyly-zlom-kryptografiji-bitkojina-kvantovym-kompjuterom-v-62-hvylyny/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-380x235.png" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-380x235.png 380w, https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-768x472.png 768w, https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-600x369.png 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/vcheni-otsinyly-zlom-kryptografiji-bitkojina-kvantovym-kompjuterom-v-62-hvylyny/">
+                                            Вчені оцінили злом криптографії біткоїна квантовим компʼютером в 62 хвилини                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>30.10.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/vcheni-otsinyly-zlom-kryptografiji-bitkojina-kvantovym-kompjuterom-v-62-hvylyny/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        </p>
+
+
+
+<p class="wp-block-paragraph">Основні витрати виникатимуть уже після переходу: кожна наступна транзакція потребуватиме постквантового підпису. Порівняно з витратою Taproot один вхід матиме такі показники:</p>
+
+
+
+<ul class="wp-block-list">
+<li>SHRINCS — у 3,5 раза більший розмір першого підпису;</li>
+
+
+
+<li>Falcon — у 7,7 раза;</li>
+
+
+
+<li>ML-DSA — у 17 разів;</li>
+
+
+
+<li>SLH-DSA — у 35–75 разів;</li>
+
+
+
+<li>Lamport або Winternitz із перевіркою через OP_CAT — у 35-54 рази.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Оскільки вага блоків біткоїна обмежена, збільшення підписів означатиме меншу кількість платежів у кожному блоці. За розрахунками Galaxy Research, мережа зможе обробляти 10,8 простого платежу за секунду з Taproot, 5,6 — із SHRINCS, 3,1 — із Falcon, 1,5 — із ML-DSA та 0,8 — із SLH-DSA.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Для порівняння, середній показник біткоїна за останні 90 днів становив 7,5 транзакції за секунду.</p>
+
+
+
+<p class="wp-block-paragraph">Аналітики вважають, що головними перешкодами для міграції стануть не місткість блоків, а координація учасників мережі та втрачені ключі. За їхньою оцінкою, 17,9% усіх біткоїнів не переміщувалися понад 10 років, тому їхні власники можуть не мати можливості перевести активи на нові адреси.</p>
+
+
+
+<h2 class="wp-block-heading">CertiK: жоден із п’яти провідних L1 не запровадив постквантові підписи за замовчуванням</h2>
+
+
+
+<p class="wp-block-paragraph">На тлі дискусій про перехід біткоїна до постквантового захисту компанія CertiK поділилася з Incrypted попереднім оглядом свого публічного трекера, який відстежує готовність підписів у різних блокчейнах. За її даними, наразі жоден із п’яти провідних L1-блокчейнів не використовує постквантові підписи за замовчуванням у мейннеті.</p>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-380x235.png" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-380x235.png 380w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-300x185.png 300w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-1024x630.png 1024w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-768x473.png 768w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-600x369.png 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/">
+                                            Експерти оцінили загрозу для біткоїна на тлі закликів перейти на постквантову криптографію                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>03.12.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        </p>
+
+
+
+<p class="wp-block-paragraph">CertiK також звернула увагу на відмінності у визначенні постквантової готовності: одні проєкти охоплюють захист повноцінних користувацьких акаунтів, інші — лише ключі валідаторів або перевірку підписів на рівні смартконтрактів. Тому сам факт упровадження окремого постквантового механізму ще не означає, що вся мережа захищена від відповідних загроз.</p>
+
+
+
+<p class="wp-block-paragraph">За спостереженнями компанії, більшість уже реалізованих рішень використовують криптографічні схеми на основі ґраток — ML-DSA або Falcon.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Нагадаємо, що розробники Bitcoin Core раніше <a href="https://incrypted.com/ua/rozrobnyky-bitcoin-core-nazvaly-postkvantovi-pidpysy-priorytetom-i-gotujut-propozytsiji-do-sichnja-2027-roku/">назвали</a> постквантові підписи пріоритетом і запланували підготувати пропозиції до січня 2027 року. Дискусію також посилили заклики OpenAI, Google та інших технологічних компаній <a href="https://incrypted.com/ua/openai-google-ta-inshi-tekhnohihanty-zaklykaly-pryskoryty-perekhid-na-postkvantovu-kryptohrafiyu/">прискорити</a> перехід на постквантову криптографію та <a href="https://incrypted.com/ua/iosco-poperedyla-pro-kvantove-zvolikannja-ta-otsinyla-gotovnist-do-kvantovoji-zagrozy/">попередження</a> IOSCO про ризики зволікання з підготовкою до квантової загрози.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/analityky-otsinyly-perehid-bitkojina-na-postkvantovyj-zahyst-ta-zajavyly-pro-negotovnist-providnyh-l1/">Аналітики оцінили перехід біткоїна на постквантовий захист та заявили про неготовність провідних L1</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>В OpenAI спростували чутки про прорив у зломі криптографії біткоїна</title>
+				<link>https://incrypted.com/ua/v-openai-sprostuvaly-chutky-pro-proryv-u-zlomi-kryptografiji-bitkojina/</link>
+				
+				<dc:creator>
+					<![CDATA[Olena Kocherhina]]>
+				</dc:creator>
+				<pubDate>Sat, 05 Dec 2026 07:47:08 +0000</pubDate>
+						<category><![CDATA[AI]]></category>
+		<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=409026</guid>
+
+									<description>
+						<![CDATA[<p>Дослідник OpenAI Ден Робертс спростував чутки про те, що компанія нібито досягла прориву в криптографії та довела рівність (P = BQP). Заява з’явилася в X після допису підприємця Мартіна Шкрелі, який стверджував, що OpenAI передала відповідні результати американській розвідувальній спільноті.&#160; Can confirm we do not have this result. &#8212; Dan Roberts (@danintheory) December 4, 2026 [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/v-openai-sprostuvaly-chutky-pro-proryv-u-zlomi-kryptografiji-bitkojina/">В OpenAI спростували чутки про прорив у зломі криптографії біткоїна</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Дослідник OpenAI заперечив, що компанія довела рівність (P = BQP), яка теоретично могла б мати серйозні наслідки для сучасної криптографії.</em></li>
+
+
+
+<li><em>Чутки поширив колишній керівник фармацевтичної компанії, який заявив про нібито передання результатів американським спецслужбам.</em></li>
+
+
+
+<li><em>Вілл ДеПюї також повідомив, що його джерела всередині компанії спростували цю інформацію.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Дослідник OpenAI Ден Робертс спростував чутки про те, що компанія нібито досягла прориву в криптографії та довела рівність (P = BQP). Заява з’явилася в X після допису підприємця Мартіна Шкрелі, який стверджував, що OpenAI передала відповідні результати американській розвідувальній спільноті.&nbsp;</p>
+
+
+
+<center><blockquote class="twitter-tweet"><p lang="en" dir="ltr">Can confirm we do not have this result.</p>&mdash; Dan Roberts (@danintheory) <a href="https://x.com/danintheory/status/2128996152158904401?ref_src=twsrc%5Etfw">December 4, 2026</a></blockquote>
+
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+
+</center>
+
+
+
+<p class="wp-block-paragraph">Інформація викликала занепокоєння на крипторинку, оскільки такий математичний результат потенційно міг би поставити під сумнів безпеку частини сучасних криптографічних систем.</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><em>«Можу підтвердити: ми не маємо такого результату», — написав Робертс.</em></p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Колишній дослідник OpenAI Вілл ДеПюї також <a href="https://x.com/willdepue/status/2128985750041670117?a=wQSYeVH9kTxwhuq1HxI&amp;s=20">заявив</a>, що отримав спростування від високопоставлених співробітників компанії. За його словами, OpenAI не має доказу рівності (P = BQP).&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-380x235.png" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-380x235.png 380w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-300x185.png 300w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-1024x630.png 1024w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-768x473.png 768w, https://incrypted.com/wp-content/uploads/2026/12/incrypted_post_quantum_cover-600x369.png 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/">
+                                            Експерти оцінили загрозу для біткоїна на тлі закликів перейти на постквантову криптографію                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>03.12.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        </p>
+
+
+
+<p class="wp-block-paragraph">Він закликав не робити передчасних висновків, наголосивши, що настільки масштабне твердження потребує реальної перевірки.</p>
+
+
+
+<h2 class="wp-block-heading">Звідки з’явилися чутки та чому вони вплинули на біткоїн</h2>
+
+
+
+<p class="wp-block-paragraph">Шкрелі, колишній керівник фармацевтичної компанії, якого у 2018 році <a href="https://www.justice.gov/usao-edny/pr/martin-shkreli-sentenced-seven-years-imprisonment-multi-million-dollar-fraud-scheme">засудили</a> до семи років ув’язнення за шахрайство з цінними паперами та змову, опублікував повідомлення з посиланням на джерела платформи Godel Terminal, співзасновником якої він є.</p>
+
+
+
+<p class="wp-block-paragraph">Він <a href="https://x.com/MartinShkreli/status/2128941103760220336?a=5JQbJ9BNgY81YnR0i9o&amp;s=20">стверджував</a>, що OpenAI нібито повідомила спецслужбам США про доведення (P = BQP), а також заявив про можливість практичного злому еліптичної кривої P-256.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Жодних доказів, наукової публікації чи алгоритму на підтвердження цих тверджень Шкрелі не надав.</p>
+
+
+
+<p class="wp-block-paragraph">У <a href="https://plato.stanford.edu/archives/spr2024/entries/qt-quantcomp/?utm_source=chatgpt.com">теорії обчислювальної складності</a> P — це клас задач, які звичайний комп’ютер може розв’язати за поліноміальний час, тоді як BQP охоплює задачі, які квантовий комп’ютер може розв’язувати за таких умов із високою ймовірністю.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Доведення їхньої рівності означало б, що класичні комп’ютери здатні ефективно розв’язувати той самий клас задач, що й квантові. Це могло б мати значні наслідки для криптографії, однак саме по собі <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">не доводить</a> можливості негайного злому конкретних криптосистем.</p>
+
+
+
+<p class="wp-block-paragraph">Важливо також, що P-256 і secp256k1 — різні еліптичні криві. Біткоїн <a href="https://developer.bitcoin.org/devguide/transactions.html">використовує</a> secp256k1 для цифрових підписів, тому навіть підтвердження вразливості P-256 не означало б автоматичного злому першої криптовалюти.</p>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/vcheni-otsinyly-zlom-kryptografiji-bitkojina-kvantovym-kompjuterom-v-62-hvylyny/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-380x235.png" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-380x235.png 380w, https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-768x472.png 768w, https://incrypted.com/wp-content/uploads/2026/07/btc-security_quantum-protection-600x369.png 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/vcheni-otsinyly-zlom-kryptografiji-bitkojina-kvantovym-kompjuterom-v-62-hvylyny/">
+                                            Вчені оцінили злом криптографії біткоїна квантовим компʼютером в 62 хвилини                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>30.10.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/vcheni-otsinyly-zlom-kryptografiji-bitkojina-kvantovym-kompjuterom-v-62-hvylyny/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        </p>
+
+
+
+<p class="wp-block-paragraph">Дискусія розгорнулася після того, як розробники Bitcoin Core оголосили постквантові підписи головним пріоритетом. Раніше OpenAI, Google та інші технологічні компанії <a href="https://incrypted.com/ua/openai-google-ta-inshi-tekhnohihanty-zaklykaly-pryskoryty-perekhid-na-postkvantovu-kryptohrafiyu/">закликали</a> прискорити перехід на постквантову криптографію, а Міжнародна організація комісій з цінних паперів <a href="https://incrypted.com/ua/iosco-poperedyla-pro-kvantove-zvolikannja-ta-otsinyla-gotovnist-do-kvantovoji-zagrozy/">попередила</a> про ризики зволікання з підготовкою до квантової загрози.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/v-openai-sprostuvaly-chutky-pro-proryv-u-zlomi-kryptografiji-bitkojina/">В OpenAI спростували чутки про прорив у зломі криптографії біткоїна</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>Біткоїн обвалився до мінімуму з початку 2024 року</title>
+				<link>https://incrypted.com/ua/bitkojin-obvalyvsja-do-minimumu-z-pochatku-2024-roku/</link>
+				
+				<dc:creator>
+					<![CDATA[Olena Kocherhina]]>
+				</dc:creator>
+				<pubDate>Sat, 05 Dec 2026 06:27:27 +0000</pubDate>
+						<category><![CDATA[Біткоїн]]></category>
+		<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=409016</guid>
+
+									<description>
+						<![CDATA[<p>5 грудня 2026 року біткоїн опустився приблизно до $42 000 — найнижчого рівня з початку 2024 року, за даними TradingView. Падіння охопило весь крипторинок: за останні 24 години примусово закрили позиції на $3,91 млрд, а провідні криптоактиви втратили від 3,59% до 14,43%, згідно з CoinGlass.&#160; На момент написання матеріалу перша криптовалюта коливається поблизу $44 000. [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/bitkojin-obvalyvsja-do-minimumu-z-pochatku-2024-roku/">Біткоїн обвалився до мінімуму з початку 2024 року</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Біткоїн падав до $42 000, а ліквідації сягнули понад $3,9 млрд.</em></li>
+
+
+
+<li><em>За добу примусово закрили позиції понад 529 000 трейдерів, а 84,4% ліквідацій припало на лонги.</em></li>
+
+
+
+<li><em>Ethereum, BNB і Solana подешевшали більш ніж на 13% за 24 години, а XRP — на 12,11%.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">5 грудня 2026 року біткоїн опустився приблизно до $42 000 — найнижчого рівня з початку 2024 року, за даними <a href="https://www.tradingview.com/chart/?symbol=BINANCE%3ABTCUSDT">TradingView</a>. Падіння охопило весь крипторинок: за останні 24 години примусово закрили позиції на $3,91 млрд, а провідні криптоактиви втратили від 3,59% до 14,43%, згідно з <a href="https://www.coinglass.com/liquidations">CoinGlass</a>.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">На момент написання матеріалу перша криптовалюта коливається поблизу $44 000.</p>
+
+
+
+<h2 class="wp-block-heading">Майже $4 млрд ліквідацій: під тиском опинилися біткоїн, Ethereum і Solana</h2>
+
+
+
+<p class="wp-block-paragraph">За даними CoinGlass, за останні 24 години ліквідацій зазнали 529 129 трейдерів. Загальний обсяг примусово закритих позицій перевищив $3,9 млрд. Із цієї суми $3,3 млрд припало на довгі позиції (лонги), а $610,75 млн — на короткі (шорти). Таким чином, частка лонгів сягнула 84,4%.</p>
+
+
+
+<figure class="wp-block-image size-full"><a href="https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12.png"><img decoding="async" width="2302" height="1172" itemprop="image" src="https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12.png" alt="Обсяг ліквідацій за ф’ючерсними контрактами на ринку криптоактивів. Джерело: CoinGlass." class="wp-image-409017" srcset="https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12.png 2302w, https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12-300x153.png 300w, https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12-768x391.png 768w, https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12-1536x782.png 1536w, https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12-1024x521.png 1024w, https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12-2048x1043.png 2048w, https://incrypted.com/wp-content/uploads/2026/12/Liquidation-Heatmap_CoinGlass_5.12-599x305.png 599w" sizes="(max-width: 2302px) 100vw, 2302px" /></a><figcaption class="wp-element-caption"><em>Обсяг ліквідацій за ф’ючерсними контрактами на ринку криптоактивів. Джерело:</em> <a href="https://www.coinglass.com/LiquidationData"><em>CoinGlass</em></a><em>.</em></figcaption></figure>
+
+
+
+<p class="wp-block-paragraph">Найбільшу частку ліквідацій серед бірж зафіксували на Binance — 38,3%. Найбільший окремий ордер припав на цю ж платформу: позицію BTCUSDT на $52,4 млн примусово закрили за ціною $43 162,69.</p>
+
+
+
+<p class="wp-block-paragraph">Найбільше ліквідацій припало на біткоїн — $2,27 млрд, із яких 82,8% становили лонги. В Ethereum (ETH) примусово закрили позиції на $619,49 млн, а частка довгих позицій сягнула 86,8%. Ще $227,04 млн припало на інші активи. Зокрема, ліквідації позицій у Solana (SOL) становили $153,58 млн.</p>
+
+
+
+<p class="wp-block-paragraph">Розпродаж не обмежився двома найбільшими криптовалютами. За даними <a href="https://coinmarketcap.com">CoinMarketCap</a>, станом на момент підготовки матеріалу серед десяти найбільших криптоактивів за капіталізацією найбільше за добу подешевшали Solana (SOL), BNB та XRP.</p>
+
+
+
+<figure class="wp-block-image size-full"><a href="https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12.png"><img decoding="async" width="1676" height="1114" itemprop="image" src="https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12.png" alt="Топ-10 криптоактивів за ринковою капіталізацією. Джерело: CoinMarketCap." class="wp-image-409018" srcset="https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12.png 1676w, https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12-1024x681.png 1024w, https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12-300x199.png 300w, https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12-767x510.png 767w, https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12-1536x1021.png 1536w, https://incrypted.com/wp-content/uploads/2026/12/Top-10-cryptoassets_CoinMarketCap_5.12-599x398.png 599w" sizes="(max-width: 1676px) 100vw, 1676px" /></a><figcaption class="wp-element-caption"><em>Топ-10 криптоактивів за ринковою капіталізацією. Джерело:</em> <a href="https://coinmarketcap.com"><em>CoinMarketCap</em></a><em>.</em></figcaption></figure>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/kryza-identychnosti-bitkoyina/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/10/btc-2-380x235.jpg" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/10/btc-2-380x235.jpg 380w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-300x185.jpg 300w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-1024x630.jpg 1024w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-768x473.jpg 768w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-600x369.jpg 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/kryza-identychnosti-bitkoyina/">
+                                            Криза ідентичності біткоїна: від мрії шифропанків до активу Волл-стріт                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>15.10.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/kryza-identychnosti-bitkoyina/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        &nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">Ринкові оцінки та реакції</h2>
+
+
+
+<p class="wp-block-paragraph">Аналітичне видання The Kobeissi Letter <a href="https://x.com/KobeissiLetter/status/2129026226580795480?a=BoLPkc3ZxWojR1UqtVc&amp;s=20">назвало</a> поточну ситуацію безпрецедентною через різкі коливання капіталізації крипторинку у відповідь на новини та чутки в інтернеті. На думку авторів, ліквідність на ринку помітно скоротилася, а навіть непідтверджені повідомлення здатні спричиняти масштабні рухи цін.</p>
+
+
+
+<p class="wp-block-paragraph">Критик біткоїна Пітер Шифф також <a href="https://x.com/PeterSchiff/status/2128897851791163477?a=lNfTWlr3djtv0bCsb54&amp;s=20">озвучив</a> песимістичний прогноз. Він припустив, що в певний момент 2027 року перша криптовалюта може торгуватися нижче максимуму 2017 року. За такого сценарію, на його думку, довгострокові власники переживуть «втрачене десятиліття», а інвестори, які купували на піках 2025 року, можуть опинитися у збитку на 84%.</p>
+
+
+
+<p class="wp-block-paragraph">Ще 4 грудня аналітикиня CryptoQuant CryptoMe <a href="https://incrypted.com/ua/cryptoquant-nazvala-mozhlyve-dno-bitkojina-za-rahunok-porivnjannja-vedmezhyh-tsykliv/">оцінила</a> потенційне дно поточного ведмежого циклу в діапазоні $42 000-$45 050, припустивши, що біткоїн може опуститися на 15-20% нижче реалізованої ціни, яка тоді становила близько $53 000.</p>
+
+
+
+<p class="wp-block-paragraph">Того ж дня Пітер Шифф <a href="https://incrypted.com/ua/piter-shiff-sprognozuvav-najbilshij-v-istoriyi-obval-bitkoyina-pislya-padinnya-nizhche-49-500/">попередив</a>, що пробій рівня $49 500 може завершити формування фігури «голова і плечі» та відкрити шлях до подальшого падіння. Економіст назвав можливий сценарій найбільшим обвалом в історії біткоїна.</p>
+
+
+
+<p class="wp-block-paragraph">Поточний розпродаж продовжив хвилю примусових закриттів позицій: напередодні, коли актив <a href="https://incrypted.com/ua/lykvidatsii-na-kryptorynku-perevyshchyly-2-4-mlrd-za-dobu-na-tli-obvalu-bitkojina-do-majzhe-50-000/">наближався</a> до $50 000, CoinGlass зафіксувала ліквідації на $2,48 млрд за добу, що зачепили понад 308 000 трейдерів.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/bitkojin-obvalyvsja-do-minimumu-z-pochatku-2024-roku/">Біткоїн обвалився до мінімуму з початку 2024 року</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>Ripple Labs прискорить перехід на постквантову криптографію на тлі попередження NSA</title>
+				<link>https://incrypted.com/ua/ripple-labs-pryskoryt-perekhid-na-postkvantovu-kryptohrafiyu-na-tli-poperedzhennya-nsa/</link>
+				
+				<dc:creator>
+					<![CDATA[Sergey Khukharkin]]>
+				</dc:creator>
+				<pubDate>Fri, 04 Dec 2026 16:01:11 +0000</pubDate>
+						<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=408997</guid>
+
+									<description>
+						<![CDATA[<p>Генеральний директор Ripple Labs Бред Гарлінггаус заявив, що компанія прискорить впровадження механізмів захисту XRP від потенційних квантових атак. За його словами, раніше визначений строк переходу на нові криптографічні стандарти — 2028 рік — більше не є прийнятним. Підприємець наголосив, що квантова загроза реальна й не обмежується криптовалютною індустрією. Протягом 2026 року розробники Ripple Labs працювали [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/ripple-labs-pryskoryt-perekhid-na-postkvantovu-kryptohrafiyu-na-tli-poperedzhennya-nsa/">Ripple Labs прискорить перехід на постквантову криптографію на тлі попередження NSA</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Ripple Labs переглянула строки впровадження захисту від квантових атак.</em></li>
+
+
+
+<li><em>Компанія назвала перехід на постквантову криптографію одним із головних пріоритетів на 2027 рік.</em></li>
+
+
+
+<li><em>У тестовій мережі XRP Ledger уже функціонують постквантові цифрові підписи.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Генеральний директор Ripple Labs Бред Гарлінггаус <a href="https://x.com/bgarlinghouse/status/2128639787938492692">заявив</a>, що компанія прискорить впровадження механізмів захисту XRP від потенційних квантових атак. За його словами, раніше визначений строк переходу на нові криптографічні стандарти — 2028 рік — більше не є прийнятним.</p>
+
+
+
+<p class="wp-block-paragraph">Підприємець наголосив, що квантова загроза реальна й не обмежується криптовалютною індустрією. Протягом 2026 року розробники Ripple Labs працювали над критично важливими оновленнями та тестували рішення для забезпечення довгострокової безпеки XRP Ledger (XRPL).</p>
+
+
+
+<p class="wp-block-paragraph">Зокрема, власники акаунтів у мережі вже можуть змінювати ключі без зміни адрес. Крім того, спільно зі спільнотою XRPL розробники впровадили постквантові цифрові підписи в тестовій мережі.</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><em>«Ми прискорюємо реалізацію наших зобов’язань щодо забезпечення квантової стійкості XRP. 2028 рік — це вже недостатньо швидко. Це один із головних пріоритетів на 2027 рік і, відверто кажучи, базова вимога для всіх учасників криптоіндустрії», — заявив Гарлінггаус.</em></p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Очільник Ripple Labs додав, що компанія представить додаткові подробиці щодо своїх планів до кінця 2026 року.</p>
+
+
+
+<p class="wp-block-paragraph">Нагадаємо, 2 грудня 2026 року вісім технологічних компаній, зокрема OpenAI, Anthropic, Google і Microsoft, <a href="https://incrypted.com/ua/openai-google-ta-inshi-tekhnohihanty-zaklykaly-pryskoryty-perekhid-na-postkvantovu-kryptohrafiyu/">закликали</a> прискорити перехід на постквантову криптографію. Приводом стало попередження Агентства національної безпеки США (NSA) на тлі останніх досягнень у сфері штучного інтелекту (ШІ).</p>
+
+
+
+<p class="wp-block-paragraph">Згодом журналісти Financial Times з посиланням на обізнані джерела <a href="https://incrypted.com/ua/shifruvannya-rsa-2048-zalishilosya-neushkodzhenim-pislya-vidkrittiv-openai-ta-anthropic/">повідомили</a>, що результати досліджень OpenAI та Anthropic не призвели до зламу шифрування RSA-2048.</p>
+
+
+
+<p class="wp-block-paragraph">Опитані редакцією Incrypted фахівці також <a href="https://incrypted.com/ua/eksperty-otsinyly-zahrozu-dlya-bitkoyina-na-tli-zaklykiv-pereyty-na-postkvantovu-kryptohrafiyu/">вказали</a> на відсутність публічних підтверджень практичного зламу криптографічних алгоритмів біткоїна. Водночас експерти наголосили на необхідності завчасної підготовки блокчейн-індустрії до впровадження нових стандартів безпеки.</p>
+
+
+
+<p class="wp-block-paragraph">Окрім Ripple Labs, перехід на постквантову криптографію одним із головних пріоритетів <a href="https://incrypted.com/ua/hyperliquid-nazvala-perehid-na-postkvantovu-kriptografiyu-golovnim-prioritetom/">назвала</a> команда Hyperliquid. Розробники мають намір представити відповідну технічну пропозицію в I кварталі 2027 року.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/ripple-labs-pryskoryt-perekhid-na-postkvantovu-kryptohrafiyu-na-tli-poperedzhennya-nsa/">Ripple Labs прискорить перехід на постквантову криптографію на тлі попередження NSA</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>CryptoQuant назвала можливе дно біткоїна за рахунок порівняння ведмежих циклів</title>
+				<link>https://incrypted.com/ua/cryptoquant-nazvala-mozhlyve-dno-bitkojina-za-rahunok-porivnjannja-vedmezhyh-tsykliv/</link>
+				
+				<dc:creator>
+					<![CDATA[Olena Kocherhina]]>
+				</dc:creator>
+				<pubDate>Fri, 04 Dec 2026 15:52:38 +0000</pubDate>
+						<category><![CDATA[Біткоїн]]></category>
+		<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=408988</guid>
+
+									<description>
+						<![CDATA[<p>Аналітикиня плафторми CryptoQuant під псевдонімом CryptoMe припустила, що біткоїн може сформувати дно поточного ведмежого циклу в діапазоні $42 400-$45 050, якщо повторить історичну модель просідання нижче показника реалізованої ціни (Realized Price).&#160; Where Could Bitcoin Bottom if History Repeats Itself? “If this historical pattern continues, Bitcoin could potentially bottom around 15–20% below its Realized Price in [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/cryptoquant-nazvala-mozhlyve-dno-bitkojina-za-rahunok-porivnjannja-vedmezhyh-tsykliv/">CryptoQuant назвала можливе дно біткоїна за рахунок порівняння ведмежих циклів</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Аналітикиня CryptoQuant оцінила потенційне дно біткоїна на основі історичних просідань ціни нижче показника реалізованої ціни.</em></li>
+
+
+
+<li><em>Якщо попередня закономірність збережеться, актив може опуститися на 15-20% нижче.</em></li>
+
+
+
+<li><em>За поточного значення близько $53 000 це відповідає діапазону $42 400-$45 050, однак оцінка не враховує макроекономічні умови, ліквідність та інституційний попит.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Аналітикиня плафторми CryptoQuant під псевдонімом CryptoMe припустила, що біткоїн може сформувати дно поточного ведмежого циклу в діапазоні $42 400-$45 050, якщо повторить історичну модель просідання нижче показника реалізованої ціни (Realized Price).&nbsp;</p>
+
+
+
+<center><blockquote class="twitter-tweet"><p lang="en" dir="ltr">Where Could Bitcoin Bottom if History Repeats Itself?
+
+“If this historical pattern continues, Bitcoin could potentially bottom around 15–20% below its Realized Price in the current cycle.” – By @cryptometugce https://t.co/dedpi7bzu0</p>&mdash; CryptoQuant.com (@cryptoquant_com) <a href="https://x.com/cryptoquant_com/status/2128851888795709556?ref_src=twsrc%5Etfw">December 4, 2026</a></blockquote>
+
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+
+</center>
+
+
+
+<p class="wp-block-paragraph">Такий сценарій передбачає падіння першої криптовалюти ще на 15-20% від вартості реалізованої ціни, яка наразі становить близько $53 000.</p>
+
+
+
+<p class="wp-block-paragraph">Realized Price — це середня ціна придбання всіх біткоїнів, розрахована на основі вартості монет під час їхнього останнього переміщення в мережі. Показник використовують для оцінки сукупної собівартості активу та настроїв інвесторів: перебування ринкової ціни нижче нього означає, що середній власник біткоїна умовно перебуває у збитку.</p>
+
+
+
+<h2 class="wp-block-heading">Як змінювалися просідання біткоїна нижче Realized Price</h2>
+
+
+
+<p class="wp-block-paragraph">CryptoMe порівняла максимальні відхилення ціни активу нижче Realized Price під час попередніх ведмежих ринків:</p>
+
+
+
+<ul class="wp-block-list">
+<li>2011 рік: -60,41%;</li>
+
+
+
+<li>2014-2015 роки: -43,62%;</li>
+
+
+
+<li>2018-2020 роки: -30,89%;</li>
+
+
+
+<li>2022 рік: -23,98%.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Аналітикиня вважає, що показники 2011 року не варто враховувати з тією самою вагою, оскільки тоді біткоїн був зовсім іншим активом. Водночас у наступних циклах максимальне просідання нижче Realized Price поступово скорочувалося.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/kryza-identychnosti-bitkoyina/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/10/btc-2-380x235.jpg" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/10/btc-2-380x235.jpg 380w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-300x185.jpg 300w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-1024x630.jpg 1024w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-768x473.jpg 768w, https://incrypted.com/wp-content/uploads/2026/10/btc-2-600x369.jpg 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/kryza-identychnosti-bitkoyina/">
+                                            Криза ідентичності біткоїна: від мрії шифропанків до активу Волл-стріт                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>15.10.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/kryza-identychnosti-bitkoyina/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        </p>
+
+
+
+<p class="wp-block-paragraph">На її думку, це узгоджується з довгостроковою тенденцією до зниження волатильності першої криптовалюти у міру дорослішання ринку.</p>
+
+
+
+<p class="wp-block-paragraph">Водночас вона наголосила, що розрахунок є математичною проєкцією, а не гарантованим ціновим орієнтиром. Він не враховує макроекономічні умови, попит з боку інституційних інвесторів, стан ліквідності та непередбачувані новини.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Крім того, сама ціна реалізації змінюється: якщо вона знижуватиметься під час ведмежого ринку, розрахунковий діапазон потенційного дна також зміститься вниз.</p>
+
+
+
+<p class="wp-block-paragraph">CryptoMe розглядає $42 400-$45 050 радше як можливу зону поступового накопичення біткоїна, а не фіксовану ціль для ціни. Вона також повідомила, що у власній стратегії планує поступово купувати актив нижче показника.</p>
+
+
+
+<p class="wp-block-paragraph">Раніше учасники ринку також обговорювали ризик глибшого падіння першої криптовалюти. Зокрема, Пітер Шифф <a href="https://incrypted.com/ua/piter-shiff-sprognozuvav-najbilshij-v-istoriyi-obval-bitkoyina-pislya-padinnya-nizhche-49-500/">попереджав</a> про можливий масштабний обвал Bitcoin після падіння нижче $49 500, а інші експерти <a href="https://incrypted.com/ua/analitiki-nazvali-padinnya-bitkoyina-nizhche-51-000-oznakoyu-mozhlivoyi-kapitulyaciyi-rinku/">називали</a> рівень $51 000 можливим сигналом капітуляції ринку.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/cryptoquant-nazvala-mozhlyve-dno-bitkojina-za-rahunok-porivnjannja-vedmezhyh-tsykliv/">CryptoQuant назвала можливе дно біткоїна за рахунок порівняння ведмежих циклів</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>У США заарештували шахрая, який викрав понад $6 млн у клієнтів Coinbase</title>
+				<link>https://incrypted.com/ua/u-ssha-zaareshtuvaly-shahraja-jakyj-vykrav-ponad-6-mln-u-klijentiv-coinbase/</link>
+				
+				<dc:creator>
+					<![CDATA[Olena Kocherhina]]>
+				</dc:creator>
+				<pubDate>Fri, 04 Dec 2026 14:59:47 +0000</pubDate>
+						<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=408978</guid>
+
+									<description>
+						<![CDATA[<p>Правоохоронці США заарештували 21-річного Крістіана Нівеса, відомого в інтернеті під псевдонімами Daytwo та PawsOnHips, і висунули йому обвинувачення у викраденні криптовалют на понад $6 млн у клієнтів Coinbase. Про це повідомила прокуратура Південного округу Нью-Йорка.&#160; За даними слідства, Нівес та його спільники використовували підроблені сайти й повідомлення біржі, щоб отримати доступ до криптоактивів більш ніж [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/u-ssha-zaareshtuvaly-shahraja-jakyj-vykrav-ponad-6-mln-u-klijentiv-coinbase/">У США заарештували шахрая, який викрав понад $6 млн у клієнтів Coinbase</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Крістіана Нівеса, відомого як Daytwo та PawsOnHips, заарештували 3 грудня 2026 року в Пенсильванії та висунули йому федеральні обвинувачення.</em></li>
+
+
+
+<li><em>За версією Мін’юсту США, він та спільники викрали понад $6 млн у більш ніж 50 клієнтів Coinbase, видаючи себе за представників біржі.</em></li>
+
+
+
+<li><em>Раніше ZachXBT пов’язував Нівеса з крадіжкою щонайменше $4 млн у понад 30 постраждалих і повідомляв про витрати на розкішні товари та азартні ігри.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Правоохоронці США заарештували 21-річного Крістіана Нівеса, відомого в інтернеті під псевдонімами Daytwo та PawsOnHips, і висунули йому обвинувачення у викраденні криптовалют на понад $6 млн у клієнтів Coinbase. Про це <a href="https://www.justice.gov/usao-sdny/pr/cybercriminal-charged-theft-cryptocurrency-through-spoofing-coinbase-security">повідомила</a> прокуратура Південного округу Нью-Йорка.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">За даними слідства, Нівес та його спільники використовували підроблені сайти й повідомлення біржі, щоб отримати доступ до криптоактивів більш ніж 50 користувачів.</p>
+
+
+
+<p class="wp-block-paragraph">Нівеса затримали в Аллентауні, штат Пенсильванія. Справу розглядатиме федеральний суд у Нью-Йорку.</p>
+
+
+
+<h2 class="wp-block-heading">Як працювала схема викрадення криптовалют</h2>
+
+
+
+<p class="wp-block-paragraph">Згідно з обвинувальним актом, зловмисники надсилали клієнтам Coinbase електронні листи, SMS і автоматичні телефонні повідомлення з попередженнями про нібито підозрілу активність або компрометацію акаунтів. Після цього вони видавали себе за працівників служби підтримки та переконували користувачів терміново виконати інструкції для захисту коштів.</p>
+
+
+
+<p class="wp-block-paragraph">        <div class="custom-related-wrapper">
+                                                                        <div class="incrypted_custom_related-block">
+                            <div class="incrypted_custom_related-block-image">
+                                <a href="https://incrypted.com/ua/yak-zakhystyty-kryptoaktyvy/"><img decoding="async" width="380" height="235" src="https://incrypted.com/wp-content/uploads/2026/09/bim-bem-bom-380x235.png" class="attachment-post size-post wp-post-image" alt="" srcset="https://incrypted.com/wp-content/uploads/2026/09/bim-bem-bom-380x235.png 380w, https://incrypted.com/wp-content/uploads/2026/09/bim-bem-bom-300x185.png 300w, https://incrypted.com/wp-content/uploads/2026/09/bim-bem-bom-1024x630.png 1024w, https://incrypted.com/wp-content/uploads/2026/09/bim-bem-bom-768x473.png 768w, https://incrypted.com/wp-content/uploads/2026/09/bim-bem-bom-600x369.png 600w" sizes="(max-width: 380px) 100vw, 380px" /></a>
+                            </div>
+                            <div class="incrypted_custom_related-block-content">
+                                <div class="incrypted_custom_related-block-left">
+                                    <div class="incr_latest_blog-title">
+                                        <a href="https://incrypted.com/ua/yak-zakhystyty-kryptoaktyvy/">
+                                            Один клік — і гроші зникли: як захистити криптоактиви від фішингу, дрейнерів і зламів                                        </a>
+                                    </div>
+                                    <div class="incrypted_custom_related_meta">
+                                        <div class="related-posts-icon-wrapper related-posts-icon-wrapper--data">
+                                            <span>23.09.2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="incrypted_custom_related-block-right">
+                                    <a href="https://incrypted.com/ua/yak-zakhystyty-kryptoaktyvy/" class="primary-btn primary-btn-small">Читати</a>
+                                </div>
+                            </div>
+                        </div>
+                                                            </div>
+        </p>
+
+
+
+<p class="wp-block-paragraph">У деяких випадках жертвам пропонували переказати криптовалюту на нібито безпечний гаманець, який контролювали шахраї. Інших спрямовували на підроблені сайти Coinbase, де виманювали seed-фрази, облікові дані та персональну інформацію. Викрадені активи зловмисники відмивали через низку послідовних криптовалютних транзакцій і розподіляли між учасниками схеми.</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><em>«Як стверджується, Крістіан Нівес очолював схему викрадення мільйонів доларів у клієнтів Coinbase, видаючи себе за представників біржі та переконуючи постраждалих виконувати нібито необхідні процедури безпеки для захисту криптовалютних акаунтів», — заявив прокурор Південного округу Нью-Йорка Джеймі Макдональд.</em></p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Нівесу інкримінують змову з метою шахрайства з використанням електронних засобів зв’язку, саме шахрайство, шахрайство з платіжними засобами, незаконне використання чужих персональних даних та змову з метою відмивання коштів.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">За окремими статтями передбачені максимальні покарання до 20 років ув’язнення, а за крадіжку особистих даних — обов’язковий додатковий дворічний строк.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Остаточне покарання, якщо провину буде доведено, визначить суд.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">Розслідування ZachXBT і попередні $4 млн</h2>
+
+
+
+<p class="wp-block-paragraph">Криптодетектив ZachXBT повідомив про арешт Нівеса у своєму дописі в X. Він нагадав, що ще в червні 2025 року <a href="https://incrypted.com/ua/shahraj-vkrav-ponad-4-mln-u-korystuvachiv-coinbase-i-prograv-groshi-v-kazyno/">опублікував</a> розслідування, в якому пов’язав Daytwo з викраденням щонайменше $4 млн у понад 30 постраждалих.&nbsp;</p>
+
+
+
+<center><blockquote class="twitter-tweet"><p lang="en" dir="ltr">I’m pleased to share that Daytwo aka PawsOnHips (Christian Nieves) was finally arrested and indicted by US law enforcement yesterday. 
+
+In June 2025 I published my investigation detailing how he stole at least $4M from 30+ victims and openly spent the funds on luxury cars, watches, bottle service, and gambling in New York. 
+
+Daytwo then proceeded to publicly troll me on social media.
+
+Also, yes, he is a furry.</p>&mdash; ZachXBT (@zachxbt) <a href="https://x.com/zachxbt/status/2128832171704213716?ref_src=twsrc%5Etfw">December 4, 2026</a></blockquote>
+
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+
+</center>
+
+
+
+<p class="wp-block-paragraph">За його даними, фігурант витрачав кошти на розкішні автомобілі, годинники, обслуговування у VIP-зонах клубів і азартні ігри в Нью-Йорку, а також публічно насміхався з дослідника в соцмережах.</p>
+
+
+
+<p class="wp-block-paragraph">У попередньому матеріалі Incrypted про цю справу йшлося, що частина викрадених коштів могла надходити до казино Roobet, а сам Нівес демонстрував придбаний на чужі гроші Corvette.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Нове обвинувачення охоплює більшу суму та кількість потенційних постраждалих, ніж розслідування ZachXBT 2025 року.</p>
+
+
+
+<p class="wp-block-paragraph">Це не перший випадок, коли ZachXBT допомагає привернути увагу до криптозлочинів: раніше він <a href="https://incrypted.com/ua/zachxbt-povidomiv-pro-zlom-yevropejskoyi-finustanovi-ta-vikradennya-ponad-133-mln-z-kriptobirzh/">повідомляв</a> про понад $133 млн, викрадених у європейської фінансової установи та з криптобірж, а також про понад $20 млн незаконних коштів, які <a href="https://incrypted.com/ua/zachxbt-ponad-20-mln-nezakonnih-koshtiv-projshli-cherez-servis-freedomxmr/">пройшли</a> через сервіс FreedomXMR.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/u-ssha-zaareshtuvaly-shahraja-jakyj-vykrav-ponad-6-mln-u-klijentiv-coinbase/">У США заарештували шахрая, який викрав понад $6 млн у клієнтів Coinbase</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>Пітер Шифф спрогнозував «найбільший в історії» обвал біткоїна після падіння нижче $49 500</title>
+				<link>https://incrypted.com/ua/piter-shiff-sprognozuvav-najbilshij-v-istoriyi-obval-bitkoyina-pislya-padinnya-nizhche-49-500/</link>
+				
+				<dc:creator>
+					<![CDATA[Nazar Pyrih]]>
+				</dc:creator>
+				<pubDate>Fri, 04 Dec 2026 14:45:49 +0000</pubDate>
+						<category><![CDATA[Біткоїн]]></category>
+		<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=408970</guid>
+
+									<description>
+						<![CDATA[<p>Американський економіст і криптоскептик Пітер Шифф розкритикував біткоїн на тлі його падіння до $50 000. Він заявив, що ринки повертаються до раціональної поведінки: перша криптовалюта дешевшає, тоді як золото та срібло зростають. 3 грудня Шифф заявив, що під час розпродажу біткоїн втратив 11,5% і опустився нижче $53 000. Водночас золото додало майже $80, а срібло [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/piter-shiff-sprognozuvav-najbilshij-v-istoriyi-obval-bitkoyina-pislya-padinnya-nizhche-49-500/">Пітер Шифф спрогнозував «найбільший в історії» обвал біткоїна після падіння нижче $49 500</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>Економіст Пітер Шифф заявив, що падіння біткоїна підтверджує його статус ризикового активу, тоді як золото та срібло виконують роль захисних інструментів.</em></li>
+
+
+
+<li><em>Він попередив про можливе завершення фігури «голова і плечі» у разі пробою ціни нижче $49 500.</em></li>
+
+
+
+<li><em>На думку Шиффа, подальше падіння може стати найбільшим в історії біткоїна.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Американський економіст і криптоскептик Пітер Шифф розкритикував біткоїн на тлі його падіння до $50 000. Він <a href="https://x.com/PeterSchiff/status/2128453005519302963">заявив</a>, що ринки повертаються до раціональної поведінки: перша криптовалюта дешевшає, тоді як золото та срібло зростають.</p>
+
+
+
+<p class="wp-block-paragraph">3 грудня Шифф заявив, що під час розпродажу біткоїн втратив 11,5% і опустився нижче $53 000. Водночас золото додало майже $80, а срібло — близько $2. Економіст вважає, що така динаміка підтверджує належність біткоїна до ризикових активів, а дорогоцінних металів — до захисних.</p>
+
+
+
+<p class="wp-block-paragraph">Шифф також <a href="https://x.com/PeterSchiff/status/2128461639158559002">прокоментував</a> допис Ілона Маска, який <a href="https://x.com/elonmusk/status/2128373091260633307">заявив</a>, що біткоїн залишається в безпеці — «поки що». На думку економіста, якщо актив не може гарантувати довгострокової безпеки, він навряд чи стане захисним монетарним інструментом, на який розраховують його прихильники.</p>
+
+
+
+<h2 class="wp-block-heading">Шифф попередив про можливе падіння біткоїна до нуля</h2>
+
+
+
+<p class="wp-block-paragraph">Окремо економіст <a href="https://x.com/PeterSchiff/status/2128507435484885043">звернув</a> увагу на технічну формацію «голова і плечі». За його оцінкою, пробій рівня $49 500 завершить її формування та може відкрити шлях до подальшого обвалу. Шифф стверджує, що розрахункова ціль цієї фігури фактично передбачає падіння біткоїна до нуля.</p>
+
+
+
+<p class="wp-block-paragraph">Він <a href="https://x.com/PeterSchiff/status/2128795895944585217">зазначив</a>, що актив уже опускався до $50 000, однак сумнівається, що цей рівень утримається. На думку Шиффа, пробій $49 500 може стати початком найбільшого падіння в історії першої криптовалюти.</p>
+
+
+
+<p class="wp-block-paragraph">Крім того, економіст <a href="https://x.com/PeterSchiff/status/2128490527796629869">попередив</a> про можливі наслідки такого сценарію для криптоіндустрії. Серед них він назвав втрату капіталу інвесторами, скорочення робочих місць у криптокомпаніях і збитки кредиторів, які видавали позики під заставу криптоактивів.</p>
+
+
+
+<p class="wp-block-paragraph">Шифф також пов’язав можливий розворот монетарної політики Федеральної резервної системи США з привабливістю золота. Він закликав інвесторів звернути увагу на дорогоцінний метал.</p>
+
+
+
+<p class="wp-block-paragraph">Нагадаємо, раніше Пітер Шифф <a href="https://incrypted.com/ua/piter-shiff-poperediv-pro-mozhlive-padinnya-ethereum-do-1000/">попередив</a> про можливе падіння Ethereum до $1000.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/piter-shiff-sprognozuvav-najbilshij-v-istoriyi-obval-bitkoyina-pislya-padinnya-nizhche-49-500/">Пітер Шифф спрогнозував «найбільший в історії» обвал біткоїна після падіння нижче $49 500</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+					<item>
+				<title>Аналітики назвали падіння біткоїна нижче $51 000 ознакою можливої капітуляції ринку</title>
+				<link>https://incrypted.com/ua/analitiki-nazvali-padinnya-bitkoyina-nizhche-51-000-oznakoyu-mozhlivoyi-kapitulyaciyi-rinku/</link>
+				
+				<dc:creator>
+					<![CDATA[Nazar Pyrih]]>
+				</dc:creator>
+				<pubDate>Fri, 04 Dec 2026 13:52:50 +0000</pubDate>
+						<category><![CDATA[Біткоїн]]></category>
+		<category><![CDATA[Новини]]></category>
+				<guid isPermaLink="false">https://incrypted.com/?p=408962</guid>
+
+									<description>
+						<![CDATA[<p>Падіння біткоїна до $50 800 супроводжується посиленням страху серед учасників ринку та різким зростанням активності великих власників. Криптоаналітики розглядають ці фактори як можливі ознаки формування ринкового дна, хоча підтвердження розвороту поки немає. CEO CryptoQuant Кі Янг Джу зазначив, що максимальний рівень страху, невизначеності та сумнівів (FUD) може бути сигналом досягнення дна. За його словами, коли [&#8230;]</p>
+<p>Сообщение <a href="https://incrypted.com/ua/analitiki-nazvali-padinnya-bitkoyina-nizhche-51-000-oznakoyu-mozhlivoyi-kapitulyaciyi-rinku/">Аналітики назвали падіння біткоїна нижче $51 000 ознакою можливої капітуляції ринку</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+					</description>
+																<content:encoded>
+							<![CDATA[
+<ul class="wp-block-list">
+<li><em>CEO CryptoQuant Кі Янг Джу назвав максимальний рівень FUD сигналом формування ринкового дна.</em></li>
+
+
+
+<li><em>PlanB звернув увагу на падіння біткоїна нижче реалізованої ціни в $52 000.</em></li>
+
+
+
+<li><em>Аналітики вважають, що поєднання панічних продажів і накопичення великими гравцями може свідчити про капітуляцію.</em></li>
+</ul>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">Падіння біткоїна до $50 800 супроводжується посиленням страху серед учасників ринку та різким зростанням активності великих власників. Криптоаналітики розглядають ці фактори як можливі ознаки формування ринкового дна, хоча підтвердження розвороту поки немає.</p>
+
+
+
+<p class="wp-block-paragraph">CEO CryptoQuant Кі Янг Джу <a href="https://x.com/ki_young_ju/status/2128811952143208745">зазначив</a>, що максимальний рівень страху, невизначеності та сумнівів (FUD) може бути сигналом досягнення дна. За його словами, коли невизначеність стає надмірною, ситуація нерідко виявляється зрозумілішою, ніж здається учасникам ринку.</p>
+
+
+
+<p class="wp-block-paragraph">Аналітик PlanB також звернув увагу на падіння біткоїна нижче реалізованої ціни, яка, за його оцінкою, становить близько $52 000. Він порівняв поточну ситуацію з попередніми ведмежими циклами, коли актив опускався нижче цього показника поблизу ринкового дна.</p>
+
+
+
+<center><blockquote class="twitter-tweet"><p lang="en" dir="ltr">Bitcoin is below realized price of $52k.
+
+Just like the bottom of every previous bear market.
+
+This time is not different after all.
+
+Price could stay around realized price for some months. Historically a great time to buy, since price normally increases into halvings (March 2028). https://t.co/fjsSAGa9rF</p>&mdash; PlanB (@100trillionUSD) <a href="https://x.com/100trillionUSD/status/2128815226082517469?ref_src=twsrc%5Etfw">December 4, 2026</a></blockquote>
+
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script></center>
+
+
+
+<p class="wp-block-paragraph">На думку експерта, біткоїн може залишатися поблизу реалізованої ціни протягом кількох місяців. Історично такі періоди були сприятливими для накопичення активу, оскільки його вартість зазвичай зростала напередодні халвінгів. Наступна така подія очікується у березні 2028 року.</p>
+
+
+
+<h2 class="wp-block-heading">Активність біткоїн-китів досягла максимуму з початку лютого</h2>
+
+
+
+<p class="wp-block-paragraph">Аналітики Santiment <a href="https://x.com/SantimentData/status/2128549692355063892">повідомили</a> про різке зростання активності великих власників на тлі падіння ринку. 3 грудня 2026 року, коли біткоїн опустився до $50 800 — найнижчого рівня із серпня 2024 року, — кількість великих транзакцій різко збільшилася.</p>
+
+
+
+<p class="wp-block-paragraph">За даними платформи, зафіксовано:</p>
+
+
+
+<ul class="wp-block-list">
+<li>17 900 транзакцій на суму понад $100 000;</li>
+
+
+
+<li>608 000 BTC загального обсягу транзакцій.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Обидва показники досягли найвищих значень із початку лютого. У Santiment пов’язують це з масштабним перерозподілом позицій: панічні продажі частини учасників ринку відбуваються одночасно з потенційними покупками на просадці.</p>
+
+
+
+<p class="wp-block-paragraph">Аналітики зазначили, що подібні крайнощі характерні для періодів, коли починає формуватися капітуляція. Після кількох місяців поступового падіння посилення страху може змусити останніх нетерплячих продавців залишити ринок.</p>
+
+
+
+<p class="wp-block-paragraph">Водночас у Santiment наголосили, що гарантій досягнення дна немає. Сценарій відновлення стане переконливішим, якщо ціна стабілізується, а великі власники відновлять накопичення біткоїна.</p>
+
+
+
+<p class="wp-block-paragraph">Нагадаємо, раніше аналітики The Kobeissi Letter <a href="https://incrypted.com/ua/analityky-the-kobeissi-letter-pojasnyly-chomu-kryptorynok-panikuje-peredchasno-cherez-ryzyk-zlomu-bitkojina/">пояснили</a>, чому крипторинок панікує передчасно через ризик злому біткоїна.</p>
+<p>Сообщение <a href="https://incrypted.com/ua/analitiki-nazvali-padinnya-bitkoyina-nizhche-51-000-oznakoyu-mozhlivoyi-kapitulyaciyi-rinku/">Аналітики назвали падіння біткоїна нижче $51 000 ознакою можливої капітуляції ринку</a> появились сначала на <a href="https://incrypted.com/ua">INCRYPTED</a>.</p>
+]]>
+						</content:encoded>
+									
+				
+				
+							</item>
+			</channel>
+</rss>

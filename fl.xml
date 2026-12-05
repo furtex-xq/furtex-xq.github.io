@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>ForkLog</title>
+	<atom:link href="https://forklog.com/feed" rel="self" type="application/rss+xml" />
+	<link>https://forklog.com</link>
+	<description>Интернет-журнал о биткоине, криптовалютах и децентрализации</description>
+	<lastBuildDate>Sat, 05 Dec 2026 10:32:15 +0000</lastBuildDate>
+	<language>ru-RU</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://forklog.com/wp-content/uploads/FL_favicon-150x150.png</url>
+	<title>ForkLog</title>
+	<link>https://forklog.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>В OpenAI опровергли слухи о доказательстве P = BQP</title>
+		<link>https://forklog.com/v-openai-oprovergli-sluhi-o-dokazatelstve-p-bqp</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 10:32:14 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294252</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/AI-fake-news-fei-ki.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="AI fake news фейки" decoding="async" fetchpriority="high" srcset="" data-src="https://forklog.com/wp-content/uploads/AI-fake-news-fei-ki.webp" /></p>Исследователь OpenAI Дэн Робертс опроверг сообщения о том, что компания доказала равенство классов сложности P и BQP. Ранее об отсутствии такого доказательства сообщил бывший сотрудник Уилл Депью со ссылкой на источники в компании.
+
+Равенство P = BQP означало бы, что задачи, которые квантовые компьютеры могут эффективно решать, также поддаются вычислениям и на обычных компьютерах.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Espresso испытала в мейннете биткоина способ защиты от квантовых атак</title>
+		<link>https://forklog.com/news/espresso-ispytala-v-mejnnete-bitkoina-sposob-zashhity-ot-kvantovyh-atak</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 10:16:01 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<category><![CDATA[Криптография]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294247</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Ekspertnoe_mnenie_Mixer.Money_pro_kvantovye_kompyutery_i_bitkoin_quantum_computers.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Экспертное_мнение_Mixer.Money_про_квантовые_компьютеры_и_биткоин_quantum_computers" decoding="async" srcset="" data-src="https://forklog.com/wp-content/uploads/Ekspertnoe_mnenie_Mixer.Money_pro_kvantovye_kompyutery_i_bitkoin_quantum_computers.webp" /></p>Компания Espresso Systems протестировала в основной сети биткоина экспериментальный метод Practical Quantum Safe Bitcoin (PQSB). Он призван защитить отдельные монеты от возможных квантовых атак без изменения правил протокола.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>В Cronos предложили сжечь 50 млрд токенов CRO</title>
+		<link>https://forklog.com/v-cronos-predlozhili-szhech-50-mlrd-tokenov-cro</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 09:55:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294243</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/burning_coins-min.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="burning_coins-min" decoding="async" srcset="" data-src="https://forklog.com/wp-content/uploads/burning_coins-min.webp" /></p>В сети Cronos проходит голосование по предложению уничтожить 50 млрд CRO из стратегического резерва в 70 млрд токенов и отключить механизм выпуска новых монет. Оставшиеся 20 млрд CRO планируют сохранить для развития экосистемы и выплаты вознаграждений за стейкинг.
+
+Если инициативу одобрят, токены будут сжигать равными частями в течение 40 месяцев. По состоянию на 5 декабря за предложение выступили 99,93% проголосовавших, однако явка составила лишь 1,18% при необходимом кворуме 33,4%. Голосование завершится 17 декабря.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>NYT: хакеры из Китая использовали ИИ для атак на ЦРУ и ФБР</title>
+		<link>https://forklog.com/news/ai/nyt-hakery-iz-kitaya-ispolzovali-ii-dlya-atak-na-tsru-i-fbr</link>
+		
+		<dc:creator><![CDATA[Роман Петров]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 09:31:19 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<category><![CDATA[Кибербезопасность]]></category>
+		<category><![CDATA[Китай]]></category>
+		<category><![CDATA[США]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294241</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-968a7ccaee3a91d1-1779273229433690.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="AI hacking" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-968a7ccaee3a91d1-1779273229433690.webp" /></p>Связанные с Китаем хакеры могли использовать инструмент на базе искусственного интеллекта для атак на компьютерные системы нескольких американских государственных ведомств, включая сети ЦРУ и ФБР. Об этом сообщает The New York Times со ссылкой на американских чиновников.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Сооснователь F2Pool предложил передавать майнерам неактивные биткоины</title>
+		<link>https://forklog.com/news/soosnovatel-f2pool-predlozhil-peredavat-majneram-neaktivnye-bitkoiny</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 08:20:14 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[Майнинг]]></category>
+		<category><![CDATA[Мнения]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294237</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-2f27fd05e16da5e5-1600452001932725.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-2f27fd05e16da5e5-1600452001932725" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-2f27fd05e16da5e5-1600452001932725.webp" /></p>Сообщество должно рассмотреть механизм, который позволит возвращать в оборот долгое время не использовавшиеся биткоины и распределять их среди майнеров. Такую идею предложил сооснователь пула F2Pool Ван Чунь.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Биткоин опускался ниже $42 000, ликвидации на крипторынке достигли $3,93 млрд</title>
+		<link>https://forklog.com/bitkoin-opuskalsya-nizhe-42-000-likvidatsii-na-kriptorynke-dostigli-3-93-mlrd</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 07:55:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294234</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-4da44013123ef474-55279051919862.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Bitcoin BTC going down fall падение биткоина" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-4da44013123ef474-55279051919862.webp" /></p>Цена биткоина в ходе распродажи 5 декабря упала примерно до $41 800, но затем восстановилась. На момент написания первая криптовалюта торгуется в районе $44 880. За последние 24 часа объем ликвидаций на крипторынке достиг $3,93 млрд.
+Резкое снижение усилило давление на трейдеров, торговавших с заемными средствами, и компании, использующие биткоин в качестве залога по кредитам. В частности, Trump Media, по данным Reuters, получила маржин-колл по займу на $200 млн от Blockchain.com.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Кванты и ИИ изменят криптоиндустрию</title>
+		<link>https://forklog.com/news/kvanty-i-ii-izmenyat-kriptoindustriyu</link>
+		
+		<dc:creator><![CDATA[Роман Петров]]></dc:creator>
+		<pubDate>Sat, 05 Dec 2026 07:16:11 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[подкаст]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294231</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-45371126f78b5bed-1833226396633656.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-45371126f78b5bed-1833226396633656" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-45371126f78b5bed-1833226396633656.webp" /></p>Текстовая версия свежей "Деконструкции".]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Билл Гейтс предупредил о чрезмерной власти лидеров ИИ-индустрии</title>
+		<link>https://forklog.com/news/ai/bill-gejts-predupredil-o-chrezmernoj-vlasti-liderov-ii-industrii</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 16:20:33 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Билл Гейтс]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<category><![CDATA[Мнения]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294228</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/bill-gates-Bill-Gejts.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="bill gates Билл Гейтс" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/bill-gates-Bill-Gejts.webp" /></p>Сооснователь Microsoft Билл Гейтс призвал власти США усилить контроль над разработкой искусственного интеллекта. По его мнению, компании уже не могут самостоятельно управлять рисками технологии, заявил миллиардер в интервью The Economist.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Акции Anthropic войдут в Nasdaq-100</title>
+		<link>https://forklog.com/aktsii-anthropic-vojdut-v-nasdaq-100</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 15:07:27 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294226</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/ii-startap-Anthropic-AI.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="ии-стартап Anthropic AI" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/ii-startap-Anthropic-AI.webp" /></p>Бумаги ИИ-разработчика Anthropic (ANT) включат в индекс Nasdaq-100 до открытия торгов 21 декабря. Компания прошла по ускоренной процедуре для недавно вышедших на биржу эмитентов.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Хакер применил ИИ-агентов для кражи данных банковских карт</title>
+		<link>https://forklog.com/news/ai/haker-primenil-ii-agentov-dlya-krazhi-dannyh-bankovskih-kart</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 13:44:22 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Банки и финтех]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<category><![CDATA[Киберпреступления]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294223</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-968a7ccaee3a91d1-1779273229433690.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="AI hacking" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-968a7ccaee3a91d1-1779273229433690.webp" /></p>Специалисты по кибербезопасности SOCRadar сообщили о злоумышленнике, который использовал ИИ-агентов для атак на платежные сервисы. На связанном с ним сервере обнаружили номера 737 793 банковских карт.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Ark Invest нарастила позиции в Coinbase и Circle на фоне падения рынка</title>
+		<link>https://forklog.com/ark-invest-narastila-pozitsii-v-coinbase-i-circle-na-fone-padeniya-rynka</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 13:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294221</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Keti-Vud-Cathie-Wood.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Кэти Вуд Cathie Wood" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Keti-Vud-Cathie-Wood.webp" /></p>Ark Invest Кэти Вуд купила акции Coinbase и Circle, потратив по $13 млн на бумаги каждой компании. Для Coinbase это крупнейшая покупка с 10 июля, для Circle — с 7 августа. Еще $10,7 млн фирма вложила в спотовый биткоин-ETF Ark 21Shares (ARKB), впервые с февраля. Сделки пришлись на распродажу на рынке: за день Coinbase подешевела почти на 10%, до $97,38, а Circle — на 9,45%, до $45,61.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Аналитики связали перевод 3400 BTC ранними майнерами с квантовой угрозой</title>
+		<link>https://forklog.com/analitiki-svyazali-perevod-3400-btc-rannimi-majnerami-s-kvantovoj-ugrozoj</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 12:38:01 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294219</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Ekspertnoe_mnenie_Mixer.Money_pro_kvantovye_kompyutery_i_bitkoin_quantum_computers.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Экспертное_мнение_Mixer.Money_про_квантовые_компьютеры_и_биткоин_quantum_computers" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Ekspertnoe_mnenie_Mixer.Money_pro_kvantovye_kompyutery_i_bitkoin_quantum_computers.webp" /></p>По данным Arkham, с 3 декабря ранние майнеры перевели на новые адреса 3400 BTC (~$183 млн) с 68 кошельков. Накануне Whale Alert заметил только часть этих транзакций — движение 200 BTC с четырех адресов. В Galaxy Research считают, что большую часть монет отправил один инвестор. Аналитики Galaxy и Tagus Capital не увидели в этом подготовки к продаже: средства не поступали на биржи, а ушли из старого уязвимого формата на адреса с лучшей защитой от квантовых атак.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Google откажется от одного из криптографических стандартов в Chrome</title>
+		<link>https://forklog.com/news/google-otkazhetsya-ot-odnogo-iz-kriptograficheskih-standartov-v-chrome</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 12:27:18 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Google]]></category>
+		<category><![CDATA[интернет]]></category>
+		<category><![CDATA[Криптография]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294202</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-96cee554c0f4cb63-523267232587610.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="google 2026" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-96cee554c0f4cb63-523267232587610.webp" /></p>Команда безопасности Chrome объявила, что с 15 марта 2027 года браузер намерен перестать доверять удостоверяющим центрам (CA) с ключами на основе алгоритма ECDSA P-256. Владельцам сайтов с сертификатами от таких центров придется их заменить, иначе посетители увидят полноэкранное предупреждение.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>DeepSeek и Moonshot занялись разработкой ИИ для роботов</title>
+		<link>https://forklog.com/news/ai/deepseek-i-moonshot-zanyalis-razrabotkoj-ii-dlya-robotov</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 11:29:34 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[DeepSeek]]></category>
+		<category><![CDATA[Moonshot]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<category><![CDATA[роботы]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294189</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/roboty-igrayut-v-futbol-robots-playing-football.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="роботы играют в футбол robots playing football" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/roboty-igrayut-v-futbol-robots-playing-football.webp" /></p>Китайские ИИ-лаборатории DeepSeek и Moonshot AI начали набирать специалистов по «физическому ИИ» — моделям для управления роботами, пишет Financial Times. По оценке издания, компании вступили в гонку с Google DeepMind за создание «мозга» для человекоподобных машин.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Кроссчейн-свопы в 2026 году: как работают мосты, интенты и RFQ</title>
+		<link>https://forklog.com/exclusive/krosschejn-svopy-v-2026-godu-kak-rabotayut-mosty-intenty-i-rfq</link>
+		
+		<dc:creator><![CDATA[Гостевые материалы]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 11:21:24 +0000</pubDate>
+				<category><![CDATA[Лонгриды]]></category>
+		<category><![CDATA[атомарные свопы]]></category>
+		<category><![CDATA[инвестиции]]></category>
+		<category><![CDATA[Кроссчейн-протоколы]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294184</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-f40660c845a31876-1760823579126644.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-f40660c845a31876-1760823579126644" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-f40660c845a31876-1760823579126644.webp" /></p>В этом материале мы разберем семь способов перемещать активы между блокчейнами: во что обходится каждый из них и у кого находятся ваши деньги по пути. Затем подробно остановимся на архитектуре интентов и RFQ, которая в 2026 году стала мейнстримом.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Разработчики Ethereum расширят тестирование защиты от квантовых атак</title>
+		<link>https://forklog.com/news/razrabotchiki-ethereum-rasshiryat-testirovanie-zashhity-ot-kvantovyh-atak</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 10:46:42 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Ethereum (ETH)]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<category><![CDATA[квантовые технологии]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294179</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Ethereum-ETH-Efir-2025.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Ethereum ETH Эфир 2025" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Ethereum-ETH-Efir-2025.webp" /></p>8 декабря команда Ethereum запустит тестовую сеть pq-devnet-2 для проверки цифровых подписей, устойчивых к атакам квантовых компьютеров. В испытании задействуют 65 536 валидаторов на 182 узлах.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Юрист оценил возможность компенсаций жертвам цифрового рабства за счет активов скам-центров</title>
+		<link>https://forklog.com/news/yurist-otsenil-vozmozhnost-kompensatsij-zhertvam-tsifrovogo-rabstva-za-schet-aktivov-skam-tsentrov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 10:36:05 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Киберпреступления]]></category>
+		<category><![CDATA[компенсация]]></category>
+		<category><![CDATA[Преступления]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294175</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-3bec75c27d864db0-1758823874045313.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-3bec75c27d864db0-1758823874045313" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-3bec75c27d864db0-1758823874045313.webp" /></p>Люди, которых принуждали к интернет-мошенничеству в скам-центрах Юго-Восточной Азии, могут претендовать на компенсации со стороны организаторов преступных схем, в том числе с применением механизмов конфискации имущества. Об этом в комментарии ForkLog заявил старший юрист по делам о мошенничестве Мануэль Дуэньяс из Crypto Legal.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>В JPMorgan назвали факторы восстановления биткоина</title>
+		<link>https://forklog.com/news/v-jpmorgan-nazvali-faktory-vosstanovleniya-bitkoina</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 08:54:04 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[JPMorgan]]></category>
+		<category><![CDATA[Мнения]]></category>
+		<category><![CDATA[Цена биткоина]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294154</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/neubeditelnaya-dinamika-bitkoina-spustya-god-posle-halvinga-bitcoin-dinamics-halving.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="bitcoin price btc цена биткоина" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/neubeditelnaya-dinamika-bitkoina-spustya-god-posle-halvinga-bitcoin-dinamics-halving.webp" /></p>Первая криптовалюта может восстановиться в ближайшее время: трейдеры начали закрывать короткие позиции, а отток средств из ETF стал замедляться. К такому выводу пришли аналитики JPMorgan, пишет The Block.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Что такое атака «гаечным ключом» (wrench attack)?</title>
+		<link>https://forklog.com/cryptorium/chto-takoe-ataka-gaechnym-klyuchom-wrench-attack</link>
+		
+		<dc:creator><![CDATA[Алекс Кондратюк]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 08:42:03 +0000</pubDate>
+				<category><![CDATA[Крипториум]]></category>
+		<category><![CDATA[Крипториум: Анонимность]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294156</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-4735fdfa8fe2e7da-1751687133763039.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-4735fdfa8fe2e7da-1751687133763039" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-4735fdfa8fe2e7da-1751687133763039.webp" /></p>Как преступники отбирают криптовалюту с помощью угроз и насилия.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>WSJ: OpenAI отстала от собственного прогноза по выручке на 20%</title>
+		<link>https://forklog.com/news/ai/wsj-openai-otstala-ot-sobstvennogo-prognoza-po-vyruchke-na-20</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 07:44:47 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294150</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/chat-bot-ChatGPT-ot-OpenAI.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Чат-бот ChatGPT от OpenAI" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/chat-bot-ChatGPT-ot-OpenAI.webp" /></p>Компания OpenAI не успевает выполнить поставленные цели по доходам за четвертый квартал, пишет The Wall Street Journal со ссылкой на знакомые с ситуацией источники.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Трамп подписал закон об оплате дата-центрами расходов на энергосети</title>
+		<link>https://forklog.com/tramp-podpisal-zakon-ob-oplate-data-tsentrami-rashodov-na-energoseti</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 07:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294148</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/USA-SSHA.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="USA США" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/USA-SSHA.webp" /></p>Президент США Дональд Трамп подписал закон о реформе разрешительной системы для энергопроектов, сообщили в Белом доме. Документ обязывает новые дата-центры и другие крупные вычислительные объекты брать на себя дополнительные расходы энергокомпаний на их подключение и обслуживание. Цель — оградить остальных потребителей от роста счетов за электричество. В сентябрьской редакции под эти требования прямо подпадал и криптомайнинг.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Марк Кьюбан: биткоин и большинство криптовалют «сбились с пути»</title>
+		<link>https://forklog.com/news/mark-kyuban-bitkoin-i-bolshinstvo-kriptovalyut-sbilis-s-puti</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 07:11:42 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[Марк Кьюбан]]></category>
+		<category><![CDATA[Мнения]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294146</guid>
+
+					<description><![CDATA[<p><img width="2400" height="1920" src="https://forklog.com/wp-content/uploads/cuban-marc-Kyubana-1.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="cuban marc Кьюбана" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/cuban-marc-Kyubana-1.webp" /></p>Миллиардер Марк Кьюбан заявил, что «биткоин и большая часть криптовалют сбились с пути». По словам инвестора, из всех технологий, у которых был шанс стать массовыми, цифровые активы разочаровали его больше всего: простым людям в США они почти ничего не дали.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Metaplanet допустила продажу 15% своих биткоинов</title>
+		<link>https://forklog.com/metaplanet-dopustila-prodazhu-15-svoih-bitkoinov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 06:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294142</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Bitkoin-balans-Metaplanet-prevysil-500-BTC.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Биткоин-баланс Metaplanet превысил 500 BTC" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Bitkoin-balans-Metaplanet-prevysil-500-BTC.webp" /></p>Японская Metaplanet предусмотрела возможность продать около 15% своих биткоинов, говорится в документе компании. Если решение примут, сделки пройдут поэтапно, а вырученные средства пойдут в том числе на обратный выкуп акций, доходные инструменты и повторную покупку первой криптовалюты. При этом фирма сохранила курс на долгосрочное хранение актива, но отказалась от цели накопить 100 000 монет к концу 2026 года.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Разработчики биткоина подготовят предложения по квантовой защите сети к концу января</title>
+		<link>https://forklog.com/news/razrabotchiki-bitkoina-podgotovyat-predlozheniya-po-kvantovoj-zashhite-seti-k-yanvaryu</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 06:15:39 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Coinbase]]></category>
+		<category><![CDATA[Ethereum (ETH)]]></category>
+		<category><![CDATA[Ripple (XRP)]]></category>
+		<category><![CDATA[Sui (SUI)]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294144</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-36a050338db7307d-1600563427547999.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-36a050338db7307d-1600563427547999" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-36a050338db7307d-1600563427547999.webp" /></p>Девять биткоин-разработчиков объявили постквантовые подписи своим главным приоритетом и пообещали подготовить черновики предложений по защите сети к концу января 2027 года.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Lido открыла кредитный протокол с проверкой залога на краденые активы</title>
+		<link>https://forklog.com/lido-otkryla-kreditnyj-protokol-s-proverkoj-zaloga-na-kradenye-aktivy</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 05:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294140</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Lido_expl-min.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Lido_expl-min" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Lido_expl-min.webp" /></p>Команда Lido запустила кредитную платформу Lido Lend на базе форка Morpho Blue. Новый залог в ней становится доступен для займов не сразу: сначала его проверяют независимые операторы из Guardian Security Council. На рынке ETH/wstETH ожидание обычно длится 2-8 часов, максимум 48. Так Lido хочет защититься от хакеров, которые берут кредиты под украденные токены.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Solana и Zcash ускорили переход на постквантовую криптографию после предупреждения АНБ</title>
+		<link>https://forklog.com/news/solana-i-zcash-uskorili-perehod-na-postkvantovuyu-kriptografiyu-posle-preduprezhdeniya-anb</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 16:03:26 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Solana (SOL)]]></category>
+		<category><![CDATA[Zcash (ZEC)]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294136</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/quantum-computer.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="quantum computer квантовые компьютеры квантовые вычисления биткоин" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/quantum-computer.webp" /></p>Команда разработчиков Zcash — Zakura — предложила схему постквантовых подписей Bonsai для прозрачных адресов и намерена внедрить ее в сеть в течение нескольких недель. Параллельно Solana Foundation опубликовала дорожную карту, согласно которой активы в основной сети могут получить защиту от квантовых атак к 31 марта 2027 года.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>IBM и AWS займутся внедрением ИИ в компаниях Азиатско-Тихоокеанского региона</title>
+		<link>https://forklog.com/ibm-i-aws-zajmutsya-vnedreniem-ii-v-kompaniyah-aziatsko-tihookeanskogo-regiona</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 15:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294134</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/AI-agents-II-agenty-2.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="AI-agents ИИ агенты 2" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/AI-agents-II-agenty-2.webp" /></p>IBM и AWS открыли Азиатско-Тихоокеанский центр компетенций в рамках пятилетнего стратегического сотрудничества. Структура поможет организациям региона модернизировать технологическую инфраструктуру и внедрить ИИ в рабочие процессы. Клиенты получат доступ к библиотеке IBM Consulting Advantage, в которой больше 6000 ИИ-агентов и других инструментов для развертывания на AWS. Сначала центр займется финансовыми услугами, госсектором, автопромом и энергетикой.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Швеция временно ограничила подключение крупных потребителей к электросети из-за дата-центров</title>
+		<link>https://forklog.com/shvetsiya-vremenno-ogranichila-podklyuchenie-krupnyh-potrebitelej-k-elektroseti-iz-za-data-tsentrov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 14:01:47 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294132</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Sweden-1.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Швеция" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Sweden-1.webp" /></p>Оператор магистральных электросетей Швеции Svenska kraftnät приостановил выдачу разрешений на подключение потребителей мощностью от 50 МВт. Исключение предусмотрено для заявителей, которые обеспечат условия для новой генерации в том же регионе, достаточной для покрытия их потребления. 
+
+Мера продлится до 30 июня 2027 года и напрямую затронет заявки примерно на 2750 МВт. Генеральный директор Svenska kraftnät Майя Лундбек объяснила, что рост числа таких подключений ударит по домохозяйствам и компаниям и может повысить цены на электроэнергию и потребность в импорте. За время паузы ведомство изучит, какие требования можно предъявить к дата-центрам, в том числе требование финансировать новую генерацию.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Чипы Nvidia помогли обучить ИИ для китайской спутниковой сети, которую использовал Иран</title>
+		<link>https://forklog.com/chipy-nvidia-pomogli-obuchit-ii-dlya-kitajskoj-sputnikovoj-seti-kotoruyu-ispolzoval-iran</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294121</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-a5571b9b155bba9d-210055413402752.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="nvidia_2026" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-a5571b9b155bba9d-210055413402752.webp" /></p>Китайская компания Chang Guang использовала 16 ускорителей Nvidia A800 для обучения ИИ-модели анализа спутниковых снимков. Об этом сообщает CNBC со ссылкой на научную публикацию исследователей. 
+
+Позднее Корпус стражей исламской революции Ирана приобрел один из спутников сети Jilin-1 и, по данным FT, использовал его для наблюдения за американскими военными объектами на Ближнем Востоке. Прямых подтверждений, что обученная на чипах Nvidia модель применялась непосредственно на этом аппарате, нет. В компании заявили, что поставляли A800 китайским клиентам до введения экспортных ограничений США.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>ЕБА указало на отсутствие активности у 29 из 45 стейблкоинов с лицензией MiCA</title>
+		<link>https://forklog.com/eba-ukazalo-na-otsutstvie-aktivnosti-u-29-iz-45-stejblkoinov-s-litsenziej-mica</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294093</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-529c23f1a674fb06-346486227836393.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="EU_flag_crypto" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-529c23f1a674fb06-346486227836393.webp" /></p>На 30 сентября по MiCA выпустили 45 стейблкоинов, и у 29 из них не было видимой капитализации или активности. Такие данные привело Европейское банковское управление. Регулятор считает, что такие токены могут потребовать более пристального надзора. Около 95% наблюдаемой рыночной стоимости «стабильных монет» в ЕС пришлось на USDC от Circle, а на 24 токена с привязкой к евро— лишь около 1% этой суммы.]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
