@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emoce a stres · Prezentace ZSV</title>
+<meta name="description" content="Interaktivní prezentace ze Základů společenských věd: co jsou emoce, jak vzniká stres, jak probíhá a jak ho zvládat. S kvízem a dechovým cvičením.">
+<meta property="og:title" content="Emoce a stres — prezentace">
+<meta property="og:description" content="Co jsou emoce, jak vzniká stres a jak ho zvládat. Interaktivní prezentace s kvízem.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=1200&q=80">
+<meta name="theme-color" content="#1F2A44">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23B8492E'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%23FBF3EA'/%3E%3Ccircle cx='42' cy='26' r='4' fill='%23FBF3EA'/%3E%3Cpath d='M19 40q13 12 26 0' stroke='%23FBF3EA' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+:root{
+  --navy:#1F2A44; --navy-2:#2A3756; --navy-3:#3A486B;
+  --cream:#F6F3EE; --paper:#FFFDF9; --line:#E4DCCF;
+  --ink:#1F2A44; --muted:#4A5160; --muted-d:#C9D2E3;
+  --terra:#B8492E; --terra-l:#F2A488; --terra-soft:#F8E3D9;
+  --teal:#236B67; --teal-l:#7CC4BE; --teal-soft:#DDEFEC;
+  --f-head:"Domine", Georgia, serif;
+  --f-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.present{scroll-snap-type:y proximity}
+html.present .slide{scroll-snap-align:start}
+body{margin:0;background:var(--cream);color:var(--muted);font:400 clamp(17px,1.15vw,20px)/1.6 var(--f-body)}
+h1,h2,h3{font-family:var(--f-head);color:var(--ink);margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:8px}
+img{display:block;max-width:100%}
+
+/* ---------- layout ---------- */
+.slide{position:relative;min-height:100vh;min-height:100svh;padding:clamp(72px,9vh,120px) clamp(20px,6vw,112px);display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,4vh,44px);overflow:hidden}
+.slide.dark{background:var(--navy);color:var(--muted-d)}
+.slide.dark h1,.slide.dark h2,.slide.dark h3{color:var(--cream)}
+.slide.paper{background:var(--paper)}
+.slide.accent{background:var(--terra);color:#FBF3EA}
+.slide.accent h2,.slide.accent h3{color:#FFFDF9}
+.wrap{width:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(22px,3.6vh,40px);position:relative;z-index:1}
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--terra);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:2px;background:currentColor}
+.dark .eyebrow{color:var(--terra-l)}
+.accent .eyebrow{color:#FBE3D3}
+h2{font-size:clamp(34px,4.6vw,68px);line-height:1.08}
+h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
+.lead{font-size:clamp(20px,1.9vw,30px);line-height:1.4;color:var(--ink);max-width:980px}
+.dark .lead{color:var(--cream)}
+.accent .lead{color:#FFFDF9}
+.num-tag{font-family:var(--f-head);font-weight:700;color:var(--terra);font-size:15px;letter-spacing:.1em}
+.grid{display:grid;gap:clamp(14px,1.6vw,24px)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center}
+@media (max-width:900px){.g3,.g4,.split{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media (min-width:600px) and (max-width:900px){.g4,.g3.tiles{grid-template-columns:repeat(2,1fr)}}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,2.2vw,34px);display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 rgba(31,42,68,.04);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(31,42,68,.35)}
+.paper .card{background:var(--cream)}
+.dark .card{background:var(--navy-2);border-color:var(--navy-3)}
+.card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--terra-soft)}
+.dark .card .ic{background:rgba(242,164,136,.14)}
+.card p{font-size:.98em}
+
+/* photos */
+.ph{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,var(--terra) 0%,var(--teal) 100%)}
+.ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.6s var(--ease)}
+.ph.in img,.in .ph img{transform:scale(1)}
+.ph figcaption{position:absolute;left:14px;bottom:12px;font-size:12px;color:#fff;background:rgba(20,26,44,.55);padding:4px 10px;border-radius:99px;backdrop-filter:blur(6px)}
+.ph.noimg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),transparent 60%)}
+
+/* reveal animations */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.l{transform:translateX(-36px)} .rv.r{transform:translateX(36px)} .rv.z{transform:scale(.9)}
+.in .rv,.rv.in{opacity:1;transform:none}
+.in .rv:nth-child(2){transition-delay:.1s}.in .rv:nth-child(3){transition-delay:.2s}.in .rv:nth-child(4){transition-delay:.3s}
+.in .rv:nth-child(5){transition-delay:.4s}.in .rv:nth-child(6){transition-delay:.5s}
+
+/* ---------- chrome: progress, dots, present button ---------- */
+.progress{position:fixed;top:0;left:0;height:4px;width:100%;background:linear-gradient(90deg,var(--terra),var(--terra-l));transform-origin:0 50%;transform:scaleX(0);z-index:50}
+.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:40}
+.dots a{position:relative;display:block;width:11px;height:11px;border-radius:50%;background:rgba(120,128,148,.45);transition:transform .3s,background .3s}
+.dots a.on{background:var(--terra);transform:scale(1.45)}
+.dots a span{position:absolute;right:22px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;font-size:13px;font-weight:700;background:var(--navy);color:var(--cream);padding:4px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s}
+.dots a:hover span,.dots a:focus-visible span{opacity:1;transform:translateY(-50%)}
+@media (max-width:760px){.dots{display:none}}
+.topbar{position:fixed;top:14px;right:18px;z-index:45;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:11px 20px;font-weight:800;font-size:15px;background:var(--terra);color:#FFFDF9;transition:transform .2s,background .2s;text-decoration:none}
+.btn:hover{transform:translateY(-2px);background:#A23F27}
+.btn.ghost{background:rgba(31,42,68,.82);backdrop-filter:blur(8px)}
+.btn.ghost:hover{background:var(--navy)}
+#presentBtn{box-shadow:0 0 0 2px rgba(255,253,249,.85),0 8px 20px -8px rgba(0,0,0,.4)}
+@media (max-width:760px){.counter{display:none}#presentBtn{padding:9px 15px;font-size:14px}}
+.counter{position:fixed;left:18px;bottom:16px;z-index:45;font:800 13px var(--f-body);letter-spacing:.12em;color:var(--navy);background:rgba(255,253,249,.85);backdrop-filter:blur(8px);padding:7px 12px;border-radius:99px;border:1px solid var(--line)}
+.hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;font-size:13px;color:var(--cream);background:rgba(31,42,68,.85);padding:7px 14px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
+.hint.show{opacity:1}
+
+/* ---------- 1 HERO ---------- */
+#uvod{background:var(--navy);color:var(--muted-d);padding-top:110px}
+#uvod .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,5vw,80px);align-items:center}
+@media (max-width:900px){#uvod .wrap{grid-template-columns:1fr}}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.9;animation:float 14s ease-in-out infinite}
+.blob.b1{width:46vw;height:46vw;max-width:720px;max-height:720px;background:radial-gradient(circle at 35% 35%,#C95A3D,var(--terra) 60%,transparent 70%);right:-14vw;top:-18vw}
+.blob.b2{width:28vw;height:28vw;max-width:440px;max-height:440px;background:radial-gradient(circle at 40% 40%,#2F8A84,var(--teal) 60%,transparent 70%);left:-9vw;bottom:-12vw;animation-delay:-5s;animation-duration:17s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3vw,2vw) scale(1.06)}}
+.hero-title{font-size:clamp(64px,10vw,164px);line-height:.95;color:var(--cream);letter-spacing:-.01em}
+.hero-title .w{display:inline-block;overflow:hidden;vertical-align:bottom}
+.hero-title .w>span{display:inline-block;transform:translateY(105%);animation:up 1s var(--ease) forwards}
+.hero-title .w:nth-child(2)>span{animation-delay:.12s}
+.hero-title .w:nth-child(4)>span{animation-delay:.24s;color:var(--terra-l);font-style:italic}
+@keyframes up{to{transform:none}}
+.hero-sub{font-size:clamp(19px,1.7vw,26px);color:var(--cream);max-width:560px;opacity:0;animation:fade .9s .6s forwards}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;opacity:0;animation:fade .9s .8s forwards}
+.chip{font-size:14px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid var(--navy-3);color:var(--muted-d)}
+@keyframes fade{to{opacity:1}}
+.diptych{position:relative;height:min(68vh,620px);min-height:380px}
+.diptych .ph{position:absolute;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.diptych .p1{width:62%;height:78%;left:0;top:0;animation:pop 1.1s .3s var(--ease) both}
+.diptych .p2{width:55%;height:66%;right:0;bottom:0;animation:pop 1.1s .5s var(--ease) both;border:6px solid var(--navy)}
+.diptych .lbl{position:absolute;z-index:2;font:700 15px var(--f-body);padding:8px 16px;border-radius:99px;animation:pop .8s 1s var(--ease) both}
+.diptych .lbl.a{left:18px;top:18px;background:#FFFDF9;color:var(--navy)}
+.diptych .lbl.b{right:18px;bottom:18px;background:var(--terra);color:#FFFDF9}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-d);z-index:2}
+.scroll-cue i{width:24px;height:38px;border:2px solid var(--muted-d);border-radius:14px;position:relative}
+.scroll-cue i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--terra-l);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-3px)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+@media (max-height:700px){.scroll-cue{display:none}}
+
+/* ---------- 2 emoce components ---------- */
+.comp .card{position:relative;overflow:hidden}
+.comp .card .big{position:absolute;right:16px;top:4px;font:700 92px/1 var(--f-head);color:var(--terra-soft);z-index:0}
+.comp .card>*:not(.big){position:relative}
+.def{border-left:4px solid var(--terra);padding:6px 0 6px 22px}
+
+/* ---------- 4 basic emotions: flip tiles ---------- */
+.tiles{grid-template-columns:repeat(3,1fr)}
+.flip{perspective:1200px;min-height:210px;background:none;border:0;padding:0;text-align:left}
+.flip .in3d{position:relative;width:100%;height:100%;min-height:210px;transition:transform .7s var(--ease);transform-style:preserve-3d}
+.flip.on .in3d{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;border-radius:22px;padding:24px 26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.flip .front{background:var(--paper);border:1px solid var(--line)}
+.flip .back{transform:rotateY(180deg);background:var(--navy);color:var(--muted-d)}
+.flip .back h3{color:var(--cream)}
+.flip .emo{font-size:58px;line-height:1;display:inline-block;animation:bob 3s ease-in-out infinite}
+.flip:nth-child(2) .emo{animation-delay:-.5s}.flip:nth-child(3) .emo{animation-delay:-1s}.flip:nth-child(4) .emo{animation-delay:-1.5s}.flip:nth-child(5) .emo{animation-delay:-2s}.flip:nth-child(6) .emo{animation-delay:-2.5s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-4deg)}}
+.flip .tap{font-size:13px;font-weight:700;color:var(--terra);letter-spacing:.06em}
+.flip .back .tap{color:var(--terra-l)}
+.flip .front .row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap}
+@media (max-width:600px){.tiles{grid-template-columns:1fr 1fr}.flip,.flip .in3d{min-height:190px}.flip .face{padding:18px}.flip .emo{font-size:46px}.flip .back p{font-size:14px;line-height:1.45}.flip .front .tap{display:none}}
+.ekman{display:flex;gap:22px;align-items:center}
+.ekman .ph{width:120px;height:120px;border-radius:50%;flex:none}
+@media (max-width:600px){.ekman .ph{display:none}}
+
+/* ---------- 5 kinds chart ---------- */
+.chart{position:relative;height:min(52vh,440px);min-height:320px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:10px 0 40px 46px}
+.chart .ax{position:absolute;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.chart .ax.x{right:0;bottom:-34px}
+.chart .ax.y{left:-40px;top:0;transform-origin:left top;transform:rotate(-90deg) translateX(-100%)}
+.bub{position:absolute;transform:translate(-50%,-50%) scale(0);border-radius:50%;display:grid;place-items:center;text-align:center;color:#FFFDF9;font-weight:800;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.in .bub{transform:translate(-50%,-50%) scale(1)}
+.bub small{display:block;font-weight:600;font-size:12px;opacity:.92;max-width:120px;line-height:1.3}
+.bub.afekt{left:16%;top:18%;width:150px;height:150px;background:var(--terra)}
+.bub.vasen{left:78%;top:22%;width:170px;height:170px;background:#8A3A54;transition-delay:.15s}
+.bub.nalada{left:72%;top:74%;width:190px;height:190px;background:var(--teal);transition-delay:.3s}
+.bub.emoce{left:30%;top:58%;width:120px;height:120px;background:var(--navy-3);transition-delay:.45s}
+.bub.afekt{animation:pulse 2.2s 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,73,46,.45)}60%{box-shadow:0 0 0 22px rgba(184,73,46,0)}}
+@media (max-width:600px){.bub{transform:translate(-50%,-50%) scale(0)}.in .bub{transform:translate(-50%,-50%) scale(.72)}}
+.pills{display:flex;flex-wrap:wrap;gap:12px}
+.pill{padding:12px 20px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.pill b{color:var(--terra)}
+
+/* ---------- 6 theories ---------- */
+.flow{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.flow .st{padding:10px 14px;border-radius:12px;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:.95em;opacity:0;transform:translateX(-14px);transition:.6s var(--ease)}
+.flow .st.em{background:var(--terra-soft);color:var(--terra)}
+.flow .ar{text-align:center;color:var(--muted);opacity:0;transition:.5s}
+.in .flow .st,.in .flow .ar{opacity:1;transform:none}
+.flow .st.both{display:flex;gap:8px;background:none;padding:0}
+.flow .st.both span{flex:1;padding:10px 14px;border-radius:12px;background:var(--teal-soft);text-align:center}
+.flow .st.both span.em{background:var(--terra-soft);color:var(--terra)}
+.yr{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--teal)}
+.quote{font-style:italic;color:var(--ink)}
+
+/* ---------- 7 EQ ---------- */
+.eq-list{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media (max-width:900px){.eq-list{grid-template-columns:1fr 1fr}}
+.eq-item{background:rgba(255,253,249,.12);border:1px solid rgba(255,253,249,.28);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.eq-item .n{font:700 34px var(--f-head);color:#FBE3D3}
+.eq-item h3{font-size:19px}
+.eq-item p{font-size:15px;color:#FBF3EA}
+.accent .ph{min-height:300px}
+
+/* ---------- 8 stress ---------- */
+.bgphoto{position:absolute;inset:0;z-index:0}
+.bgphoto img{width:100%;height:100%;object-fit:cover;opacity:.24;filter:grayscale(.3)}
+.bgphoto::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 30%,rgba(31,42,68,.55))}
+.toggle{display:inline-flex;background:var(--navy-2);border:1px solid var(--navy-3);border-radius:99px;padding:5px;gap:4px;align-self:flex-start}
+.toggle button{border:0;background:none;color:var(--muted-d);padding:10px 22px;border-radius:99px;font-weight:800}
+.toggle button.on{background:var(--cream);color:var(--navy)}
+.panel{display:none;animation:pop .6s var(--ease)}
+.panel.on{display:grid}
+.meter{height:14px;border-radius:99px;background:var(--navy-3);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.4s var(--ease)}
+.in .meter i{width:var(--w)}
+
+/* ---------- 9 GAS ---------- */
+.gas{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:clamp(16px,2vw,30px)}
+.gas svg{width:100%;height:auto;display:block;overflow:visible}
+.gas .curve{fill:none;stroke:var(--terra);stroke-width:5;stroke-linecap:round;stroke-dasharray:1600;stroke-dashoffset:1600;transition:stroke-dashoffset 3.2s ease-in-out}
+.in .gas .curve{stroke-dashoffset:0}
+.gas .band{opacity:0;transition:opacity .8s}
+.in .gas .band{opacity:1}
+.in .gas .band.b2{transition-delay:.9s}.in .gas .band.b3{transition-delay:2s}
+.gas text{font-family:var(--f-body);font-weight:800;font-size:17px;fill:var(--ink)}
+.gas .base{stroke:var(--teal);stroke-width:2;stroke-dasharray:8 8}
+.gas .dot{fill:var(--terra);opacity:0;transition:opacity .4s 3.1s}
+.in .gas .dot{opacity:1}
+.phases{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.phases{grid-template-columns:1fr}}
+.phase .k{font:700 44px/1 var(--f-head);color:var(--terra)}
+
+/* ---------- 10 causes ---------- */
+.stressor{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.stressor:last-child{border-bottom:0}
+.stressor .e{font-size:28px;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--cream)}
+.stressor b{color:var(--ink)}
+.conf{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin:6px 0 2px}
+.conf .p{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px}
+.conf .p.plus{background:var(--teal)} .conf .p.minus{background:var(--terra)}
+.conf .me{font-size:30px}
+.conf .arr{color:var(--muted);animation:tug 1.6s ease-in-out infinite}
+@keyframes tug{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+
+/* ---------- 11 symptoms ---------- */
+.ecg{width:100%;height:56px}
+.ecg path{fill:none;stroke:var(--terra);stroke-width:3;stroke-dasharray:500;stroke-dashoffset:500;animation:ecg 2.4s linear infinite}
+@keyframes ecg{to{stroke-dashoffset:-500}}
+.psy{background:var(--terra-soft);border-radius:22px;padding:22px 26px;color:var(--ink)}
+
+/* ---------- 12 coping & breathing ---------- */
+.photos3{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:min(56vh,520px);min-height:360px}
+.photos3 .ph:first-child{grid-row:span 2}
+.breath{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,56px);align-items:center;background:var(--navy);border-radius:28px;padding:clamp(24px,3vw,44px);color:var(--muted-d)}
+.breath h3{color:var(--cream)}
+@media (max-width:700px){.breath{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.ring{position:relative;width:240px;height:240px;display:grid;place-items:center}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px dashed var(--navy-3)}
+.ball{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--teal-l),var(--teal));transform:scale(1);transition:transform 4s ease-in-out;box-shadow:0 0 60px rgba(124,196,190,.35)}
+.ring .say{position:absolute;font:800 18px var(--f-body);color:var(--cream);text-align:center;pointer-events:none}
+.ring .say small{display:block;font-size:28px;font-family:var(--f-head)}
+
+/* ---------- 13 defense ---------- */
+.def-card{cursor:pointer;text-align:left;font:inherit;border:1px solid var(--line)}
+.def-card .ex{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s var(--ease),opacity .5s}
+.def-card.on .ex{max-height:160px;opacity:1}
+.def-card .more{font-size:13px;font-weight:800;color:var(--terra);letter-spacing:.06em}
+.def-card.on .more{display:none}
+.def-card.star{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+
+/* ---------- 14 quiz ---------- */
+.quiz{display:flex;flex-direction:column;gap:18px;max-width:900px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,2.2vw,30px)}
+.q h3{font-size:clamp(19px,1.5vw,23px);margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);background:var(--cream);border-radius:14px;padding:12px 16px;text-align:left;font-weight:700;color:var(--ink);transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt.ok{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.opt.bad{background:var(--terra-soft);border-color:var(--terra);color:var(--terra)}
+.opt:disabled{cursor:default}
+.why{margin-top:12px;font-size:.95em;display:none}
+.answered .why{display:block;animation:pop .4s var(--ease)}
+.score{position:sticky;bottom:18px;align-self:flex-start;background:var(--navy);color:var(--cream);border-radius:99px;padding:12px 22px;font-weight:800;z-index:3}
+.score.done{background:var(--teal)}
+
+/* ---------- 15 end ---------- */
+#zaver{background:var(--navy)}
+#zaver .bgphoto img{opacity:.35;filter:none}
+#zaver .bgphoto::after{background:linear-gradient(180deg,rgba(31,42,68,.55),var(--navy) 85%)}
+.take{display:flex;gap:22px;align-items:baseline;padding:18px 0;border-bottom:1px solid rgba(201,210,227,.25)}
+.take .n{font:700 clamp(40px,4vw,64px)/1 var(--f-head);color:var(--terra-l);width:64px;flex:none}
+.take p{font-size:clamp(19px,1.7vw,26px);color:var(--cream)}
+.thanks{font-family:var(--f-head);font-weight:700;font-size:clamp(44px,6vw,96px);line-height:1.05;color:var(--cream)}
+.thanks em{color:var(--terra-l)}
+footer{background:#161E33;color:#9AA6BF;padding:40px clamp(20px,6vw,112px);font-size:14px}
+footer .wrap{gap:12px}
+footer a{color:#C9D2E3}
+footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
+@media (max-width:700px){footer ul{columns:1}}
+
+
+/* ---------- scroll transitions ---------- */
+.slide+.slide{margin-top:-44px;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px -24px rgba(20,26,44,.45)}
+.wrap{will-change:transform,opacity}
+.ph img{height:calc(100% + 80px);margin-top:-40px;will-change:translate}
+.bgphoto img{height:calc(100% + 140px);margin-top:-70px;will-change:translate}
+.eyebrow::before{width:0;transition:width .9s .25s var(--ease)}
+.in .eyebrow::before{width:28px}
+.sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
+.sw>span{display:inline-block;transform:translateY(110%) rotate(4deg);transform-origin:0 100%;transition:transform .9s var(--ease)}
+.in .sw>span{transform:none}
+.card .ic{transform:scale(.4) rotate(-20deg);opacity:0;transition:transform .7s .35s cubic-bezier(.3,1.6,.5,1),opacity .4s .35s}
+.in .card .ic{transform:none;opacity:1}
+.take .n{display:inline-block;transform:scale(0);transition:transform .7s .3s cubic-bezier(.3,1.6,.5,1)}
+.in .take .n{transform:none}
+.curtain{position:fixed;inset:0;z-index:60;background:var(--terra);transform-origin:0 0;pointer-events:none;animation:curtain 1.1s .05s var(--ease) forwards}
+@keyframes curtain{to{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){.curtain{display:none}.sw>span,.card .ic,.take .n{transform:none;opacity:1}.eyebrow::before{width:28px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+@media print{.dots,.topbar,.progress,.counter,.hint,.scroll-cue{display:none}.slide{min-height:auto;break-after:page}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="curtain" aria-hidden="true"></div>
+<div class="progress" id="progress"></div>
+<div class="topbar">
+  <button class="btn" id="presentBtn" title="Režim prezentace: celá obrazovka, šipky přepínají snímky">▶ Prezentovat</button>
+</div>
+<nav class="dots" id="dots" aria-label="Snímky"></nav>
+<div class="counter" id="counter">01 / 15</div>
+<div class="hint" id="hint">Šipky ← → nebo mezerník přepínají snímky · Esc ukončí</div>
+
+<main>
+<!-- 1 -->
+<section class="slide" id="uvod" data-title="Úvod">
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+  <div class="wrap">
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <p class="eyebrow">Základy společenských věd · Psychologie</p>
+      <h1 class="hero-title"><span class="w"><span>Emoce</span></span><br><span class="w"><span>a</span></span> <span class="w"><span>stres</span></span></h1>
+      <p class="hero-sub">Jak prožíváme city, proč nás zatěžuje stres a jak ho zvládat.</p>
+      <div class="hero-meta"><span class="chip">15 snímků</span><span class="chip">Kvíz na konci</span><span class="chip">Dechové cvičení</span></div>
+    </div>
+    <div class="diptych" aria-hidden="false">
+      <figure class="ph p1" style="margin:0"><img src="https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=1100&q=80" alt="Usmívající se žena" fetchpriority="high"></figure>
+      <figure class="ph p2" style="margin:0"><img src="https://images.unsplash.com/photo-1457732796423-acd1e11b0db2?auto=format&fit=crop&w=1000&q=80" alt="Muž s hlavou v dlaních, černobílá fotografie"></figure>
+      <span class="lbl a">Emoce</span><span class="lbl b">Stres</span>
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"><i></i>Posunout</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="emoce" data-title="Co jsou emoce">
+  <div class="wrap">
+    <p class="eyebrow rv">01 · Emoce</p>
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:26px">
+        <h2 class="rv">Co jsou emoce?</h2>
+        <p class="lead def rv">Emoce jsou <b>krátkodobé a intenzivní citové reakce</b> na podněty, které hodnotíme jako pro nás důležité.</p>
+        <p class="rv">City v širším smyslu jsou náš subjektivní, hodnoticí vztah k sobě, k druhým lidem a ke světu. Každá emoce má tři složky:</p>
+      </div>
+      <figure class="ph rv r" style="height:min(46vh,420px);margin:0"><img src="https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?auto=format&fit=crop&w=1000&q=80" alt="Usmívající se muž v šedém tričku" loading="lazy"></figure>
+    </div>
+    <div class="grid g3 comp">
+      <div class="card rv"><span class="big">1</span><div class="ic">💭</div><h3>Prožitková složka</h3><p>Subjektivní pocit – co právě cítím („mám strach“, „mám radost“).</p></div>
+      <div class="card rv"><span class="big">2</span><div class="ic">💓</div><h3>Fyziologická složka</h3><p>Reakce těla: bušení srdce, zrychlený dech, pocení, červenání.</p></div>
+      <div class="card rv"><span class="big">3</span><div class="ic">🙂</div><h3>Výrazová složka</h3><p>Projev navenek: mimika, gesta, tón hlasu a chování.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide paper" id="funkce" data-title="Funkce emocí">
+  <div class="wrap">
+    <p class="eyebrow rv">02 · Emoce</p>
+    <h2 class="rv">K čemu emoce slouží</h2>
+    <p class="lead rv">Emoce nejsou chyba, kterou je třeba potlačit. Mají svůj smysl.</p>
+    <div class="grid g4">
+      <div class="card rv"><div class="ic">🛡️</div><h3>Adaptační</h3><p>Pomáhají přežít: strach připraví tělo na útěk, nebo boj.</p></div>
+      <div class="card rv"><div class="ic">🚀</div><h3>Motivační</h3><p>Pohánějí k jednání: radost nás povzbuzuje, nelibost odrazuje.</p></div>
+      <div class="card rv"><div class="ic">💬</div><h3>Komunikační</h3><p>Sdělují druhým, jak se cítíme – i beze slov.</p></div>
+      <div class="card rv"><div class="ic">⚖️</div><h3>Hodnoticí</h3><p>Bleskově posoudí, zda je situace příznivá, nebo hrozí nebezpečí.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="zakladni" data-title="Základní emoce">
+  <div class="wrap">
+    <p class="eyebrow rv">03 · Emoce</p>
+    <h2 class="rv">Šest základních emocí</h2>
+    <div class="ekman rv">
+      <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1542185400-f1c993ecbea2?auto=format&fit=crop&w=300&q=80" alt="Člověk si zakrývá oči" loading="lazy"></figure>
+      <p class="lead" style="font-size:clamp(18px,1.5vw,24px)">Psycholog <b>Paul Ekman</b> zjistil, že výraz těchto emocí v obličeji poznají lidé ve všech kulturách – jsou vrozené. <span style="color:var(--terra);font-weight:700">Klikni na kartu.</span></p>
+    </div>
+    <div class="grid g3 tiles">
+      <button class="flip rv" aria-pressed="false"><div class="in3d"><div class="face front"><span class="emo">😄</span><div class="row"><h3>Radost</h3><span class="tap">OTOČIT ↻</span></div></div><div class="face back"><h3>Radost</h3><p>Spouštěč: dosažení cíle, úspěch, blízkost. Úsměv zvedá koutky a tváře, „smějí se“ i oči.</p><span class="tap">ZPĚT ↻</span></div></div></button>
+      <button class="flip rv" aria-pressed="false"><div class="in3d"><div class="face front"><span class="emo">😢</span><div class="row"><h3>Smutek</h3><span class="tap">OTOČIT ↻</span></div></div><div class="face back"><h3>Smutek</h3><p>Spouštěč: ztráta něčeho nebo někoho. Svěšené koutky, zvednuté vnitřní konce obočí.</p><span class="tap">ZPĚT ↻</span></div></div></button>
+      <button class="flip rv" aria-pressed="false"><div class="in3d"><div class="face front"><span class="emo">😨</span><div class="row"><h3>Strach</h3><span class="tap">OTOČIT ↻</span></div></div><div class="face back"><h3>Strach</h3><p>Spouštěč: hrozba, nebezpečí. Doširoka otevřené oči, napjatá ústa – tělo je připravené utéct.</p><span class="tap">ZPĚT ↻</span></div></div></button>
+      <button class="flip rv" aria-pressed="false"><div class="in3d"><div class="face front"><span class="emo">😠</span><div class="row"><h3>Hněv</h3><span class="tap">OTOČIT ↻</span></div></div><div class="face back"><h3>Hněv</h3><p>Spouštěč: překážka, křivda, útok. Stažené obočí, sevřené rty – energie k obraně.</p><span class="tap">ZPĚT ↻</span></div></div></button>
+      <button class="flip rv" aria-pressed="false"><div class="in3d"><div class="face front"><span class="emo">😲</span><div class="row"><h3>Překvapení</h3><span class="tap">OTOČIT ↻</span></div></div><div class="face back"><h3>Překvapení</h3><p>Spouštěč: něco nečekaného. Nejkratší emoce – zvednuté obočí, pootevřená ústa.</p><span class="tap">ZPĚT ↻</span></div></div></button>
+      <button class="flip rv" aria-pressed="false"><div class="in3d"><div class="face front"><span class="emo">🤢</span><div class="row"><h3>Znechucení</h3><span class="tap">OTOČIT ↻</span></div></div><div class="face back"><h3>Znechucení</h3><p>Spouštěč: něco odpudivého. Nakrčený nos, zvednutý horní ret – chrání nás před „jedem“.</p><span class="tap">ZPĚT ↻</span></div></div></button>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide paper" id="druhy" data-title="Druhy citů">
+  <div class="wrap">
+    <p class="eyebrow rv">04 · Emoce</p>
+    <h2 class="rv">Druhy citových stavů</h2>
+    <div class="split" style="align-items:start">
+      <div class="chart rv" role="img" aria-label="Graf: afekt je silný a krátký, vášeň silná a dlouhá, nálada slabá a dlouhá, běžná emoce střední.">
+        <span class="ax y">Síla ↑</span><span class="ax x">Délka trvání →</span>
+        <div class="bub afekt">Afekt<small>prudký, krátký</small></div>
+        <div class="bub vasen">Vášeň<small>silná a trvalá</small></div>
+        <div class="bub nalada">Nálada<small>slabší, dlouhodobá</small></div>
+        <div class="bub emoce">Emoce<small>krátká reakce</small></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card rv"><h3>Afekt</h3><p>Výbuch zlosti, panika. Oslabuje sebeovládání a uvažování.</p></div>
+        <div class="card rv"><h3>Nálada</h3><p>Dobrá či pochmurná nálada „zabarvuje“ celé prožívání, třeba i několik dní.</p></div>
+        <div class="card rv"><h3>Vášeň</h3><p>Silný a trvalý cit, který ovládá jednání: vášeň pro sport, ale i hráčství.</p></div>
+      </div>
+    </div>
+    <div class="rv" style="display:flex;flex-direction:column;gap:12px">
+      <h3>Vyšší city – vázané na hodnoty a společnost</h3>
+      <div class="pills"><span class="pill"><b>Intelektuální</b> · zvídavost, radost z poznání</span><span class="pill"><b>Estetické</b> · prožitek krásy</span><span class="pill"><b>Morální</b> · svědomí, stud, vina</span><span class="pill"><b>Sociální</b> · přátelství, láska, soucit</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="teorie" data-title="Teorie emocí">
+  <div class="wrap">
+    <p class="eyebrow rv">05 · Emoce</p>
+    <h2 class="rv">Jak emoce vznikají: tři teorie</h2>
+    <p class="lead rv">Teorie se přou hlavně o to, co je dřív – <b>tělo</b>, nebo <b>prožitek</b>.</p>
+    <div class="grid g3">
+      <div class="card rv"><span class="yr">1884–1885</span><h3>James–Lange</h3>
+        <div class="flow"><div class="st" style="transition-delay:.3s">Podnět: medvěd</div><div class="ar" style="transition-delay:.45s">↓</div><div class="st" style="transition-delay:.6s">Tělo: běžím, srdce buší</div><div class="ar" style="transition-delay:.75s">↓</div><div class="st em" style="transition-delay:.9s">Emoce: strach</div></div>
+        <p class="quote">„Nepláčeme, protože jsme smutní – jsme smutní, protože pláčeme.“</p></div>
+      <div class="card rv"><span class="yr">1927</span><h3>Cannon–Bard</h3>
+        <div class="flow"><div class="st" style="transition-delay:.4s">Podnět: medvěd</div><div class="ar" style="transition-delay:.55s">↓ mozek (thalamus) ↓</div><div class="st both" style="transition-delay:.7s"><span>Tělo reaguje</span><span class="em">Strach</span></div></div>
+        <p>Signál jde z mozku zároveň do těla i do kůry: reakce a prožitek běží <b>současně</b>.</p></div>
+      <div class="card rv"><span class="yr">1962 · dvoufaktorová</span><h3>Schachter–Singer</h3>
+        <div class="flow"><div class="st" style="transition-delay:.5s">Tělesné vzrušení</div><div class="ar" style="transition-delay:.65s">+</div><div class="st" style="transition-delay:.8s">Jak si ho vyložím</div><div class="ar" style="transition-delay:.95s">=</div><div class="st em" style="transition-delay:1.1s">Emoce</div></div>
+        <p>Totéž bušení srdce prožijeme jako strach i nadšení – podle situace.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide accent" id="eq" data-title="Emoční inteligence">
+  <div class="wrap">
+    <p class="eyebrow rv">06 · Emoce</p>
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <h2 class="rv">Emoční inteligence (EQ)</h2>
+        <p class="lead rv">Schopnost rozpoznat, pochopit a řídit vlastní emoce i emoce druhých.</p>
+        <p class="rv">Pojem zpopularizoval <b>Daniel Goleman</b> (1995). Na rozdíl od IQ se dá EQ do velké míry trénovat.</p>
+      </div>
+      <figure class="ph rv r" style="margin:0;height:min(40vh,360px)"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80" alt="Tři lidé se spolu smějí u stolu" loading="lazy"></figure>
+    </div>
+    <div class="eq-list">
+      <div class="eq-item rv"><span class="n">1</span><h3>Sebeuvědomění</h3><p>Vím, co cítím a proč.</p></div>
+      <div class="eq-item rv"><span class="n">2</span><h3>Sebeovládání</h3><p>Nenechám se emocemi strhnout.</p></div>
+      <div class="eq-item rv"><span class="n">3</span><h3>Motivace</h3><p>Vydržím i bez okamžité odměny.</p></div>
+      <div class="eq-item rv"><span class="n">4</span><h3>Empatie</h3><p>Vcítím se do druhých.</p></div>
+      <div class="eq-item rv"><span class="n">5</span><h3>Sociální dovednosti</h3><p>Umím jednat s lidmi.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide dark" id="stres" data-title="Co je stres">
+  <div class="bgphoto" aria-hidden="true"><img src="https://images.unsplash.com/photo-1554188579-437a8511536c?auto=format&fit=crop&w=1800&q=70" alt="" loading="lazy"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">07 · Stres</p>
+    <h2 class="rv">Co je stres?</h2>
+    <p class="lead rv">Stav zátěže, kdy nároky situace převyšují – nebo se nám zdá, že převyšují – naše možnosti je zvládnout.</p>
+    <p class="rv">Pojem do medicíny zavedl <b style="color:var(--cream)">Hans Selye</b>. Podnět, který stres vyvolává, se nazývá <b style="color:var(--terra-l)">stresor</b>.</p>
+    <div class="toggle rv" role="tablist"><button class="on" data-p="eu" role="tab" aria-selected="true">Eustres</button><button data-p="dis" role="tab" aria-selected="false">Distres</button></div>
+    <div class="panel grid g2 on" id="p-eu">
+      <div class="card"><h3>😊 Eustres – „dobrý“ stres</h3><p>Krátkodobý, mobilizuje a zlepšuje výkon. Cítíme ho jako výzvu.</p><p style="color:var(--cream)">Příklady: zkouška, závod, první rande, svatba.</p></div>
+      <div class="card"><h3>Vliv na výkon</h3><p>Přiměřená zátěž výkon zvyšuje.</p><div class="meter"><i style="--w:82%;background:var(--teal-l)"></i></div></div>
+    </div>
+    <div class="panel grid g2" id="p-dis">
+      <div class="card"><h3>😣 Distres – „zlý“ stres</h3><p>Dlouhodobý nebo příliš silný, oslabuje a škodí zdraví. Cítíme ho jako ohrožení.</p><p style="color:var(--cream)">Příklady: šikana, přetížení, dlouhá nemoc, hádky doma.</p></div>
+      <div class="card"><h3>Vliv na výkon</h3><p>Nadměrná zátěž výkon sráží.</p><div class="meter"><i style="--w:28%;background:var(--terra-l)"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="gas" data-title="Průběh stresu">
+  <div class="wrap">
+    <p class="eyebrow rv">08 · Stres</p>
+    <h2 class="rv">Obecný adaptační syndrom</h2>
+    <p class="lead rv">Hans Selye popsal, jak tělo reaguje na dlouhodobou zátěž – ve třech fázích.</p>
+    <div class="gas rv">
+      <svg viewBox="0 0 1000 380" role="img" aria-label="Graf odolnosti organismu: v poplachové fázi nejdřív klesne, ve fázi rezistence je vysoko, ve fázi vyčerpání prudce padá pod normál.">
+        <rect class="band b1" x="120" y="0" width="200" height="340" fill="#F8E3D9"/>
+        <rect class="band b2" x="320" y="0" width="400" height="340" fill="#DDEFEC"/>
+        <rect class="band b3" x="720" y="0" width="280" height="340" fill="#EFE6EA"/>
+        <text class="band b1" x="220" y="30" text-anchor="middle">1 · Poplach</text>
+        <text class="band b2" x="520" y="30" text-anchor="middle">2 · Rezistence</text>
+        <text class="band b3" x="860" y="30" text-anchor="middle">3 · Vyčerpání</text>
+        <line class="base" x1="0" y1="230" x2="1000" y2="230"/>
+        <text x="8" y="220" style="fill:#236B67;font-size:14px">normální odolnost</text>
+        <line x1="0" y1="340" x2="1000" y2="340" stroke="#1F2A44" stroke-width="2"/>
+        <text x="1000" y="368" text-anchor="end" style="font-size:14px">čas →</text>
+        <text x="0" y="368" style="font-size:14px">stresor začíná působit</text>
+        <path class="curve" d="M0,230 L120,230 C160,230 170,290 200,290 C240,290 255,110 320,105 L640,105 C700,105 715,125 760,185 C805,255 860,320 1000,330"/>
+        <circle class="dot" cx="1000" cy="330" r="9"/>
+      </svg>
+    </div>
+    <div class="grid phases">
+      <div class="card phase rv"><span class="k">1</span><h3>Poplachová reakce</h3><p>Vyplaví se adrenalin, zrychlí se tep a dech. Tělo se chystá na „útok, nebo útěk“.</p></div>
+      <div class="card phase rv"><span class="k">2</span><h3>Fáze rezistence</h3><p>Organismus se zátěži přizpůsobí a odolává jí, ale postupně čerpá rezervy.</p></div>
+      <div class="card phase rv"><span class="k">3</span><h3>Fáze vyčerpání</h3><p>Když stres trvá příliš dlouho, síly dojdou: nemoci, únava, vyhoření.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide paper" id="priciny" data-title="Příčiny stresu">
+  <div class="wrap">
+    <p class="eyebrow rv">09 · Stres</p>
+    <h2 class="rv">Příčiny stresu</h2>
+    <div class="grid g2">
+      <div class="card rv l">
+        <h3>Stresory</h3>
+        <div class="stressor"><span class="e">🔊</span><p><b>Fyzikální</b> – hluk, horko, nedostatek spánku</p></div>
+        <div class="stressor"><span class="e">📚</span><p><b>Psychické</b> – zkoušky, tlak na výkon, nejistota</p></div>
+        <div class="stressor"><span class="e">👥</span><p><b>Sociální</b> – hádky, šikana, osamělost</p></div>
+        <div class="stressor"><span class="e">📦</span><p><b>Životní změny</b> – stěhování, rozvod rodičů, ztráta blízkého</p></div>
+      </div>
+      <div class="card rv r">
+        <h3>Frustrace a konflikt</h3>
+        <p><b style="color:var(--ink)">Frustrace</b> = zablokování cesty k cíli. <b style="color:var(--ink)">Konflikt</b> = střet dvou motivů (Kurt Lewin):</p>
+        <div class="conf" aria-hidden="true"><span class="p plus">+</span><span class="arr">←</span><span class="me">🙂</span><span class="arr">→</span><span class="p plus">+</span></div>
+        <p><b style="color:var(--ink)">Apetence–apetence:</b> dvě lákavé možnosti (kino, nebo koncert?)</p>
+        <div class="conf" aria-hidden="true"><span class="p minus">−</span><span class="arr">←</span><span class="me">😟</span><span class="arr">→</span><span class="p minus">−</span></div>
+        <p><b style="color:var(--ink)">Averze–averze:</b> dvě nepříjemné (uklidit, nebo zákaz ven?)</p>
+        <div class="conf" aria-hidden="true"><span class="me">😬</span><span class="arr">⇄</span><span class="p plus">+</span><span class="p minus">−</span></div>
+        <p><b style="color:var(--ink)">Apetence–averze:</b> jedna věc láká i odpuzuje (párty × zítra test)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="projevy" data-title="Projevy stresu">
+  <div class="wrap">
+    <p class="eyebrow rv">10 · Stres</p>
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <h2 class="rv">Jak se stres projevuje</h2>
+        <p class="lead rv">Stres se ukáže na těle, v myšlení i v chování.</p>
+        <svg class="ecg rv" viewBox="0 0 500 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 L90,30 L105,30 L115,8 L128,52 L140,30 L230,30 L245,30 L255,8 L268,52 L280,30 L370,30 L385,30 L395,8 L408,52 L420,30 L500,30"/></svg>
+      </div>
+      <figure class="ph rv r" style="height:min(38vh,340px);margin:0"><img src="https://images.unsplash.com/photo-1611166498484-5585e08d5656?auto=format&fit=crop&w=1000&q=80" alt="Muž v černé bundě sedí na podlaze" loading="lazy"></figure>
+    </div>
+    <div class="grid g3">
+      <div class="card rv"><div class="ic">🫀</div><h3>Tělesné</h3><p>Bušení srdce, pocení, svalové napětí, bolest hlavy, zažívací potíže, oslabená imunita.</p></div>
+      <div class="card rv"><div class="ic">🧠</div><h3>Psychické</h3><p>Úzkost, podrážděnost, nesoustředěnost, zapomínání, pocit bezmoci.</p></div>
+      <div class="card rv"><div class="ic">🚶</div><h3>V chování</h3><p>Nespavost, změny chuti k jídlu, stahování se od lidí, kouření, alkohol.</p></div>
+    </div>
+    <p class="psy rv">Dlouhodobý stres se podílí na <b>psychosomatických onemocněních</b> (např. vysoký krevní tlak, migréna, kožní potíže) a může vést k <b>syndromu vyhoření</b> – celkovému vyčerpání.</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide paper" id="zvladani" data-title="Zvládání stresu">
+  <div class="wrap">
+    <p class="eyebrow rv">11 · Zvládání</p>
+    <h2 class="rv">Jak stres zvládat (coping)</h2>
+    <div class="split" style="align-items:stretch">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card rv l"><div class="ic">🎯</div><h3>Zaměřené na problém</h3><p>Řeším příčinu: naplánuji si učení, zjistím informace, požádám o pomoc.</p></div>
+        <div class="card rv l"><div class="ic">🌿</div><h3>Zaměřené na emoce</h3><p>Měním své prožívání: relaxace, sport, rozhovor s blízkým, humor.</p></div>
+        <div class="rv"><p class="num-tag" style="margin-bottom:10px">PREVENCE</p><div class="pills"><span class="pill">😴 Spánek</span><span class="pill">🏃 Pohyb</span><span class="pill">🗓️ Plánování času</span><span class="pill">🌬️ Relaxace</span><span class="pill">🤝 Blízcí lidé</span></div></div>
+      </div>
+      <div class="photos3 rv r">
+        <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80" alt="Žena medituje na dřevěné podlaze" loading="lazy"></figure>
+        <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1522075782449-e45a34f1ddfb?auto=format&fit=crop&w=800&q=80" alt="Žena sedí na lavičce a dívá se na hory" loading="lazy"></figure>
+        <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80" alt="Čtyři přátelé se objímají při západu slunce" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="breath rv">
+      <div class="ring"><div class="ball" id="ball"></div><div class="say" id="say">Připraven?<small>4 · 4 · 4 · 4</small></div></div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <p class="num-tag" style="color:var(--terra-l)">VYZKOUŠEJ TO HNED</p>
+        <h3>Čtvercové dýchání</h3>
+        <p>Nádech 4 s → zadržet 4 s → výdech 4 s → zadržet 4 s. Pár opakování zpomalí tep a uklidní tělo – hodí se třeba před zkouškou.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="breathBtn">▶ Začít</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="obrana" data-title="Obranné mechanismy">
+  <div class="wrap">
+    <p class="eyebrow rv">12 · Zvládání</p>
+    <h2 class="rv">Obranné mechanismy</h2>
+    <p class="lead rv">Nevědomá ochrana psychiky před úzkostí (Sigmund Freud). Krátkodobě uleví, ale problém nevyřeší. <span style="color:var(--terra);font-weight:700">Klikni pro příklad.</span></p>
+    <div class="grid g3">
+      <button class="card def-card rv"><h3>Vytěsnění</h3><p>Nepříjemný zážitek „vymažeme“ z vědomí.</p><p class="ex"><b>Příklad:</b> Člověk si nevzpomíná na trapnou situaci z dětství.</p><span class="more">PŘÍKLAD +</span></button>
+      <button class="card def-card rv"><h3>Racionalizace</h3><p>Hledáme rozumně znějící omluvu.</p><p class="ex"><b>Příklad:</b> „Ta práce, kterou jsem nedostal, stejně nestála za to.“</p><span class="more">PŘÍKLAD +</span></button>
+      <button class="card def-card rv"><h3>Projekce</h3><p>Vlastní chyby a pocity připisujeme druhým.</p><p class="ex"><b>Příklad:</b> Žárlivý člověk tvrdí, že žárlí partner.</p><span class="more">PŘÍKLAD +</span></button>
+      <button class="card def-card rv"><h3>Přesunutí</h3><p>Emoce vybijeme na „bezpečnějším“ cíli.</p><p class="ex"><b>Příklad:</b> Zlost na učitele si vybiju na mladším sourozenci.</p><span class="more">PŘÍKLAD +</span></button>
+      <button class="card def-card rv"><h3>Regrese</h3><p>Návrat k dětskému chování.</p><p class="ex"><b>Příklad:</b> Dospívající se při hádce urazí, trucuje a bouchá dveřmi.</p><span class="more">PŘÍKLAD +</span></button>
+      <button class="card def-card star rv"><h3>Sublimace ✦</h3><p>Energii převedeme do společensky prospěšné činnosti.</p><p class="ex"><b>Příklad:</b> Vztek a napětí vybiju v boxu nebo v hudbě. Jediný „zdravý“ mechanismus.</p><span class="more">PŘÍKLAD +</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide paper" id="kviz" data-title="Kvíz">
+  <div class="wrap">
+    <p class="eyebrow rv">13 · Opakování</p>
+    <h2 class="rv">Otestuj se</h2>
+    <p class="lead rv">Sedm otázek. Klikni na odpověď – hned uvidíš, jestli je správně.</p>
+    <div class="quiz" id="quiz"></div>
+    <div class="score" id="score">Skóre: 0 / 7</div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" id="zaver" data-title="Shrnutí">
+  <div class="bgphoto" aria-hidden="true"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1800&q=70" alt="" loading="lazy"></div>
+  <div class="wrap">
+    <p class="eyebrow rv" style="color:var(--terra-l)">14 · Shrnutí</p>
+    <h2 class="rv" style="color:var(--cream)">Co si zapamatovat</h2>
+    <div>
+      <div class="take rv l"><span class="n">1</span><p>Emoce jsou přirozené a užitečné – informují nás, chrání a motivují.</p></div>
+      <div class="take rv l"><span class="n">2</span><p>Stres sám o sobě není špatný; škodí hlavně dlouhodobý distres.</p></div>
+      <div class="take rv l"><span class="n">3</span><p>Stres lze zvládat: řešit příčinu, pečovat o tělo a mluvit s druhými.</p></div>
+    </div>
+    <p class="thanks rv">Děkuji za <em>pozornost.</em></p>
+    <p class="rv" style="color:var(--muted-d)">Máte otázky?</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--cream)">Emoce a stres</b> · prezentace do Základů společenských věd · vytvořil Davyd (<a href="https://furtex-xq.github.io/">furtex-xq.github.io</a>)</p>
+    <p>Zdroje učiva: učebnice ZSV a psychologie pro SŠ (P. Ekman, H. Selye, K. Lewin, S. Freud, D. Goleman).</p>
+    <p>Fotografie z <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a> (licence Unsplash):</p>
+    <ul>
+      <li><a href="https://unsplash.com/photos/long-black-haired-woman-smiling-close-up-photography-1AhGNGKuhR0" target="_blank" rel="noopener">Lesly Juarez</a></li>
+      <li><a href="https://unsplash.com/photos/a-black-and-white-photo-of-a-man-with-his-head-in-his-hands-8kWpTUzJqYA" target="_blank" rel="noopener">Sholto Ramsay</a></li>
+      <li><a href="https://unsplash.com/photos/man-in-gray-crew-neck-shirt-smiling-26rK1-bH9Ls" target="_blank" rel="noopener">Nathan Dumlao</a></li>
+      <li><a href="https://unsplash.com/photos/person-covering-his-eyes-wallpaper-rWkpNxqE_rM" target="_blank" rel="noopener">Taras Chernus</a></li>
+      <li><a href="https://unsplash.com/photos/three-people-sitting-in-front-of-table-laughing-together-g1Kr4Ozfoac" target="_blank" rel="noopener">Brooke Cagle</a></li>
+      <li><a href="https://unsplash.com/photos/man-covering-his-face-7Ssnka8OqLM" target="_blank" rel="noopener">Adrian Swancar</a></li>
+      <li><a href="https://unsplash.com/photos/man-in-black-jacket-sitting-on-floor-l-cJ65yguGM" target="_blank" rel="noopener">Matthew Osborn</a></li>
+      <li><a href="https://unsplash.com/photos/woman-doing-yoga-meditation-on-brown-parquet-flooring-NTyBbu66_SI" target="_blank" rel="noopener">Jared Rice</a></li>
+      <li><a href="https://unsplash.com/photos/woman-sitting-on-bench-over-viewing-mountain-HS5CLnQbCOc" target="_blank" rel="noopener">Sage Friedman</a></li>
+      <li><a href="https://unsplash.com/photos/four-person-hands-wrap-around-shoulders-while-looking-at-sunset-PGnqT0rXWLs" target="_blank" rel="noopener">Helena Lopes</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const pad = n => String(n).padStart(2, '0');
+
+  // broken photo → keep the gradient tile instead of a broken icon
+  document.querySelectorAll('.ph img, .bgphoto img').forEach(img => {
+    const fail = () => { (img.closest('.ph') || img.closest('.bgphoto'))?.classList.add('noimg'); img.remove(); };
+    if (img.complete && img.naturalWidth === 0 && img.src) fail(); else img.addEventListener('error', fail);
+  });
+
+  // dot navigation
+  slides.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id;
+    a.innerHTML = '<span>' + (s.dataset.title || s.id) + '</span>';
+    a.setAttribute('aria-label', (i + 1) + '. ' + (s.dataset.title || s.id));
+    dots.appendChild(a);
+  });
+  const dotLinks = [...dots.children];
+
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('in');
+    else if (e.boundingClientRect.top > 0) e.target.classList.remove('in'); // below the screen again → replay next time
+  }), { threshold: .18 });
+  slides.forEach(s => io.observe(s));
+  document.querySelectorAll('.ph').forEach(p => io.observe(p));
+
+  // current slide
+  let current = 0;
+  const setCurrent = i => {
+    current = i;
+    dotLinks.forEach((d, j) => d.classList.toggle('on', j === i));
+    counter.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+  };
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setCurrent(slides.indexOf(e.target)); }), { rootMargin: '-45% 0px -50% 0px' });
+  slides.forEach(s => io2.observe(s));
+  setCurrent(0);
+
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    progress.style.transform = 'scaleX(' + (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + ')';
+  }, { passive: true });
+
+
+  // split slide headings into words that rise one by one
+  document.querySelectorAll('.slide h2').forEach(h => {
+    const words = h.textContent.trim().split(/\s+/);
+    h.setAttribute('aria-label', h.textContent.trim());
+    h.innerHTML = words.map((w, i) => '<span class="sw" aria-hidden="true"><span style="transition-delay:' + (0.08 * i + 0.1).toFixed(2) + 's">' + w + '</span></span>').join(' ');
+  });
+
+  // scroll-linked transitions: content glides in from below, the previous slide drifts up and dims; photos parallax
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  slides.forEach((s, i) => { s.style.zIndex = i + 1; });
+  const wraps = slides.map(s => s.querySelector('.wrap'));
+  const pimgs = [...document.querySelectorAll('.ph img, .bgphoto img')];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = innerHeight;
+    slides.forEach((s, i) => {
+      const r = s.getBoundingClientRect(), w = wraps[i];
+      if (!w || r.bottom < -100 || r.top > vh + 100) return;
+      const enter = i === 0 ? 1 : clamp((vh - r.top) / (vh * 0.65), 0, 1);
+      const exit = clamp((vh - r.bottom) / (vh * 0.85), 0, 1);
+      const e = 1 - Math.pow(1 - enter, 3);
+      w.style.transform = 'translateY(' + ((1 - e) * 80 - exit * 110).toFixed(1) + 'px) scale(' + (0.94 + 0.06 * e - exit * 0.04).toFixed(4) + ')';
+      w.style.opacity = (Math.min(1, 0.2 + 0.8 * e) * (1 - exit * 0.6)).toFixed(3);
+    });
+    pimgs.forEach(img => {
+      if (!img.isConnected) return; // photo failed to load and was replaced by the gradient
+      const box = img.parentElement.getBoundingClientRect();
+      if (box.bottom < -50 || box.top > vh + 50) return;
+      const lim = img.closest('.bgphoto') ? 70 : 40;
+      const off = clamp((box.top + box.height / 2 - vh / 2) * -0.12, -lim, lim);
+      img.style.translate = '0 ' + off.toFixed(1) + 'px';
+    });
+  };
+  if (!reduce) {
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+    addEventListener('resize', frame);
+    frame();
+  }
+
+  // keyboard
+  const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: 'smooth' });
+  addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); go(current + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  // present mode
+  const btn = document.getElementById('presentBtn'), hint = document.getElementById('hint');
+  const setPresent = on => {
+    document.documentElement.classList.toggle('present', on);
+    btn.textContent = on ? '✕ Ukončit' : '▶ Prezentovat';
+    if (on) { hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 3500); }
+  };
+  btn.addEventListener('click', async () => {
+    const on = !document.documentElement.classList.contains('present');
+    if (on) { try { await document.documentElement.requestFullscreen?.(); } catch (_) {} }
+    else if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+    setPresent(on);
+    go(current);
+  });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setPresent(false); });
+
+  // flip cards
+  document.querySelectorAll('.flip').forEach(f => f.addEventListener('click', () => {
+    f.classList.toggle('on'); f.setAttribute('aria-pressed', f.classList.contains('on'));
+  }));
+  // defense cards
+  document.querySelectorAll('.def-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+
+  // eustres / distres toggle
+  document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.toggle button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+    document.querySelectorAll('#stres .panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+  }));
+
+  // box breathing
+  const ball = document.getElementById('ball'), say = document.getElementById('say'), bb = document.getElementById('breathBtn');
+  const steps = [['Nádech', 1.9], ['Zadrž', 1.9], ['Výdech', 1], ['Zadrž', 1]];
+  let timer = null, tick = null;
+  const stop = () => { clearTimeout(timer); clearInterval(tick); ball.style.transform = 'scale(1)'; say.innerHTML = 'Hotovo 🌿<small>Jak se cítíš?</small>'; bb.textContent = '▶ Znovu'; timer = null; };
+  bb.addEventListener('click', () => {
+    if (timer) { stop(); return; }
+    bb.textContent = '■ Zastavit';
+    let i = 0, round = 0;
+    const step = () => {
+      const [label, scale] = steps[i % 4];
+      if (i % 4 === 0) round++;
+      if (round > 4) { stop(); return; }
+      ball.style.transform = 'scale(' + scale + ')';
+      let s = 4; say.innerHTML = label + '<small>' + s + '</small>';
+      clearInterval(tick);
+      tick = setInterval(() => { s--; if (s > 0) say.innerHTML = label + '<small>' + s + '</small>'; }, 1000);
+      i++; timer = setTimeout(step, 4000);
+    };
+    step();
+  });
+
+  // quiz
+  const Q = [
+    ['Kdo popsal obecný adaptační syndrom?', ['Hans Selye', 'Sigmund Freud', 'Paul Ekman', 'Daniel Goleman'], 0, 'Hans Selye popsal tři fáze reakce na stres: poplach, rezistence, vyčerpání.'],
+    ['Prudký, krátký a silný citový stav, který oslabuje sebeovládání, je…', ['nálada', 'afekt', 'vášeň', 'vyšší cit'], 1, 'Afekt – např. výbuch zlosti nebo panika.'],
+    ['Pozitivní stres, který nás mobilizuje k výkonu, se nazývá…', ['distres', 'frustrace', 'eustres', 'regrese'], 2, 'Eustres = „dobrý“ stres, distres = škodlivý stres.'],
+    ['Podle teorie James–Lange…', ['emoce a tělo reagují současně', 'nejdřív reaguje tělo, pak vzniká emoce', 'emoce = vzrušení + jeho výklad', 'emoce se jen učíme'], 1, '„Jsme smutní, protože pláčeme.“ Současnou reakci tvrdí Cannon–Bard.'],
+    ['„Ta práce stejně nestála za to.“ je příklad obranného mechanismu…', ['projekce', 'sublimace', 'racionalizace', 'vytěsnění'], 2, 'Racionalizace = rozumně znějící omluva neúspěchu.'],
+    ['Musím si vybrat mezi dvěma nepříjemnými možnostmi. Jde o konflikt…', ['averze–averze', 'apetence–apetence', 'apetence–averze', 'frustraci'], 0, 'Averze–averze: obě možnosti nás odpuzují.'],
+    ['Kolik základních emocí popsal Paul Ekman?', ['4', '6', '8', '10'], 1, 'Radost, smutek, strach, hněv, překvapení a znechucení.']
+  ];
+  const quiz = document.getElementById('quiz'), score = document.getElementById('score');
+  let good = 0, done = 0;
+  Q.forEach(([q, opts, right, why], qi) => {
+    const box = document.createElement('div'); box.className = 'q';
+    box.innerHTML = '<h3>' + (qi + 1) + '. ' + q + '</h3><div class="opts"></div><p class="why"></p>';
+    const wrap = box.querySelector('.opts');
+    opts.forEach((o, oi) => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.addEventListener('click', () => {
+        wrap.querySelectorAll('.opt').forEach((x, xi) => { x.disabled = true; if (xi === right) x.classList.add('ok'); });
+        const ok = oi === right;
+        if (!ok) b.classList.add('bad'); else good++;
+        done++;
+        box.classList.add('answered');
+        box.querySelector('.why').innerHTML = (ok ? '✓ Správně. ' : '✗ Špatně. ') + why;
+        score.textContent = 'Skóre: ' + good + ' / ' + Q.length + (done === Q.length ? (good === Q.length ? ' · Výborně! 🎉' : good >= 5 ? ' · Dobrá práce!' : ' · Zkus si projít snímky znovu') : '');
+        if (done === Q.length) score.classList.add('done');
+      });
+      wrap.appendChild(b);
+    });
+    quiz.appendChild(box);
+  });
+})();
+</script>
+</body>
+</html>
