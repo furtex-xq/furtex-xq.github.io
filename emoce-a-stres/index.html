@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,700&family=Nunito+Sans:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap">
 <style>
 :root{
   --navy:#1F2A44; --navy-2:#2A3756; --navy-3:#3A486B;
@@ -21,7 +21,8 @@
   --ink:#1F2A44; --muted:#4A5160; --muted-d:#C9D2E3;
   --terra:#B8492E; --terra-l:#F2A488; --terra-soft:#F8E3D9;
   --teal:#236B67; --teal-l:#7CC4BE; --teal-soft:#DDEFEC;
-  --f-head:"Domine", Georgia, serif;
+  --f-head:"Fraunces", Georgia, serif;
+  --f-hand:"Caveat", "Segoe Print", cursive;
   --f-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
   --ease:cubic-bezier(.2,.7,.2,1);
 }
@@ -31,7 +32,7 @@ html.present{scroll-snap-type:y proximity}
 html.present .slide{scroll-snap-align:start}
 body{margin:0;background:#1B1446;color:var(--muted);font:400 clamp(17px,1.15vw,20px)/1.6 var(--f-body)}
 h1,h2,h3{font-family:var(--f-head);color:var(--ink);margin:0;font-weight:700;text-wrap:balance}
-p{margin:0}
+p{margin:0;text-wrap:pretty}
 a{color:inherit}
 button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:8px}
@@ -50,7 +51,8 @@ img{display:block;max-width:100%}
 .accent .eyebrow{color:#FBE3D3}
 h2{font-size:clamp(34px,4.6vw,68px);line-height:1.08}
 h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
-.lead{font-size:clamp(20px,1.9vw,30px);line-height:1.4;color:var(--ink);max-width:980px}
+.lead{font-family:var(--f-head);font-weight:400;font-size:clamp(20px,1.9vw,30px);line-height:1.38;color:var(--ink);max-width:980px;letter-spacing:-.005em}
+.lead b{font-weight:700}
 .dark .lead{color:var(--cream)}
 .accent .lead{color:#FFFDF9}
 .num-tag{font-family:var(--f-head);font-weight:700;color:var(--terra);font-size:15px;letter-spacing:.1em}
@@ -114,9 +116,9 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 .hero-title .w{display:inline-block;overflow:hidden;vertical-align:bottom}
 .hero-title .w>span{display:inline-block;transform:translateY(105%);animation:up 1s var(--ease) forwards}
 .hero-title .w:nth-child(2)>span{animation-delay:.12s}
-.hero-title .w:nth-child(4)>span{animation-delay:.24s;color:#FFA94D;font-style:italic}
+.hero-title .w:nth-child(4)>span{animation-delay:.24s;font-style:italic;background:linear-gradient(90deg,#FFD43B,#FF922B 40%,#F06595);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
 @keyframes up{to{transform:none}}
-.hero-sub{font-size:clamp(19px,1.7vw,26px);color:var(--cream);max-width:560px;opacity:0;animation:fade .9s .6s forwards}
+.hero-sub{font-family:var(--f-head);font-style:italic;font-weight:500;font-size:clamp(20px,1.8vw,28px);color:var(--cream);max-width:560px;opacity:0;animation:fade .9s .6s forwards}
 .hero-meta{display:flex;flex-wrap:wrap;gap:10px;opacity:0;animation:fade .9s .8s forwards}
 .chip{font-size:14px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid var(--navy-3);color:var(--muted-d)}
 @keyframes fade{to{opacity:1}}
@@ -189,7 +191,7 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 .flow .st.both span{flex:1;padding:10px 14px;border-radius:12px;background:var(--teal-soft);text-align:center}
 .flow .st.both span.em{background:var(--terra-soft);color:var(--terra)}
 .yr{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--teal)}
-.quote{font-style:italic;color:var(--ink)}
+.quote{font-family:var(--f-hand);font-size:clamp(22px,1.7vw,27px);line-height:1.2;color:var(--terra);transform:rotate(-1.5deg)}
 
 /* ---------- 7 EQ ---------- */
 .eq-list{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
@@ -289,8 +291,8 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 #zaver .bgphoto::after{background:linear-gradient(180deg,rgba(11,59,58,.45),rgba(22,50,79,.92) 85%)}
 .take{display:flex;gap:22px;align-items:baseline;padding:18px 0;border-bottom:1px solid rgba(201,210,227,.25)}
 .take .n{font:700 clamp(40px,4vw,64px)/1 var(--f-head);color:var(--terra-l);width:64px;flex:none}
-.take p{font-size:clamp(19px,1.7vw,26px);color:var(--cream)}
-.thanks{font-family:var(--f-head);font-weight:700;font-size:clamp(44px,6vw,96px);line-height:1.05;color:var(--cream)}
+.take p{font-family:var(--f-head);font-size:clamp(20px,1.8vw,28px);color:var(--cream)}
+.thanks{font-family:var(--f-head);font-weight:800;font-size:clamp(44px,6vw,96px);line-height:1.05;color:var(--cream)}
 .thanks em{color:var(--terra-l)}
 footer{background:#161E33;color:#9AA6BF;padding:40px clamp(20px,6vw,112px);font-size:14px}
 footer .wrap{gap:12px}
@@ -300,6 +302,91 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 
 
 
+
+/* ---------- typography accents ---------- */
+h2{font-weight:800;letter-spacing:-.02em}
+h2 em{font-style:italic;font-weight:700;color:var(--terra);letter-spacing:-.01em}
+.dark h2 em{color:var(--terra-l)}
+.accent h2 em{color:#FFE066}
+h3{font-weight:700}
+.card .big,.phase .k,.take .n,.eq-item .n{font-style:italic}
+.mk{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--terra) 32%,transparent) 55% 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size 1.1s .55s var(--ease);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dark .mk{background-image:linear-gradient(transparent 55%,color-mix(in srgb,var(--terra-l) 40%,transparent) 55% 92%,transparent 92%)}
+.accent .mk{background-image:linear-gradient(transparent 55%,rgba(255,224,102,.45) 55% 92%,transparent 92%)}
+.in .mk{background-size:100% 100%}
+.note{font-family:var(--f-hand);font-weight:700;font-size:clamp(24px,2vw,32px);line-height:1;color:var(--terra);display:inline-flex;flex-direction:column;align-self:flex-start;gap:2px;transform:rotate(-2.5deg)}
+.dark .note{color:var(--terra-l)}
+.note svg{width:100%;height:12px;overflow:visible}
+.note svg path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 1.1s .9s ease-out}
+.in .note svg path{stroke-dashoffset:0}
+
+/* ---------- pencil sketch slide ---------- */
+#kresba{--cream:#FDFBF4;--paper:#FFFFFF;--line:#E9E2D0;--ink:#2B2D33;--muted:#4D515C;--terra:#E8590C;--terra-soft:#FFE8CC;--x:0;
+  background:linear-gradient(90deg,transparent 0 clamp(14px,4.5vw,84px),#FFC9C9 clamp(14px,4.5vw,84px) calc(clamp(14px,4.5vw,84px) + 2px),transparent 0),repeating-linear-gradient(180deg,#FDFBF4 0 37px,#DCE8F5 37px 38px)}
+.sketch{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,3vw,48px);align-items:start}
+@media (max-width:1000px){.sketch{grid-template-columns:1fr}}
+@media (max-width:600px){.sk{padding:6px 6px 4px}.sk figcaption{font-size:18px;letter-spacing:-.01em}}
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
+.sk{margin:0;background:#fff;border-radius:6px;padding:10px 10px 6px;box-shadow:0 10px 24px -12px rgba(40,40,60,.35);transform:rotate(var(--r,0deg));position:relative;cursor:pointer;opacity:0;transition:opacity .6s var(--ease),transform .3s}
+.in .sk{opacity:1}
+.sk:hover{transform:rotate(0deg) scale(1.04)}
+.sk::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:20px;margin-left:-35px;background:rgba(255,224,102,.6);transform:rotate(-3deg)}
+.sk svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.sk figcaption{font-family:var(--f-hand);font-weight:700;font-size:clamp(19px,1.8vw,30px);text-align:center;color:var(--ink);line-height:1.1}
+.ln path,.gh path{fill:none;stroke:#343A40;stroke-linecap:round;stroke-linejoin:round}
+.ln path{stroke-width:3.4}
+.gh{opacity:0;transition:opacity .6s}
+.gh path{stroke-width:1.3;opacity:.4;transform:translate(1.6px,1.2px)}
+.pencil{opacity:0;transition:opacity .25s}
+.pad{background:#fff;border-radius:18px;box-shadow:0 14px 36px -16px rgba(40,40,60,.4);padding:16px;display:flex;flex-direction:column;gap:12px}
+.pad-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pad .hand{font-family:var(--f-hand);font-weight:700;font-size:30px;color:var(--ink)}
+.colors{display:flex;gap:8px}
+.colors button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #DEE2E6;padding:0}
+.colors button.on{box-shadow:0 0 0 3px var(--ink)}
+#pad{width:100%;height:clamp(260px,36vh,380px);border:2px dashed #DEE2E6;border-radius:12px;cursor:crosshair;touch-action:none;display:block;background:#fff}
+.pad-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pad-actions .btn{font-size:14px;padding:9px 16px}
+.btn.soft{background:#F1F3F5;color:var(--ink)}
+.btn.soft:hover{background:#E9ECEF}
+@media (prefers-reduced-motion:reduce){.mk{background-size:100% 100%}.note svg path{stroke-dashoffset:0}}
+
+#dychani{--navy:#123D2A;--navy-2:#1B5038;--navy-3:#2E6B4E;--cream:#EBFBEE;--muted-d:#CDEFD6;--terra-l:#FFD43B;--teal-l:#8CE99A}
+#dychani .breath{background:#1B5038;padding:clamp(20px,2.4vw,36px)}
+#dychani .ring{width:clamp(220px,32vh,320px);height:clamp(220px,32vh,320px)}
+#dychani .ball{width:46%;height:46%}
+#dychani .ring .say{font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+/* ---------- computers: fit slides to the screen height, use wide screens ---------- */
+@media (min-width:1001px){
+  .slide{padding:clamp(56px,8.5vh,124px) clamp(48px,6vw,150px)}
+  .wrap{max-width:min(1640px,100%);gap:clamp(14px,2.8vh,40px)}
+  body{font-size:clamp(16px,min(1.1vw,2.05vh),21px)}
+  h2{font-size:clamp(34px,min(4.4vw,7.4vh),88px)}
+  h3{font-size:clamp(19px,min(1.6vw,2.9vh),30px)}
+  .lead{font-size:clamp(19px,min(1.8vw,3.1vh),34px)}
+  .card{padding:clamp(16px,min(2vw,3vh),36px)}
+  .chart{height:min(44vh,480px);min-height:250px}
+  #gas .wrap{display:grid;grid-template-columns:1.75fr 1fr;align-items:start;column-gap:clamp(18px,2vw,32px)}
+  #gas .wrap>.eyebrow,#gas .wrap>h2,#gas .wrap>.lead{grid-column:1/-1}
+  #gas .phases{grid-template-columns:1fr;gap:12px}
+  #gas .phase{padding:clamp(14px,2vh,24px)}
+  .gas svg{max-height:52vh}
+  .photos3{height:min(54vh,600px);min-height:300px}
+  .flip,.flip .in3d{min-height:clamp(150px,21vh,240px)}
+  .flip .emo{font-size:clamp(40px,6vh,64px)}
+  .comp .card .big{font-size:clamp(60px,10vh,110px)}
+  .hero-title{font-size:clamp(64px,min(10vw,17vh),190px)}
+  .diptych{height:min(66vh,720px)}
+  .eq-item{padding:clamp(14px,2vh,22px)}
+  .faces{gap:clamp(12px,2vh,26px)}
+  .sk svg{max-height:22vh}
+}
+@media (min-width:1001px) and (max-height:820px){
+  .eyebrow{font-size:12px}
+  .note{font-size:24px}
+  .take{padding:12px 0}
+  .stressor{padding:9px 0}
+}
 /* ---------- colour themes: every slide its own palette ---------- */
 #emoce   {--cream:#FFE9DB;--paper:#FFF8F3;--line:#F5C9AE;--ink:#4A1D0A;--muted:#6E3A22;--terra:#D9480F;--terra-soft:#FFD4BC}
 #funkce  {--cream:#DDF6E3;--paper:#F4FCF6;--line:#B4E2C0;--ink:#10391C;--muted:#2F5A3B;--terra:#2B8A3E;--terra-soft:#C3EED0}
@@ -324,7 +411,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 .bgphoto img{height:calc(100% + 140px);margin-top:-70px}
 .eyebrow::before{width:0;transition:width .9s .25s var(--ease)}
 .in .eyebrow::before{width:28px}
-.sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
+.sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .08em .2em 0;margin:0 -.08em -.2em 0}
 .sw>span{display:inline-block;transform:translateY(110%) rotate(4deg);transform-origin:0 100%;transition:transform .9s var(--ease)}
 .in .sw>span{transform:none}
 .card .ic{transform:scale(.4) rotate(-20deg);opacity:0;transition:transform .7s .35s cubic-bezier(.3,1.6,.5,1),opacity .4s .35s}
@@ -361,7 +448,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
       <p class="eyebrow">Základy společenských věd · Psychologie</p>
       <h1 class="hero-title"><span class="w"><span>Emoce</span></span><br><span class="w"><span>a</span></span> <span class="w"><span>stres</span></span></h1>
       <p class="hero-sub">Jak prožíváme city, proč nás zatěžuje stres a jak ho zvládat.</p>
-      <div class="hero-meta"><span class="chip">15 snímků</span><span class="chip">Kvíz na konci</span><span class="chip">Dechové cvičení</span></div>
+      <div class="hero-meta"><span class="chip">17 snímků</span><span class="chip">✎ Kreslení tužkou</span><span class="chip">Kvíz na konci</span><span class="chip">Dechové cvičení</span></div>
     </div>
     <div class="diptych" aria-hidden="false">
       <figure class="ph p1" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=1100&q=80" srcset="https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=1100&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Usmívající se žena" fetchpriority="high"></figure>
@@ -378,8 +465,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
     <p class="eyebrow rv">01 · Emoce</p>
     <div class="split">
       <div style="display:flex;flex-direction:column;gap:26px">
-        <h2 class="rv">Co jsou emoce?</h2>
-        <p class="lead def rv">Emoce jsou <b>krátkodobé a intenzivní citové reakce</b> na podněty, které hodnotíme jako pro nás důležité.</p>
+        <h2 class="rv">Co jsou <em>emoce</em>?</h2>
+        <p class="lead def rv">Emoce jsou <b class="mk">krátkodobé a intenzivní citové reakce</b> na podněty, které hodnotíme jako pro nás důležité.</p>
         <p class="rv">City v širším smyslu jsou náš subjektivní, hodnoticí vztah k sobě, k druhým lidem a ke světu. Každá emoce má tři složky:</p>
       </div>
       <figure class="ph rv r" style="height:min(46vh,420px);margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?auto=format&fit=crop&w=1000&q=80" srcset="https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?auto=format&fit=crop&w=1000&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Usmívající se muž v šedém tričku" loading="lazy"></figure>
@@ -396,8 +483,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="funkce" data-title="Funkce emocí">
   <div class="wrap">
     <p class="eyebrow rv">02 · Emoce</p>
-    <h2 class="rv">K čemu emoce slouží</h2>
-    <p class="lead rv">Emoce nejsou chyba, kterou je třeba potlačit. Mají svůj smysl.</p>
+    <h2 class="rv">K čemu emoce <em>slouží</em></h2>
+    <p class="lead rv">Emoce nejsou chyba, kterou je třeba <span class="mk">potlačit</span>. Mají svůj smysl.</p>
     <div class="grid g4">
       <div class="card rv"><div class="ic">🛡️</div><h3>Adaptační</h3><p>Pomáhají přežít: strach připraví tělo na útěk, nebo boj.</p></div>
       <div class="card rv"><div class="ic">🚀</div><h3>Motivační</h3><p>Pohánějí k jednání: radost nás povzbuzuje, nelibost odrazuje.</p></div>
@@ -411,7 +498,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="zakladni" data-title="Základní emoce">
   <div class="wrap">
     <p class="eyebrow rv">03 · Emoce</p>
-    <h2 class="rv">Šest základních emocí</h2>
+    <h2 class="rv">Šest <em>základních</em> emocí</h2>
     <div class="ekman rv">
       <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1542185400-f1c993ecbea2?auto=format&fit=crop&w=300&q=80" alt="Člověk si zakrývá oči" loading="lazy"></figure>
       <p class="lead" style="font-size:clamp(18px,1.5vw,24px)">Psycholog <b>Paul Ekman</b> zjistil, že výraz těchto emocí v obličeji poznají lidé ve všech kulturách – jsou vrozené. <span style="color:var(--terra);font-weight:700">Klikni na kartu.</span></p>
@@ -427,11 +514,48 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
   </div>
 </section>
 
+
+<!-- 4b · pencil -->
+<section class="slide" id="kresba" data-title="Emoce tužkou">
+  <div class="wrap">
+    <p class="eyebrow rv">Kreslíme emoce</p>
+    <h2 class="rv">Emoce <em>tužkou</em></h2>
+    <p class="lead rv">Stačí pár čar: <span class="mk">obočí, oči a ústa</span> prozradí skoro všechno. Sleduj tužku – a pak to zkus sám.</p>
+    <div class="sketch">
+      <div class="faces" id="faces">
+        <figure class="sk" data-e="radost" style="--r:-3deg"><svg viewBox="0 0 200 200" role="img" aria-label="Obličej nakreslený tužkou: radost"></svg><figcaption>radost</figcaption></figure>
+        <figure class="sk" data-e="smutek" style="--r:2deg"><svg viewBox="0 0 200 200" role="img" aria-label="Obličej nakreslený tužkou: smutek"></svg><figcaption>smutek</figcaption></figure>
+        <figure class="sk" data-e="strach" style="--r:-1.5deg"><svg viewBox="0 0 200 200" role="img" aria-label="Obličej nakreslený tužkou: strach"></svg><figcaption>strach</figcaption></figure>
+        <figure class="sk" data-e="hnev" style="--r:2.5deg"><svg viewBox="0 0 200 200" role="img" aria-label="Obličej nakreslený tužkou: hněv"></svg><figcaption>hněv</figcaption></figure>
+        <figure class="sk" data-e="prekvapeni" style="--r:-2deg"><svg viewBox="0 0 200 200" role="img" aria-label="Obličej nakreslený tužkou: překvapení"></svg><figcaption>překvapení</figcaption></figure>
+        <figure class="sk" data-e="znechuceni" style="--r:1.5deg"><svg viewBox="0 0 200 200" role="img" aria-label="Obličej nakreslený tužkou: znechucení"></svg><figcaption>znechucení</figcaption></figure>
+      </div>
+      <div class="pad rv r">
+        <div class="pad-top"><span class="hand">Nakresli, jak se cítíš ✎</span>
+          <div class="colors" role="group" aria-label="Barva tužky">
+            <button class="on" style="background:#343A40" data-c="#343A40" aria-label="Grafit"></button>
+            <button style="background:#E03131" data-c="#E03131" aria-label="Červená"></button>
+            <button style="background:#1C7ED6" data-c="#1C7ED6" aria-label="Modrá"></button>
+            <button style="background:#2F9E44" data-c="#2F9E44" aria-label="Zelená"></button>
+            <button style="background:#F59F00" data-c="#F59F00" aria-label="Žlutá"></button>
+          </div>
+        </div>
+        <canvas id="pad" aria-label="Plocha pro kreslení"></canvas>
+        <div class="pad-actions">
+          <button class="btn" id="redraw">✎ Nakreslit znovu</button>
+          <button class="btn soft" id="clearPad">Smazat</button>
+          <button class="btn soft" id="savePad">⤓ Uložit obrázek</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 5 -->
 <section class="slide" id="druhy" data-title="Druhy citů">
   <div class="wrap">
     <p class="eyebrow rv">04 · Emoce</p>
-    <h2 class="rv">Druhy citových stavů</h2>
+    <h2 class="rv">Druhy <em>citových</em> stavů</h2>
     <div class="split" style="align-items:start">
       <div class="chart rv" role="img" aria-label="Graf: afekt je silný a krátký, vášeň silná a dlouhá, nálada slabá a dlouhá, běžná emoce střední.">
         <span class="ax y">Síla ↑</span><span class="ax x">Délka trvání →</span>
@@ -457,8 +581,9 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="teorie" data-title="Teorie emocí">
   <div class="wrap">
     <p class="eyebrow rv">05 · Emoce</p>
-    <h2 class="rv">Jak emoce vznikají: tři teorie</h2>
+    <h2 class="rv">Jak emoce vznikají: <em>tři teorie</em></h2>
     <p class="lead rv">Teorie se přou hlavně o to, co je dřív – <b>tělo</b>, nebo <b>prožitek</b>.</p>
+    <p class="note rv">medvěd = klasický příklad z učebnic 🐻<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3,8 Q22,1 41,7 T79,7 T117,7 T155,7 T193,7 T217,6"/></svg></p>
     <div class="grid g3">
       <div class="card rv"><span class="yr">1884–1885</span><h3>James–Lange</h3>
         <div class="flow"><div class="st" style="transition-delay:.3s">Podnět: medvěd</div><div class="ar" style="transition-delay:.45s">↓</div><div class="st" style="transition-delay:.6s">Tělo: běžím, srdce buší</div><div class="ar" style="transition-delay:.75s">↓</div><div class="st em" style="transition-delay:.9s">Emoce: strach</div></div>
@@ -479,8 +604,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
     <p class="eyebrow rv">06 · Emoce</p>
     <div class="split">
       <div style="display:flex;flex-direction:column;gap:22px">
-        <h2 class="rv">Emoční inteligence (EQ)</h2>
-        <p class="lead rv">Schopnost rozpoznat, pochopit a řídit vlastní emoce i emoce druhých.</p>
+        <h2 class="rv">Emoční <em>inteligence</em> (EQ)</h2>
+        <p class="lead rv">Schopnost <span class="mk">rozpoznat, pochopit a řídit</span> vlastní emoce i emoce druhých.</p>
         <p class="rv">Pojem zpopularizoval <b>Daniel Goleman</b> (1995). Na rozdíl od IQ se dá EQ do velké míry trénovat.</p>
       </div>
       <figure class="ph rv r" style="margin:0;height:min(40vh,360px)"><img decoding="async" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80" srcset="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Tři lidé se spolu smějí u stolu" loading="lazy"></figure>
@@ -500,8 +625,9 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
   <div class="bgphoto" aria-hidden="true"><img decoding="async" src="https://images.unsplash.com/photo-1554188579-437a8511536c?auto=format&fit=crop&w=1400&q=65" srcset="https://images.unsplash.com/photo-1554188579-437a8511536c?auto=format&fit=crop&w=640&q=65 640w, https://images.unsplash.com/photo-1554188579-437a8511536c?auto=format&fit=crop&w=1400&q=65 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="" loading="lazy"></div>
   <div class="wrap">
     <p class="eyebrow rv">07 · Stres</p>
-    <h2 class="rv">Co je stres?</h2>
-    <p class="lead rv">Stav zátěže, kdy nároky situace převyšují – nebo se nám zdá, že převyšují – naše možnosti je zvládnout.</p>
+    <h2 class="rv">Co je <em>stres</em>?</h2>
+    <p class="lead rv">Stav zátěže, kdy <span class="mk">nároky situace převyšují</span> – nebo se nám zdá, že převyšují – naše možnosti je zvládnout.</p>
+    <p class="note rv">stres ≠ vždycky špatně!<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3,8 Q22,1 41,7 T79,7 T117,7 T155,7 T193,7 T217,6"/></svg></p>
     <p class="rv">Pojem do medicíny zavedl <b style="color:var(--cream)">Hans Selye</b>. Podnět, který stres vyvolává, se nazývá <b style="color:var(--terra-l)">stresor</b>.</p>
     <div class="toggle rv" role="tablist"><button class="on" data-p="eu" role="tab" aria-selected="true">Eustres</button><button data-p="dis" role="tab" aria-selected="false">Distres</button></div>
     <div class="panel grid g2 on" id="p-eu">
@@ -519,8 +645,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="gas" data-title="Průběh stresu">
   <div class="wrap">
     <p class="eyebrow rv">08 · Stres</p>
-    <h2 class="rv">Obecný adaptační syndrom</h2>
-    <p class="lead rv">Hans Selye popsal, jak tělo reaguje na dlouhodobou zátěž – ve třech fázích.</p>
+    <h2 class="rv">Obecný <em>adaptační</em> syndrom</h2>
+    <p class="lead rv">Hans Selye popsal, jak tělo reaguje na dlouhodobou zátěž – <span class="mk">ve třech fázích</span>.</p>
     <div class="gas rv">
       <svg viewBox="0 0 1000 380" role="img" aria-label="Graf odolnosti organismu: v poplachové fázi nejdřív klesne, ve fázi rezistence je vysoko, ve fázi vyčerpání prudce padá pod normál.">
         <rect class="band b1" x="120" y="0" width="200" height="340" fill="#F8E3D9"/>
@@ -550,7 +676,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="priciny" data-title="Příčiny stresu">
   <div class="wrap">
     <p class="eyebrow rv">09 · Stres</p>
-    <h2 class="rv">Příčiny stresu</h2>
+    <h2 class="rv">Příčiny <em>stresu</em></h2>
     <div class="grid g2">
       <div class="card rv l">
         <h3>Stresory</h3>
@@ -579,7 +705,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
     <p class="eyebrow rv">10 · Stres</p>
     <div class="split">
       <div style="display:flex;flex-direction:column;gap:22px">
-        <h2 class="rv">Jak se stres projevuje</h2>
+        <h2 class="rv">Jak se stres <em>projevuje</em></h2>
         <p class="lead rv">Stres se ukáže na těle, v myšlení i v chování.</p>
         <svg class="ecg rv" viewBox="0 0 500 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 L90,30 L105,30 L115,8 L128,52 L140,30 L230,30 L245,30 L255,8 L268,52 L280,30 L370,30 L385,30 L395,8 L408,52 L420,30 L500,30"/></svg>
       </div>
@@ -598,7 +724,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="zvladani" data-title="Zvládání stresu">
   <div class="wrap">
     <p class="eyebrow rv">11 · Zvládání</p>
-    <h2 class="rv">Jak stres zvládat (coping)</h2>
+    <h2 class="rv">Jak stres <em>zvládat</em> (coping)</h2>
     <div class="split" style="align-items:stretch">
       <div style="display:flex;flex-direction:column;gap:16px">
         <div class="card rv l"><div class="ic">🎯</div><h3>Zaměřené na problém</h3><p>Řeším příčinu: naplánuji si učení, zjistím informace, požádám o pomoc.</p></div>
@@ -606,11 +732,23 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
         <div class="rv"><p class="num-tag" style="margin-bottom:10px">PREVENCE</p><div class="pills"><span class="pill">😴 Spánek</span><span class="pill">🏃 Pohyb</span><span class="pill">🗓️ Plánování času</span><span class="pill">🌬️ Relaxace</span><span class="pill">🤝 Blízcí lidé</span></div></div>
       </div>
       <div class="photos3 rv r">
-        <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80" srcset="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Žena medituje na dřevěné podlaze" loading="lazy"></figure>
+        <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1471180625745-944903837c22?auto=format&fit=crop&w=900&q=80" srcset="https://images.unsplash.com/photo-1471180625745-944903837c22?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1471180625745-944903837c22?auto=format&fit=crop&w=900&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Muž odpočívá na větvi stromu" loading="lazy"></figure>
         <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1522075782449-e45a34f1ddfb?auto=format&fit=crop&w=800&q=80" srcset="https://images.unsplash.com/photo-1522075782449-e45a34f1ddfb?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1522075782449-e45a34f1ddfb?auto=format&fit=crop&w=800&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Žena sedí na lavičce a dívá se na hory" loading="lazy"></figure>
         <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80" srcset="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Čtyři přátelé se objímají při západu slunce" loading="lazy"></figure>
       </div>
     </div>
+  </div>
+</section>
+
+
+<!-- 12b · breathing -->
+<section class="slide dark" id="dychani" data-title="Dechové cvičení">
+  <div class="wrap">
+    <p class="eyebrow rv">Zvládání · prakticky</p>
+    <h2 class="rv">Zkus <em>čtvercové</em> dýchání</h2>
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <p class="note rv">zkus to hned, funguje to ↓<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3,8 Q22,1 41,7 T79,7 T117,7 T155,7 T193,7 T217,6"/></svg></p>
     <div class="breath rv">
       <div class="ring"><div class="ball" id="ball"></div><div class="say" id="say">Připraven?<small>4 · 4 · 4 · 4</small></div></div>
       <div style="display:flex;flex-direction:column;gap:14px">
@@ -619,6 +757,9 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
         <p>Nádech 4 s → zadržet 4 s → výdech 4 s → zadržet 4 s. Pár opakování zpomalí tep a uklidní tělo – hodí se třeba před zkouškou.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="breathBtn">▶ Začít</button></div>
       </div>
+</div>
+      </div>
+      <figure class="ph rv r" style="margin:0;height:min(52vh,520px)"><img decoding="async" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1000&q=80" srcset="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1000&q=80 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="Žena medituje na dřevěné podlaze" loading="lazy"></figure>
     </div>
   </div>
 </section>
@@ -627,8 +768,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="obrana" data-title="Obranné mechanismy">
   <div class="wrap">
     <p class="eyebrow rv">12 · Zvládání</p>
-    <h2 class="rv">Obranné mechanismy</h2>
-    <p class="lead rv">Nevědomá ochrana psychiky před úzkostí (Sigmund Freud). Krátkodobě uleví, ale problém nevyřeší. <span style="color:var(--terra);font-weight:700">Klikni pro příklad.</span></p>
+    <h2 class="rv">Obranné <em>mechanismy</em></h2>
+    <p class="lead rv">Nevědomá ochrana psychiky před úzkostí (Sigmund Freud). <span class="mk">Krátkodobě uleví, ale problém nevyřeší.</span> <span style="color:var(--terra);font-weight:700">Klikni pro příklad.</span></p>
     <div class="grid g3">
       <button class="card def-card rv"><h3>Vytěsnění</h3><p>Nepříjemný zážitek „vymažeme“ z vědomí.</p><p class="ex"><b>Příklad:</b> Člověk si nevzpomíná na trapnou situaci z dětství.</p><span class="more">PŘÍKLAD +</span></button>
       <button class="card def-card rv"><h3>Racionalizace</h3><p>Hledáme rozumně znějící omluvu.</p><p class="ex"><b>Příklad:</b> „Ta práce, kterou jsem nedostal, stejně nestála za to.“</p><span class="more">PŘÍKLAD +</span></button>
@@ -644,8 +785,9 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 <section class="slide" id="kviz" data-title="Kvíz">
   <div class="wrap">
     <p class="eyebrow rv">13 · Opakování</p>
-    <h2 class="rv">Otestuj se</h2>
+    <h2 class="rv">Otestuj <em>se</em></h2>
     <p class="lead rv">Sedm otázek. Klikni na odpověď – hned uvidíš, jestli je správně.</p>
+    <p class="note rv">bez taháku! 😉<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3,8 Q22,1 41,7 T79,7 T117,7 T155,7 T193,7 T217,6"/></svg></p>
     <div class="quiz" id="quiz"></div>
     <div class="score" id="score">Skóre: 0 / 7</div>
   </div>
@@ -656,7 +798,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
   <div class="bgphoto" aria-hidden="true"><img decoding="async" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=65" srcset="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=640&q=65 640w, https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=65 1400w" sizes="(max-width: 760px) 100vw, 55vw" alt="" loading="lazy"></div>
   <div class="wrap">
     <p class="eyebrow rv" style="color:var(--terra-l)">14 · Shrnutí</p>
-    <h2 class="rv" style="color:var(--cream)">Co si zapamatovat</h2>
+    <h2 class="rv" style="color:var(--cream)">Co si <em>zapamatovat</em></h2>
     <div>
       <div class="take rv l"><span class="n">1</span><p>Emoce jsou přirozené a užitečné – informují nás, chrání a motivují.</p></div>
       <div class="take rv l"><span class="n">2</span><p>Stres sám o sobě není špatný; škodí hlavně dlouhodobý distres.</p></div>
@@ -682,6 +824,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
       <li><a href="https://unsplash.com/photos/man-covering-his-face-7Ssnka8OqLM" target="_blank" rel="noopener">Adrian Swancar</a></li>
       <li><a href="https://unsplash.com/photos/man-in-black-jacket-sitting-on-floor-l-cJ65yguGM" target="_blank" rel="noopener">Matthew Osborn</a></li>
       <li><a href="https://unsplash.com/photos/woman-doing-yoga-meditation-on-brown-parquet-flooring-NTyBbu66_SI" target="_blank" rel="noopener">Jared Rice</a></li>
+      <li><a href="https://unsplash.com/photos/man-laying-on-tree-branch-oacHEtIlXsA" target="_blank" rel="noopener">Rob Mulally</a></li>
       <li><a href="https://unsplash.com/photos/woman-sitting-on-bench-over-viewing-mountain-HS5CLnQbCOc" target="_blank" rel="noopener">Sage Friedman</a></li>
       <li><a href="https://unsplash.com/photos/four-person-hands-wrap-around-shoulders-while-looking-at-sunset-PGnqT0rXWLs" target="_blank" rel="noopener">Helena Lopes</a></li>
     </ul>
@@ -690,6 +833,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 
 <script>
 (() => {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const slides = [...document.querySelectorAll('.slide')];
   const dots = document.getElementById('dots');
   const counter = document.getElementById('counter');
@@ -739,11 +883,15 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
   }, { passive: true });
 
 
-  // split slide headings into words that rise one by one
+  // split slide headings into words that rise one by one (keeps <em> accents)
   document.querySelectorAll('.slide h2').forEach(h => {
-    const words = h.textContent.trim().split(/\s+/);
-    h.setAttribute('aria-label', h.textContent.trim());
-    h.innerHTML = words.map((w, i) => '<span class="sw" aria-hidden="true"><span style="transition-delay:' + (0.08 * i + 0.1).toFixed(2) + 's">' + w + '</span></span>').join(' ');
+    const label = h.textContent.trim(); let n = 0; const out = [];
+    const wrapW = html => '<span class="sw" aria-hidden="true"><span style="transition-delay:' + (0.08 * n++ + 0.1).toFixed(2) + 's">' + html + '</span></span>';
+    h.childNodes.forEach(node => {
+      if (node.nodeType === 3) node.textContent.split(/(\s+)/).forEach(part => { if (!part) return; out.push(/^\s+$/.test(part) ? ' ' : wrapW(part)); });
+      else out.push(wrapW(node.outerHTML));
+    });
+    h.setAttribute('aria-label', label); h.innerHTML = out.join('');
   });
 
   // scroll-linked transitions: content glides in from below, the previous slide drifts up and dims; photos parallax.
@@ -795,6 +943,103 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
     document.fonts && document.fonts.ready.then(remeasure);
     addEventListener('load', remeasure);
   }
+
+
+  // ---------- pencil-drawn emotions ----------
+  const HEAD = 'M104,24 C148,22 179,58 177,102 C175,148 140,179 97,177 C52,175 23,141 25,97 C27,55 60,25 108,27';
+  const FACES = {
+    radost: ['M60,88 Q71,73 82,88', 'M118,88 Q129,73 140,88', 'M56,116 Q100,168 144,116', 'M58,117 Q100,131 142,116', 'M42,112 q7,-5 14,0', 'M144,112 q7,-5 14,0'],
+    smutek: ['M56,74 Q70,68 85,60', 'M115,60 Q130,68 144,74', 'M68,92 q5,-6 10,0 q-5,6 -10,0', 'M122,92 q5,-6 10,0 q-5,6 -10,0', 'M68,144 Q100,118 132,144', 'M76,104 q-7,13 0,18 q7,-5 0,-18'],
+    strach: ['M56,62 Q70,50 85,58', 'M115,58 Q130,50 144,62', 'M60,88 a12,13 0 1,0 24,0 a12,13 0 1,0 -24,0', 'M116,88 a12,13 0 1,0 24,0 a12,13 0 1,0 -24,0', 'M70,90 l4,0', 'M126,90 l4,0', 'M78,142 q22,-24 44,0 q-22,15 -44,0', 'M152,46 q-7,11 0,16 q7,-5 0,-16'],
+    hnev: ['M56,62 L88,80', 'M144,62 L112,80', 'M64,94 q9,-5 18,0', 'M118,94 q9,-5 18,0', 'M70,144 Q100,124 130,144', 'M74,138 L126,138', 'M146,34 q7,7 0,14', 'M162,34 q-7,7 0,14'],
+    prekvapeni: ['M56,60 Q70,44 85,56', 'M115,56 Q130,44 144,60', 'M62,88 a10,12 0 1,0 20,0 a10,12 0 1,0 -20,0', 'M118,88 a10,12 0 1,0 20,0 a10,12 0 1,0 -20,0', 'M86,136 a14,18 0 1,0 28,0 a14,18 0 1,0 -28,0'],
+    znechuceni: ['M56,74 L86,80', 'M116,66 Q131,58 146,66', 'M62,94 L84,92', 'M116,92 l22,2', 'M90,112 q10,-8 20,0', 'M68,142 Q86,128 102,138 Q118,148 134,130', 'M100,140 q4,10 10,6']
+  };
+  const PENCIL = '<g class="pencil"><g transform="rotate(-40) scale(.85)"><polygon points="0,0 18,-6 18,6" fill="#F1C79B"/><polygon points="0,0 7,-2.4 7,2.4" fill="#343A40"/><rect x="18" y="-6" width="56" height="12" fill="#FFD43B"/><rect x="18" y="-1.5" width="56" height="3" fill="#F59F00" opacity=".6"/><rect x="74" y="-6.5" width="8" height="13" fill="#ADB5BD"/><rect x="82" y="-6" width="11" height="12" rx="3" fill="#F783AC"/></g></g>';
+  const faces = [...document.querySelectorAll('.sk')];
+  faces.forEach(f => {
+    const d = [HEAD, ...FACES[f.dataset.e]];
+    const ps = d.map(x => '<path d="' + x + '"/>').join('');
+    f.querySelector('svg').innerHTML = '<g class="gh">' + ps + '</g><g class="ln">' + ps + '</g>' + PENCIL;
+  });
+  const drawFace = (f, delay) => {
+    const tok = f._tok = {};
+    const paths = [...f.querySelectorAll('.ln path')], gh = f.querySelector('.gh'), pen = f.querySelector('.pencil');
+    gh.style.opacity = 0; pen.style.opacity = 0;
+    paths.forEach(p => { const L = p.getTotalLength(); p._L = L; p.style.strokeDasharray = L + ' ' + L; p.style.strokeDashoffset = L; });
+    if (reduceMotion) { paths.forEach(p => p.style.strokeDashoffset = 0); gh.style.opacity = 1; return; }
+    let i = 0;
+    const next = () => {
+      if (f._tok !== tok) return;
+      if (i >= paths.length) { pen.style.opacity = 0; gh.style.opacity = 1; return; }
+      const p = paths[i++], L = p._L, dur = Math.max(220, Math.min(950, L * 2.1)), t0 = performance.now();
+      pen.style.opacity = 1;
+      const step = now => {
+        if (f._tok !== tok) return;
+        const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        p.style.strokeDashoffset = L * (1 - e);
+        const pt = p.getPointAtLength(L * e);
+        pen.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ')');
+        if (t < 1) requestAnimationFrame(step); else setTimeout(next, 80);
+      };
+      requestAnimationFrame(step);
+    };
+    setTimeout(next, delay);
+  };
+  const drawAll = () => faces.forEach((f, k) => drawFace(f, 150 + k * 420));
+  faces.forEach(f => f.addEventListener('click', () => drawFace(f, 0)));
+  document.getElementById('redraw').addEventListener('click', drawAll);
+  let sketchShown = false;
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !sketchShown) { sketchShown = true; drawAll(); }
+    else if (!e.isIntersecting) { sketchShown = false; faces.forEach(f => { f._tok = null; }); } // stop pencils off screen
+  }), { threshold: .3 }).observe(document.getElementById('faces'));
+
+  // ---------- drawing pad with a pencil-like line ----------
+  const cv = document.getElementById('pad'), cx = cv.getContext('2d');
+  let ink = '#343A40', down = false, lx = 0, ly = 0, dirty = false;
+  const paper = () => {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+    if (!dirty) { cx.fillStyle = '#ADB5BD'; cx.font = '700 30px Caveat, cursive'; cx.textAlign = 'center'; cx.fillText('kresli sem… třeba svůj dnešní výraz', w / 2, h / 2); }
+  };
+  const fit = () => {
+    const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || (cv.width === Math.round(w * d) && cv.height === Math.round(h * d))) return;
+    const keep = dirty ? cv.toDataURL() : null;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0);
+    cx.lineCap = 'round'; cx.lineJoin = 'round'; paper();
+    if (keep) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, w, h); im.src = keep; }
+  };
+  const jit = () => (Math.random() - .5) * 1.5;
+  const line = (x0, y0, x1, y1) => {
+    cx.strokeStyle = ink;
+    for (let k = 0; k < 3; k++) {
+      cx.globalAlpha = .3 + Math.random() * .25; cx.lineWidth = 1 + Math.random() * 1.1;
+      cx.beginPath(); cx.moveTo(x0 + jit(), y0 + jit()); cx.lineTo(x1 + jit(), y1 + jit()); cx.stroke();
+    }
+    cx.globalAlpha = 1;
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => {
+    if (!dirty) { dirty = true; paper(); }
+    down = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); line(lx, ly, lx + .1, ly + .1);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!down) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    evs.forEach(ev => { const [x, y] = pos(ev); line(lx, ly, x, y); lx = x; ly = y; });
+  });
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { down = false; }));
+  document.querySelectorAll('.colors button').forEach(b => b.addEventListener('click', () => {
+    ink = b.dataset.c; document.querySelectorAll('.colors button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  document.getElementById('clearPad').addEventListener('click', () => { dirty = false; paper(); });
+  document.getElementById('savePad').addEventListener('click', () => {
+    const a = document.createElement('a'); a.download = 'moje-emoce.png'; a.href = cv.toDataURL('image/png'); a.click();
+  });
+  new ResizeObserver(fit).observe(cv);
+  document.fonts && document.fonts.ready.then(() => { if (!dirty) paper(); });
 
   // keyboard
   const go = i => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: 'smooth' });
