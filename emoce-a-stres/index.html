@@ -73,9 +73,9 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 
 /* photos */
 .ph{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,var(--terra) 0%,var(--teal) 100%)}
-.ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.6s var(--ease)}
-.ph.in img,.in .ph img{transform:scale(1)}
-.ph figcaption{position:absolute;left:14px;bottom:12px;font-size:12px;color:#fff;background:rgba(20,26,44,.55);padding:4px 10px;border-radius:99px;backdrop-filter:blur(6px)}
+.ph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--ease)}
+.ph.in img,.in .ph img{opacity:1}
+.ph figcaption{position:absolute;left:14px;bottom:12px;font-size:12px;color:#fff;background:rgba(20,26,44,.7);padding:4px 10px;border-radius:99px}
 .ph.noimg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.25),transparent 60%)}
 
 /* reveal animations */
@@ -96,11 +96,11 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 .topbar{position:fixed;top:14px;right:18px;z-index:45;display:flex;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:11px 20px;font-weight:800;font-size:15px;background:var(--terra);color:#FFFDF9;transition:transform .2s,background .2s;text-decoration:none}
 .btn:hover{transform:translateY(-2px);background:#A23F27}
-.btn.ghost{background:rgba(31,42,68,.82);backdrop-filter:blur(8px)}
+.btn.ghost{background:var(--navy)}
 .btn.ghost:hover{background:var(--navy)}
 #presentBtn{box-shadow:0 0 0 2px rgba(255,253,249,.85),0 8px 20px -8px rgba(0,0,0,.4)}
 @media (max-width:760px){.counter{display:none}#presentBtn{padding:9px 15px;font-size:14px}}
-.counter{position:fixed;left:18px;bottom:16px;z-index:45;font:800 13px var(--f-body);letter-spacing:.12em;color:var(--navy);background:rgba(255,253,249,.85);backdrop-filter:blur(8px);padding:7px 12px;border-radius:99px;border:1px solid var(--line)}
+.counter{position:fixed;left:18px;bottom:16px;z-index:45;font:800 13px var(--f-body);letter-spacing:.12em;color:var(--navy);background:#FFFDF9;padding:7px 12px;border-radius:99px;border:1px solid var(--line)}
 .hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;font-size:13px;color:var(--cream);background:rgba(31,42,68,.85);padding:7px 14px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
 .hint.show{opacity:1}
 
@@ -108,7 +108,7 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 #uvod{background:var(--navy);color:var(--muted-d);padding-top:110px}
 #uvod .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,5vw,80px);align-items:center}
 @media (max-width:900px){#uvod .wrap{grid-template-columns:1fr}}
-.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.9;animation:float 14s ease-in-out infinite}
+.blob{position:absolute;border-radius:50%;opacity:.9;animation:float 14s ease-in-out infinite;will-change:transform;pointer-events:none}
 .blob.b1{width:46vw;height:46vw;max-width:720px;max-height:720px;background:radial-gradient(circle at 35% 35%,#C95A3D,var(--terra) 60%,transparent 70%);right:-14vw;top:-18vw}
 .blob.b2{width:28vw;height:28vw;max-width:440px;max-height:440px;background:radial-gradient(circle at 40% 40%,#2F8A84,var(--teal) 60%,transparent 70%);left:-9vw;bottom:-12vw;animation-delay:-5s;animation-duration:17s}
 @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-3vw,2vw) scale(1.06)}}
@@ -174,8 +174,8 @@ h3{font-size:clamp(21px,1.7vw,27px);line-height:1.25}
 .bub.vasen{left:78%;top:22%;width:170px;height:170px;background:#8A3A54;transition-delay:.15s}
 .bub.nalada{left:72%;top:74%;width:190px;height:190px;background:var(--teal);transition-delay:.3s}
 .bub.emoce{left:30%;top:58%;width:120px;height:120px;background:var(--navy-3);transition-delay:.45s}
-.bub.afekt{animation:pulse 2.2s 1.2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,73,46,.45)}60%{box-shadow:0 0 0 22px rgba(184,73,46,0)}}
+.bub.afekt::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--terra);animation:pulse 2.2s 1.2s infinite;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(1.3);opacity:0}}
 @media (max-width:600px){.bub{transform:translate(-50%,-50%) scale(0)}.in .bub{transform:translate(-50%,-50%) scale(.72)}}
 .pills{display:flex;flex-wrap:wrap;gap:12px}
 .pill{padding:12px 20px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-weight:700;color:var(--ink)}
@@ -302,10 +302,11 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 
 
 /* ---------- scroll transitions ---------- */
-.slide+.slide{margin-top:-44px;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px -24px rgba(20,26,44,.45)}
-.wrap{will-change:transform,opacity}
-.ph img{height:calc(100% + 80px);margin-top:-40px;will-change:translate}
-.bgphoto img{height:calc(100% + 140px);margin-top:-70px;will-change:translate}
+.slide:not(.vis) *,.slide:not(.vis) *::before,.slide:not(.vis) *::after{animation-play-state:paused!important}
+.slide.near .wrap{will-change:transform,opacity}
+.slide+.slide{margin-top:-44px;border-radius:44px 44px 0 0;box-shadow:0 -14px 34px -18px rgba(20,26,44,.45)}
+.ph img{height:calc(100% + 80px);margin-top:-40px}
+.bgphoto img{height:calc(100% + 140px);margin-top:-70px}
 .eyebrow::before{width:0;transition:width .9s .25s var(--ease)}
 .in .eyebrow::before{width:28px}
 .sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
@@ -348,8 +349,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
       <div class="hero-meta"><span class="chip">15 snímků</span><span class="chip">Kvíz na konci</span><span class="chip">Dechové cvičení</span></div>
     </div>
     <div class="diptych" aria-hidden="false">
-      <figure class="ph p1" style="margin:0"><img src="https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=1100&q=80" alt="Usmívající se žena" fetchpriority="high"></figure>
-      <figure class="ph p2" style="margin:0"><img src="https://images.unsplash.com/photo-1457732796423-acd1e11b0db2?auto=format&fit=crop&w=1000&q=80" alt="Muž s hlavou v dlaních, černobílá fotografie"></figure>
+      <figure class="ph p1" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1489278353717-f64c6ee8a4d2?auto=format&fit=crop&w=1100&q=80" alt="Usmívající se žena" fetchpriority="high"></figure>
+      <figure class="ph p2" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1457732796423-acd1e11b0db2?auto=format&fit=crop&w=1000&q=80" alt="Muž s hlavou v dlaních, černobílá fotografie"></figure>
       <span class="lbl a">Emoce</span><span class="lbl b">Stres</span>
     </div>
   </div>
@@ -366,7 +367,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
         <p class="lead def rv">Emoce jsou <b>krátkodobé a intenzivní citové reakce</b> na podněty, které hodnotíme jako pro nás důležité.</p>
         <p class="rv">City v širším smyslu jsou náš subjektivní, hodnoticí vztah k sobě, k druhým lidem a ke světu. Každá emoce má tři složky:</p>
       </div>
-      <figure class="ph rv r" style="height:min(46vh,420px);margin:0"><img src="https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?auto=format&fit=crop&w=1000&q=80" alt="Usmívající se muž v šedém tričku" loading="lazy"></figure>
+      <figure class="ph rv r" style="height:min(46vh,420px);margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?auto=format&fit=crop&w=1000&q=80" alt="Usmívající se muž v šedém tričku" loading="lazy"></figure>
     </div>
     <div class="grid g3 comp">
       <div class="card rv"><span class="big">1</span><div class="ic">💭</div><h3>Prožitková složka</h3><p>Subjektivní pocit – co právě cítím („mám strach“, „mám radost“).</p></div>
@@ -397,7 +398,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
     <p class="eyebrow rv">03 · Emoce</p>
     <h2 class="rv">Šest základních emocí</h2>
     <div class="ekman rv">
-      <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1542185400-f1c993ecbea2?auto=format&fit=crop&w=300&q=80" alt="Člověk si zakrývá oči" loading="lazy"></figure>
+      <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1542185400-f1c993ecbea2?auto=format&fit=crop&w=300&q=80" alt="Člověk si zakrývá oči" loading="lazy"></figure>
       <p class="lead" style="font-size:clamp(18px,1.5vw,24px)">Psycholog <b>Paul Ekman</b> zjistil, že výraz těchto emocí v obličeji poznají lidé ve všech kulturách – jsou vrozené. <span style="color:var(--terra);font-weight:700">Klikni na kartu.</span></p>
     </div>
     <div class="grid g3 tiles">
@@ -467,7 +468,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
         <p class="lead rv">Schopnost rozpoznat, pochopit a řídit vlastní emoce i emoce druhých.</p>
         <p class="rv">Pojem zpopularizoval <b>Daniel Goleman</b> (1995). Na rozdíl od IQ se dá EQ do velké míry trénovat.</p>
       </div>
-      <figure class="ph rv r" style="margin:0;height:min(40vh,360px)"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80" alt="Tři lidé se spolu smějí u stolu" loading="lazy"></figure>
+      <figure class="ph rv r" style="margin:0;height:min(40vh,360px)"><img decoding="async" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80" alt="Tři lidé se spolu smějí u stolu" loading="lazy"></figure>
     </div>
     <div class="eq-list">
       <div class="eq-item rv"><span class="n">1</span><h3>Sebeuvědomění</h3><p>Vím, co cítím a proč.</p></div>
@@ -481,7 +482,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 
 <!-- 8 -->
 <section class="slide dark" id="stres" data-title="Co je stres">
-  <div class="bgphoto" aria-hidden="true"><img src="https://images.unsplash.com/photo-1554188579-437a8511536c?auto=format&fit=crop&w=1800&q=70" alt="" loading="lazy"></div>
+  <div class="bgphoto" aria-hidden="true"><img decoding="async" src="https://images.unsplash.com/photo-1554188579-437a8511536c?auto=format&fit=crop&w=1400&q=65" alt="" loading="lazy"></div>
   <div class="wrap">
     <p class="eyebrow rv">07 · Stres</p>
     <h2 class="rv">Co je stres?</h2>
@@ -567,7 +568,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
         <p class="lead rv">Stres se ukáže na těle, v myšlení i v chování.</p>
         <svg class="ecg rv" viewBox="0 0 500 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,30 L90,30 L105,30 L115,8 L128,52 L140,30 L230,30 L245,30 L255,8 L268,52 L280,30 L370,30 L385,30 L395,8 L408,52 L420,30 L500,30"/></svg>
       </div>
-      <figure class="ph rv r" style="height:min(38vh,340px);margin:0"><img src="https://images.unsplash.com/photo-1611166498484-5585e08d5656?auto=format&fit=crop&w=1000&q=80" alt="Muž v černé bundě sedí na podlaze" loading="lazy"></figure>
+      <figure class="ph rv r" style="height:min(38vh,340px);margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1611166498484-5585e08d5656?auto=format&fit=crop&w=1000&q=80" alt="Muž v černé bundě sedí na podlaze" loading="lazy"></figure>
     </div>
     <div class="grid g3">
       <div class="card rv"><div class="ic">🫀</div><h3>Tělesné</h3><p>Bušení srdce, pocení, svalové napětí, bolest hlavy, zažívací potíže, oslabená imunita.</p></div>
@@ -590,9 +591,9 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
         <div class="rv"><p class="num-tag" style="margin-bottom:10px">PREVENCE</p><div class="pills"><span class="pill">😴 Spánek</span><span class="pill">🏃 Pohyb</span><span class="pill">🗓️ Plánování času</span><span class="pill">🌬️ Relaxace</span><span class="pill">🤝 Blízcí lidé</span></div></div>
       </div>
       <div class="photos3 rv r">
-        <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80" alt="Žena medituje na dřevěné podlaze" loading="lazy"></figure>
-        <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1522075782449-e45a34f1ddfb?auto=format&fit=crop&w=800&q=80" alt="Žena sedí na lavičce a dívá se na hory" loading="lazy"></figure>
-        <figure class="ph" style="margin:0"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80" alt="Čtyři přátelé se objímají při západu slunce" loading="lazy"></figure>
+        <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80" alt="Žena medituje na dřevěné podlaze" loading="lazy"></figure>
+        <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1522075782449-e45a34f1ddfb?auto=format&fit=crop&w=800&q=80" alt="Žena sedí na lavičce a dívá se na hory" loading="lazy"></figure>
+        <figure class="ph" style="margin:0"><img decoding="async" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80" alt="Čtyři přátelé se objímají při západu slunce" loading="lazy"></figure>
       </div>
     </div>
     <div class="breath rv">
@@ -637,7 +638,7 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 
 <!-- 15 -->
 <section class="slide" id="zaver" data-title="Shrnutí">
-  <div class="bgphoto" aria-hidden="true"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1800&q=70" alt="" loading="lazy"></div>
+  <div class="bgphoto" aria-hidden="true"><img decoding="async" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=65" alt="" loading="lazy"></div>
   <div class="wrap">
     <p class="eyebrow rv" style="color:var(--terra-l)">14 · Shrnutí</p>
     <h2 class="rv" style="color:var(--cream)">Co si zapamatovat</h2>
@@ -703,6 +704,8 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
   }), { threshold: .18 });
   slides.forEach(s => io.observe(s));
   document.querySelectorAll('.ph').forEach(p => io.observe(p));
+  const ioVis = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('vis', e.isIntersecting)));
+  slides.forEach(s => ioVis.observe(s));
 
   // current slide
   let current = 0;
@@ -728,38 +731,54 @@ footer ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
     h.innerHTML = words.map((w, i) => '<span class="sw" aria-hidden="true"><span style="transition-delay:' + (0.08 * i + 0.1).toFixed(2) + 's">' + w + '</span></span>').join(' ');
   });
 
-  // scroll-linked transitions: content glides in from below, the previous slide drifts up and dims; photos parallax
+  // scroll-linked transitions: content glides in from below, the previous slide drifts up and dims; photos parallax.
+  // Geometry is measured once (and on resize), so each frame only does arithmetic + transform/opacity writes.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none), (max-width: 760px)').matches;
   slides.forEach((s, i) => { s.style.zIndex = i + 1; });
   const wraps = slides.map(s => s.querySelector('.wrap'));
-  const pimgs = [...document.querySelectorAll('.ph img, .bgphoto img')];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  let ticking = false;
+  let geo = [], pgeo = [], vh = innerHeight, ticking = false;
+  const docTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const measure = () => {
+    vh = innerHeight;
+    geo = slides.map(s => ({ top: docTop(s), h: s.offsetHeight }));
+    pgeo = touch ? [] : [...document.querySelectorAll('.ph img, .bgphoto img')].filter(i => i.isConnected)
+      .map(img => { const box = img.parentElement; return { img, top: docTop(box), h: box.offsetHeight, lim: img.closest('.bgphoto') ? 70 : 40, last: null }; });
+  };
+  const last = slides.map(() => '');
   const frame = () => {
     ticking = false;
-    const vh = innerHeight;
-    slides.forEach((s, i) => {
-      const r = s.getBoundingClientRect(), w = wraps[i];
-      if (!w || r.bottom < -100 || r.top > vh + 100) return;
-      const enter = i === 0 ? 1 : clamp((vh - r.top) / (vh * 0.65), 0, 1);
-      const exit = clamp((vh - r.bottom) / (vh * 0.85), 0, 1);
+    const y = scrollY;
+    for (let i = 0; i < slides.length; i++) {
+      const g = geo[i], w = wraps[i];
+      const top = g.top - y, bottom = top + g.h;
+      const near = bottom > -vh * .5 && top < vh * 1.5;
+      slides[i].classList.toggle('near', near);
+      if (!w || !near) continue;
+      const enter = i === 0 ? 1 : clamp((vh - top) / (vh * 0.65), 0, 1);
+      const exit = clamp((vh - bottom) / (vh * 0.85), 0, 1);
       const e = 1 - Math.pow(1 - enter, 3);
-      w.style.transform = 'translateY(' + ((1 - e) * 80 - exit * 110).toFixed(1) + 'px) scale(' + (0.94 + 0.06 * e - exit * 0.04).toFixed(4) + ')';
-      w.style.opacity = (Math.min(1, 0.2 + 0.8 * e) * (1 - exit * 0.6)).toFixed(3);
-    });
-    pimgs.forEach(img => {
-      if (!img.isConnected) return; // photo failed to load and was replaced by the gradient
-      const box = img.parentElement.getBoundingClientRect();
-      if (box.bottom < -50 || box.top > vh + 50) return;
-      const lim = img.closest('.bgphoto') ? 70 : 40;
-      const off = clamp((box.top + box.height / 2 - vh / 2) * -0.12, -lim, lim);
-      img.style.translate = '0 ' + off.toFixed(1) + 'px';
-    });
+      const t = 'translate3d(0,' + ((1 - e) * 80 - exit * 110).toFixed(0) + 'px,0)';
+      const o = (Math.min(1, 0.2 + 0.8 * e) * (1 - exit * 0.6)).toFixed(2);
+      const key = t + o;
+      if (key !== last[i]) { w.style.transform = t; w.style.opacity = o; last[i] = key; }
+    }
+    for (const p of pgeo) {
+      const top = p.top - y;
+      if (top + p.h < -50 || top > vh + 50 || !p.img.isConnected) continue;
+      const off = clamp((top + p.h / 2 - vh / 2) * -0.12, -p.lim, p.lim).toFixed(0);
+      if (off !== p.last) { p.img.style.transform = 'translate3d(0,' + off + 'px,0)'; p.last = off; }
+    }
   };
   if (!reduce) {
+    measure(); frame();
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-    addEventListener('resize', frame);
-    frame();
+    let rt; const remeasure = () => { clearTimeout(rt); rt = setTimeout(() => { measure(); frame(); }, 150); };
+    addEventListener('resize', remeasure);
+    new ResizeObserver(remeasure).observe(document.querySelector('main'));
+    document.fonts && document.fonts.ready.then(remeasure);
+    addEventListener('load', remeasure);
   }
 
   // keyboard
