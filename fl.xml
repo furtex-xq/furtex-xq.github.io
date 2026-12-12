@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>ForkLog</title>
+	<atom:link href="https://forklog.com/feed" rel="self" type="application/rss+xml" />
+	<link>https://forklog.com</link>
+	<description>Интернет-журнал о биткоине, криптовалютах и децентрализации</description>
+	<lastBuildDate>Fri, 11 Dec 2026 17:29:33 +0000</lastBuildDate>
+	<language>ru-RU</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://forklog.com/wp-content/uploads/FL_favicon-150x150.png</url>
+	<title>ForkLog</title>
+	<link>https://forklog.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>ИИ-агента OpenCode научили красть данные криптоинвесторов, кошелек Bitkey столкнулся с утечками и другие события кибербезопасности</title>
+		<link>https://forklog.com/news/ii-agenta-opencode-nauchili-krast-dannye-kriptoinvestorov-koshelek-bitkey-stolknulsya-s-utechkami-i-drugie-sobytiya-kiberbezopasnosti</link>
+		
+		<dc:creator><![CDATA[Сергей Голубенко]]></dc:creator>
+		<pubDate>Sat, 12 Dec 2026 04:00:00 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Дайджест кибербезопасности]]></category>
+		<category><![CDATA[Дайджесты]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294712</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-120772dd8ca85f97-112213404615613.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="security_2026_0" decoding="async" fetchpriority="high" srcset="" data-src="https://forklog.com/wp-content/uploads/img-120772dd8ca85f97-112213404615613.webp" /></p>Мы собрали наиболее важные новости из мира кибербезопасности за неделю.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>IonQ и Honeywell продолжат разработку квантовой навигации без GPS</title>
+		<link>https://forklog.com/news/ionq-i-honeywell-prodolzhat-razrabotku-navigatsii-bez-gps</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:20:00 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[квантовые технологии]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294709</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/quantum-computers-kvantovye-kompyutery-2.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="quantum computers квантовые компьютеры 2" decoding="async" srcset="" data-src="https://forklog.com/wp-content/uploads/quantum-computers-kvantovye-kompyutery-2.webp" /></p>Компании IonQ и Honeywell Aerospace расширили сотрудничество по созданию квантовых датчиков, которые помогут самолетам ориентироваться при отсутствии или подавлении сигнала GPS.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Инженер Google уволился из-за военных проектов и ИИ-гонки </title>
+		<link>https://forklog.com/news/ai/inzhener-google-uvolilsya-iz-za-voennyh-proektov-i-ii-gonki</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 15:30:38 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Google]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<category><![CDATA[оружие]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294707</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-96cee554c0f4cb63-523267232587610.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="google 2026" decoding="async" srcset="" data-src="https://forklog.com/wp-content/uploads/img-96cee554c0f4cb63-523267232587610.webp" /></p>Старший разработчик Google Джефф Клингнер уволился после 14 лет работы, обвинив компанию в отказе от обещания не создавать ИИ для автономного оружия. В открытом письме он выразил обеспокоенность темпами развития технологии в ведущих лабораториях.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>С ранних адресов перевели Ethereum на $133 млн</title>
+		<link>https://forklog.com/s-rannih-adresov-pereveli-ethereum-na-133-mln</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 14:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294703</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Ethereum-ETH-Efir-2025.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Ethereum ETH Эфир 2025" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Ethereum-ETH-Efir-2025.webp" /></p>10 декабря с двух связанных Ethereum-адресов после почти 11 лет бездействия перевели около 87 300 ETH стоимостью примерно $129 млн. Оба кошелька получили монеты с Poloniex в январе 2016 года, тогда же между ними прошел небольшой перевод.
+
+11 декабря с другого адреса времен запуска блокчейна вывели 3000 ETH.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Для узлов THORChain предложили добавить фильтр адресов</title>
+		<link>https://forklog.com/news/dlya-uzlov-thorchain-predlozhili-dobavit-filtr-adresov</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 13:47:12 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[THORChain]]></category>
+		<category><![CDATA[Кроссчейн-протоколы]]></category>
+		<category><![CDATA[Технические обновления]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294700</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/crosschain2.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="crosschain2" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/crosschain2.webp" /></p>Разработчик под псевдонимом D5 Sammy предложил дать операторам узлов THORChain возможность не участвовать в обработке обменов, если средства поступили с определенных адресов. Это может затруднить использование протокола для вывода похищенных активов.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Власти Балтимора подали в суд на двух операторов биткоин-банкоматов</title>
+		<link>https://forklog.com/vlasti-baltimora-podali-v-sud-na-dvuh-operatorov-bitkoin-bankomatov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294696</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/bitcoin-ATM.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="bitcoin ATM" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/bitcoin-ATM.webp" /></p>10 декабря мэр Балтимора (США) Брэндон Скотт и городской совет предъявили иск производителю криптоматов Bitstop (юрлицо ATM Ops) и их оператору Express BTM. Власти обвинили компании в недобросовестной практике и недостаточной защите клиентов: по итогам проверки транзакций за два года не менее 45% наличных, внесенных в аппараты Bitstop, оказались связаны с аферами. Город добивается гражданских штрафов и судебного запрета на эту практику.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>FDIC утвердила правила выпуска стейблкоинов дочерними компаниями банков</title>
+		<link>https://forklog.com/news/fdic-utverdila-pravila-vypuska-stejblkoinov-dochernimi-kompaniyami-bankov</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 12:26:59 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Регулирование]]></category>
+		<category><![CDATA[Стейблкоины]]></category>
+		<category><![CDATA[США]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294698</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/USA-SSHA.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="USA США" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/USA-SSHA.webp" /></p>Федеральная корпорация по страхованию депозитов США (FDIC) утвердила окончательные правила для эмитентов платежных стейблкоинов в рамках GENIUS Act. Документ определяет, как поднадзорные ведомству банки смогут получать разрешение на выпуск таких токенов через дочерние компании.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>CoinShares: RSI биткоина опустился до минимума с 2018 года</title>
+		<link>https://forklog.com/news/coinshares-rsi-bitkoina-opustilsya-do-minimuma-s-2018-goda</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 12:08:14 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[CoinShares]]></category>
+		<category><![CDATA[ETF]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<category><![CDATA[Ончейн-анализ]]></category>
+		<category><![CDATA[Цена биткоина]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294687</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-36a050338db7307d-1600563427547999.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-36a050338db7307d-1600563427547999" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-36a050338db7307d-1600563427547999.webp" /></p>Индекс относительной силы (RSI) первой криптовалюты опустился в зону перепроданности и достиг минимума с 2018 года. В эту зону метрика попадает при значениях ниже 30, говорится в рыночном обзоре CoinShares.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>OpenAI зарегистрировала первую дочернюю компанию в Китае</title>
+		<link>https://forklog.com/openai-zaregistrirovala-pervuyu-dochernyuyu-kompaniyu-v-kitae</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 11:33:58 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294685</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/chat-bot-ChatGPT-ot-OpenAI.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Чат-бот ChatGPT от OpenAI" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/chat-bot-ChatGPT-ot-OpenAI.webp" /></p>12 октября OpenAI учредила в зоне свободной торговли Шанхая структуру Aolian (Shanghai) Supply Chain Management. Об этом в Reuters узнали 11 декабря. В компании пояснили, что новое подразделение займется поддержкой цепочек поставок. 
+
+Согласно китайскому реестру юрлиц, Aolian с уставным капиталом 500 000 юаней полностью принадлежит OAI International, а в ее профиль входят разработка ПО, импорт и экспорт, а также продажа электроники. При этом ChatGPT и модели OpenAI по-прежнему недоступны в материковом Китае и Гонконге.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Журналисты узнали о хакерских атаках на Киберкомандование США, ФБР и агентство ООН</title>
+		<link>https://forklog.com/news/zhurnalisty-uznali-o-hakerskih-atakah-na-kiberkomandovanie-ssha-fbr-i-agentstvo-oon</link>
+		
+		<dc:creator><![CDATA[Василий Смирнов]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 10:55:12 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Киберпреступления]]></category>
+		<category><![CDATA[США]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294678</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/hakery-hackers-peremeshhenie-sredstv.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="хакеры hackers, перемещение средств" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/hakery-hackers-peremeshhenie-sredstv.webp" /></p>Злоумышленники получили доступ к двум внутренним сетям Киберкомандования США, которое отвечает за защиту военной инфраструктуры в киберпространстве. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>В Bitwise назвали условие для нового максимума биткоина</title>
+		<link>https://forklog.com/news/v-bitwise-nazvali-uslovie-dlya-novogo-maksimuma-bitkoina</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 10:00:00 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Bitwise]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<category><![CDATA[Мнения]]></category>
+		<category><![CDATA[Цена биткоина]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294663</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/bitcoin-ATH.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="bitcoin ATH" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/bitcoin-ATH.webp" /></p>Ведущие криптовалюты обновят исторические максимумы, если их блокчейны в ближайшие шесть-12 месяцев успешно перейдут на постквантовую криптографию. Такое мнение высказал директор по инвестициям Bitwise Мэтт Хоуган.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Zcash запустила в тестнете подписи Bonsai для защиты от квантовых атак</title>
+		<link>https://forklog.com/zcash-zapustila-v-testnete-podpisi-bonsai-dlya-zashhity-ot-kvantovyh-atak</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 10:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294660</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-8d8c0a61b87f011d-8817291790442250.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Zcash" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-8d8c0a61b87f011d-8817291790442250.webp" /></p>11 декабря разработчики Zcash активировали обновление NU8 в тестнете на блоке #4 726 000. Апгрейд вводит схему Bonsai для прозрачных адресов: ее подписи строятся на хеш-функциях, которые считаются устойчивыми к атакам квантовых компьютеров. По словам сооснователя Valar Group Дева Оджи, мейннет перейдет на NU8 уже на следующей неделе. Держателям придется перевести ZEC на новые адреса через совместимые кошельки или кастодиальные сервисы.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Инвестиции SBI в XRP-казначейство Evernorth обесценились на $111 млн</title>
+		<link>https://forklog.com/news/investitsii-sbi-v-xrp-kaznachejstvo-evernorth-obestsenilis-na-111-mln</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 09:10:00 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Ripple (XRP)]]></category>
+		<category><![CDATA[SBI Holdings]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294662</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/XRP-15.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="XRP" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/XRP-15.webp" /></p>Японский финансовый холдинг SBI Holdings столкнулся с расчетным нереализованным убытком в размере около $111 млн от инвестиций в компанию Evernorth, специализирующуюся на накоплении XRP. Об этом говорится в документе для Комиссии по ценным бумагам и биржам США (SEC).]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Goldman Sachs отказался от запуска доходного биткоин-ETF</title>
+		<link>https://forklog.com/goldman-sachs-otkazalsya-ot-zapuska-dohodnogo-bitkoin-etf</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 08:40:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294646</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/ETF-1.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="ETF" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/ETF-1.webp" /></p>Инвестиционный банк Goldman Sachs подал в Комиссию по ценным бумагам и биржам США заявление об отзыве поправок к регистрационным документам, предусматривавших запуск Bitcoin Premium Income ETF. Фонд предполагал инвестиции в спотовые биткоин-ETP и использование опционной стратегии для получения ежемесячного дохода.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>В Anthropic усомнились в способности предотвратить самовольное развертывание ИИ</title>
+		<link>https://forklog.com/news/ai/v-anthropic-usomnilis-v-sposobnosti-predotvratit-samovolnoe-razvertyvanie-ii</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 08:16:56 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294656</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="ii-startap-Anthropic-AI" decoding="async" loading="lazy" srcset="https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661.webp 1200w, https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661-300x240.webp 300w, https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661-1024x819.webp 1024w, https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661-768x614.webp 768w" sizes="auto, (max-width: 1200px) 100vw, 1200px" data-src="https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661.webp" /></p>Действующие механизмы безопасности Anthropic могут оказаться недостаточными для предотвращения несанкционированного развертывания ИИ-моделью собственного экземпляра внутри инфраструктуры компании. Об этом говорится в отчете разработчика от 10 декабря.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>В Tezos предложили внедрить аварийные ключи для защиты от квантовых угроз</title>
+		<link>https://forklog.com/v-tezos-predlozhili-vnedrit-avarijnye-klyuchi-dlya-zashhity-ot-kvantovyh-ugroz</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 07:50:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294645</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Tezos-1.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Tezos" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Tezos-1.webp" /></p>Сооснователь Tezos Артур Брейтман предложил внедрить механизм восстановления доступа к средствам в случае взлома действующих криптографических схем. Пользователи смогут заранее зарегистрировать резервные ключи на основе квантово-устойчивой схемы подписей LMS. Первую фазу обновления планируют вынести на голосование валидаторов в конце 2026 или начале 2027 года.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Объем ликвидаций биткоин-лонгов за квартал достиг почти $10 млрд</title>
+		<link>https://forklog.com/news/obem-likvidatsij-bitkoin-longov-za-kvartal-dostig-pochti-10-mlrd</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 07:22:04 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Анализ рынка]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[Цена биткоина]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294650</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/neubeditelnaya-dinamika-bitkoina-spustya-god-posle-halvinga-bitcoin-dinamics-halving.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="bitcoin price btc цена биткоина" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/neubeditelnaya-dinamika-bitkoina-spustya-god-posle-halvinga-bitcoin-dinamics-halving.webp" /></p>К 10 декабря объем ликвидаций длинных позиций по биткоин-фьючерсам в четвертом квартале 2026 года достиг $9,97 млрд — второго по величине показателя с начала наблюдений в 2020 году. Об этом свидетельствуют данные The Block.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Хакеры взломали Nestle и потребовали $80 млн в биткоине или Monero</title>
+		<link>https://forklog.com/news/hakery-vzlomali-nestle-i-potrebovali-80-mln-v-bitkoine-ili-monero</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 07:03:21 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Monero (XMR)]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[выкуп]]></category>
+		<category><![CDATA[Киберпреступления]]></category>
+		<category><![CDATA[утечка данных]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294644</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/hakery-hackers-peremeshhenie-sredstv.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="хакеры hackers, перемещение средств" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/hakery-hackers-peremeshhenie-sredstv.webp" /></p>10 декабря Nestle подтвердила несанкционированный доступ третьих лиц к данным сотрудников, а также к части сведений о потребителях и партнерах. За несколько дней до этого хакерская группировка Emperador заявила о взломе и потребовала от производителя KitKat и Nescafe $80 млн в биткоинах или Monero.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Ethereum пожертвует частью обновлений ради квантовой защиты</title>
+		<link>https://forklog.com/news/ethereum-pozhertvuet-chastyu-obnovlenij-radi-kvantovoj-zashhity</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 06:31:01 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Ethereum (ETH)]]></category>
+		<category><![CDATA[Виталик Бутерин]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294642</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/Ethereum-ETH-Efir-2025.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="Ethereum ETH Эфир 2025" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/Ethereum-ETH-Efir-2025.webp" /></p>Основные разработчики Ethereum договорились исключить «некритичные» EIP из хардфорка Hegota. Так они хотят быстрее перевести консенсус на криптографию, устойчивую к квантовым компьютерам и ИИ, сообщил сооснователь проекта Виталик Бутерин по итогам встречи All Core Devs 10 декабря.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Разработчик предупредил об угрозе для Taproot-адресов на старых Ledger</title>
+		<link>https://forklog.com/news/razrabotchik-predupredil-ob-ugroze-dlya-taproot-adresov-na-staryh-ledger</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 05:40:14 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Ledger]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[Сбои и уязвимости]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294639</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-65e7f664ba40cf38-1025312090716208.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="кошелек wallet уязвимость" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-65e7f664ba40cf38-1025312090716208.webp" /></p>Биткоин-разработчик Роберт Кларк выпустил «срочное предупреждение о безопасности» для владельцев Ledger, которые хранят биткоины на Taproot-адресах. По его словам, при определенных условиях устройства с прошивкой ниже Ledger OS 2.6.0 потенциально могут скомпрометировать приватный ключ.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Tether выпустила офлайн-модель распознавания речи для 25 языков</title>
+		<link>https://forklog.com/tether-vypustila-oflajn-model-raspoznavaniya-rechi-dlya-25-yazykov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 17:17:19 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294637</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-6b48bd917993f846-4741812794553819.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="tether" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-6b48bd917993f846-4741812794553819.webp" /></p>ИИ-подразделение Tether представило TranscribePsy2 — второе поколение открытых моделей распознавания речи для работы на смартфонах и ноутбуках без интернета. Мобильная версия получила поддержку 17 новых языков, включая русский и украинский. По данным компании, старшая модель на 627 млн параметров допустила в английском на 19% меньше ошибок, чем аналог NVIDIA Parakeet.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>ЕЦБ усилит проверки банков из-за рисков, связанных с ИИ</title>
+		<link>https://forklog.com/etsb-usilit-proverki-bankov-iz-za-riskov-svyazannyh-s-ii</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 16:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294589</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-f0cea1c6ebfa128b-346457612414794.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="EU_central_bank" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-f0cea1c6ebfa128b-346457612414794.webp" /></p>Европейский центральный банк расширит надзор за рисками, связанными с развитием искусственного интеллекта. В 2027 году регулятор проведет углубленные проверки и выездные инспекции банков, кредитующих строительство дата-центров и крупных облачных платформ.
+
+По словам зампреда Наблюдательного совета ЕЦБ Фрэнка Элдерсона, 85% банков под надзором регулятора уже используют генеративный ИИ — против 45% в 2024 году. Среди потенциальных угроз он также назвал рост кибератак, ухудшение положения компаний-заемщиков из-за технологической конкуренции и ускоренный отток депозитов.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Upbit перевела биткоины в новые холодные кошельки на фоне квантовых рисков</title>
+		<link>https://forklog.com/upbit-perevela-bitkoiny-v-novye-holodnye-koshelki-na-fone-kvantovyh-riskov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 15:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294581</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/bitcoin-Novosti-bitkoina-tsena-bitkoina.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="bitcoin btc новости цена биткоина" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/bitcoin-Novosti-bitkoina-tsena-bitkoina.webp" /></p>10 декабря южнокорейская биржа Upbit сообщила, что перевела хранящиеся на платформе биткоины в новые холодные кошельки. Команда назвала перевод превентивной мерой на случай изменений в криптографических технологиях. По данным Джея Чо из Tiger Research, монеты ушли со старых адресов с раскрытыми публичными ключами, которые теоретически уязвимы для квантовых компьютеров.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Глава Anthropic Дарио Амодеи стал человеком года по версии Time</title>
+		<link>https://forklog.com/glava-anthropic-dario-amodei-stal-chelovekom-goda-po-versii-time</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 15:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294631</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="ii-startap-Anthropic-AI" decoding="async" loading="lazy" srcset="https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661.webp 1200w, https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661-300x240.webp 300w, https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661-1024x819.webp 1024w, https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661-768x614.webp 768w" sizes="auto, (max-width: 1200px) 100vw, 1200px" data-src="https://forklog.com/wp-content/uploads/img-0232ace686b6189f-42814991065661.webp" /></p>Журнал Time выбрал человеком 2026 года генерального директора Anthropic Дарио Амодеи. По оценке издания, разработчик Claude стал ведущей ИИ-компанией мира, а в руках ее главы «оказался руль технологии, способной преобразить планету». Годом ранее Time присвоил это звание «архитекторам ИИ», группе руководителей технологических компаний, в которую входил и Амодеи.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Квантовая угроза оживила спор о потерянных биткоинах спустя 17 лет после слов Сатоши</title>
+		<link>https://forklog.com/news/kvantovaya-ugroza-ozhivila-spor-o-poteryannyh-bitkoinah-spustya-17-let-posle-slov-satoshi</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 14:45:00 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Биткоин]]></category>
+		<category><![CDATA[квантовая угроза]]></category>
+		<category><![CDATA[Сатоши Накамото]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294629</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-661ea89b2b2a5d42-2532279370710950.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="satoshi nakamoto" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-661ea89b2b2a5d42-2532279370710950.webp" /></p>Ровно 17 лет назад Сатоши Накамото ответил на форуме BitcoinTalk, что потерянные биткоины невозможно восстановить. Из-за квантовой угрозы судьба этих активов снова стала предметом спора в сообществе.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Coinbase, PayPal и еще 81 компания пообещали раскрыть планы защиты от квантовых угроз</title>
+		<link>https://forklog.com/coinbase-paypal-i-eshhe-81-kompaniya-poobeshhali-raskryt-plany-zashhity-ot-kvantovyh-ugroz</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 14:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294578</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-2fbcc06c92bd6c31-5319907652450067.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="img-2fbcc06c92bd6c31-5319907652450067" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-2fbcc06c92bd6c31-5319907652450067.webp" /></p>Coinbase, PayPal, Payward, Ripple и еще 79 компаний подписали совместное письмо Blockchain Association о квантовой безопасности. Участники обязались опубликовать дорожные карты перехода на постквантовые стандарты NIST и поддерживать открытые исследования. Конкретных сроков в документе не указали.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>В SEC намерены уточнить статус некастодиальных кошельков</title>
+		<link>https://forklog.com/v-sec-namereny-utochnit-status-nekastodialnyh-koshelkov</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294592</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-4791c128d98ea45f-4895431530149452.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="SEC" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-4791c128d98ea45f-4895431530149452.webp" /></p>Подразделение по торговле и рынкам в составе Комиссии по ценным бумагам и биржам США (SEC) планирует разработать рекомендации, которые разграничат функции некастодиальных кошельков и брокерскую деятельность. Его глава Джейми Селвей включил эту работу в планы подразделения на ближайшие два года.
+
+В апреле сотрудники SEC разъяснили, что при соблюдении ряда условий не будут возражать против работы операторов некоторых интерфейсов без регистрации в качестве брокеров-дилеров.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Из USDT в евро без P2P: обзор приложения PayPilot</title>
+		<link>https://forklog.com/exclusive/iz-usdt-v-evro-bez-p2p-obzor-prilozheniya-paypilot</link>
+		
+		<dc:creator><![CDATA[ForkLog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 13:48:40 +0000</pubDate>
+				<category><![CDATA[Лонгриды]]></category>
+		<category><![CDATA[Tether (USDT)]]></category>
+		<category><![CDATA[Европа]]></category>
+		<category><![CDATA[приложения]]></category>
+		<category><![CDATA[Стейблкоины]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294606</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-9cc2ba286d3007a3-421673416268492.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="PayPilot" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-9cc2ba286d3007a3-421673416268492.webp" /></p>PayPilot — европейское приложение для оплаты покупок, аренды и подписок. ForkLog разобрался, как в нем устроен путь от стейблкоинов до кассы, кому подойдет сервис и что учесть до регистрации.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>CrowdStrike: с июля число взломов с помощью ИИ выросло почти в 100 раз</title>
+		<link>https://forklog.com/news/ai/crowdstrike-chislo-vzlomov-s-pomoshhyu-ii-vyroslo-pochti-v-100-raz</link>
+		
+		<dc:creator><![CDATA[Мирослава Андреева]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 13:39:19 +0000</pubDate>
+				<category><![CDATA[Новости]]></category>
+		<category><![CDATA[Искусственный Интеллект]]></category>
+		<category><![CDATA[Киберпреступления]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294594</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/img-3dc2541840912878-4645974497546910.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="hack" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/img-3dc2541840912878-4645974497546910.webp" /></p>С июля по ноябрь CrowdStrike зафиксировала рост числа взломов с использованием искусственного интеллекта в 91 раз. По данным компании, злоумышленники приспособили для атак открытый ИИ-фреймворк Artex, который позволяет с «беспрецедентной скоростью» находить уязвимости в защите систем.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Гонконг включил цифровые активы в льготный налоговый режим для фондов</title>
+		<link>https://forklog.com/gonkong-vklyuchil-tsifrovye-aktivy-v-lgotnyj-nalogovyj-rezhim-dlya-fondov</link>
+		
+		<dc:creator><![CDATA[forklog]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 13:30:00 +0000</pubDate>
+				<category><![CDATA[OneLiners]]></category>
+		<guid isPermaLink="false">https://forklog.com/?p=294571</guid>
+
+					<description><![CDATA[<p><img width="1200" height="960" src="https://forklog.com/wp-content/uploads/hong-kong-crypto-gonkong-kriptovalyuty.webp" class="attachment-post-thumbnail size-post-thumbnail wp-post-image" alt="hong kong crypto гонконг криптовалюты" decoding="async" loading="lazy" srcset="" data-src="https://forklog.com/wp-content/uploads/hong-kong-crypto-gonkong-kriptovalyuty.webp" /></p>9 декабря Законодательный совет Гонконга одобрил законопроект о расширении льготных режимов для частных фондов и семейных офисов. Цифровые активы вошли в перечень квалифицированных инвестиций, прибыль от которых освобождена от налога. Нормы распространят на 2025/26 год и последующие периоды. 
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
