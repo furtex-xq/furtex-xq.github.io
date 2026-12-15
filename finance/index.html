@@ -7,8 +7,10 @@
   <meta name="description" content="Лекции, тесты и калькуляторы: финансовая грамотность, сложный процент, cash flow, инвестиции, корпоративные финансы, налоги, unit-экономика.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#0d1117">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
   <header class="topbar">
@@ -16,6 +18,7 @@
       <span class="brand-mark">FI</span>
       <span class="brand-text">Financial&nbsp;Intelligence</span>
     </a>
+    <button class="theme-btn" id="themeBtn" aria-label="Сменить тему" title="Светлая / тёмная тема"></button>
     <button class="menu-btn" id="menuBtn" aria-label="Меню">☰</button>
     <nav class="nav" id="nav">
       <a href="#/">Главная</a>
@@ -44,6 +47,7 @@
   <script src="content/m9-strategy.js"></script>
   <script src="content/m10-books.js"></script>
   <script src="content/extras.js"></script>
+  <script src="stickers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

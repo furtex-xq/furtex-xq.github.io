@@ -67,6 +67,7 @@
       el.classList.add('in');
       if (el.dataset.count != null) countUp(el);
       if (el.dataset.w != null) el.style.width = el.dataset.w;
+      if (el.matches('.lesson-body > .formula')) typeOut(el);
       io.unobserve(el);
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
@@ -83,11 +84,56 @@
     requestAnimationFrame(tick);
   }
 
+  function typeOut(el) {
+    if (reduce || el.dataset.typed) return; el.dataset.typed = 1;
+    const full = el.textContent; el.classList.add('typing'); el.textContent = '';
+    const caret = document.createElement('span'); caret.className = 'caret'; caret.innerHTML = '&nbsp;';
+    const txt = document.createTextNode(''); el.append(txt, caret);
+    let i = 0; const step = Math.max(1, Math.round(full.length / 70));
+    const t = setInterval(() => { i += step; txt.data = full.slice(0, i); if (i >= full.length) { clearInterval(t); setTimeout(() => caret.remove(), 1200); } }, 18);
+  }
+
+  // ---------- живые формулы внутри лекций ----------
+  const LIVE = {
+    'l2-compound': { t: 'Покрути сам: сложный процент', f: [['p', 'Вкладываю в месяц, €', 50, 1000, 200, 50], ['r', 'Доходность, %', 1, 15, 8, .5], ['y', 'Лет', 1, 45, 20, 1]],
+      calc: v => { const r = v.r / 1200; let b = 0; for (let i = 0; i < v.y * 12; i++) b = b * (1 + r) + v.p; const inv = v.p * 12 * v.y; return `Через ${v.y} лет: <b>${eur(b)}</b><br>Из них твоих — ${eur(inv)}, а <span class="good">${eur(b - inv)}</span> заработал сложный процент.`; } },
+    'l2-reinvest': { t: 'Правило 72 в действии', f: [['r', 'Доходность, %', 1, 30, 9, .5]],
+      calc: v => `Удвоение примерно за <b>${fmt(72 / v.r, 1)} лет</b>. За 30 лет деньги вырастут примерно в <b>${fmt(Math.pow(1 + v.r / 100, 30), 1)}×</b>.` },
+    'l3-runway': { t: 'Сколько протянет стартап?', f: [['c', 'Деньги на счёте, тыс. €', 10, 1000, 300, 10], ['e', 'Расходы в месяц, тыс. €', 5, 200, 60, 5], ['v', 'Выручка в месяц, тыс. €', 0, 200, 20, 5]],
+      calc: v => { const b = v.e - v.v; return b <= 0 ? `Net burn = 0 — <span class="good"><b>безубыточность</b></span>, runway бесконечен 🎉` : `Net burn: €${fmt(b)}k в месяц → runway <b>${fmt(v.c / b, 1)} мес</b>${v.c / b < 6 ? ' — <span class="bad">режим выживания!</span>' : v.c / b >= 12 ? ' — <span class="good">можно спокойно расти</span>' : ' — пора искать деньги'}`; } },
+    'l8-unit': { t: 'Здорова ли модель?', f: [['a', 'Чек в месяц, €', 5, 300, 50, 5], ['m', 'Маржа, %', 10, 95, 80, 5], ['ch', 'Отток в месяц, %', .5, 20, 4, .5], ['cac', 'CAC, €', 10, 3000, 250, 10]],
+      calc: v => { const ltv = v.a * v.m / 100 * (100 / v.ch), k = ltv / v.cac; return `LTV = <b>${eur(ltv)}</b> · LTV/CAC = <b class="${k >= 3 ? 'good' : k < 1 ? 'bad' : ''}">${fmt(k, 1)}×</b><br>${k >= 3 ? '✅ Масштабируй!' : k >= 1 ? '⚠️ На грани — чини цену или отток.' : '❌ Каждый клиент в минус.'}`; } },
+    'l7-leverage': { t: 'Плечо: прибыль и убыток', f: [['l', 'Плечо (актив / свои деньги)', 1, 10, 4, .5], ['ret', 'Доходность актива, %', -30, 30, 10, 1], ['i', 'Ставка по долгу, %', 0, 15, 6, .5]],
+      calc: v => { const roe = v.ret * v.l - v.i * (v.l - 1); return `Без плеча: <b>${fmt(v.ret, 1)}%</b> · с плечом: <b class="${roe >= 0 ? 'good' : 'bad'}">${fmt(roe, 1)}%</b>${roe <= -100 ? '<br><span class="bad">💥 Ты потерял все свои деньги.</span>' : ''}`; } },
+    'l5-equity': { t: 'Размытие доли по раундам', f: [['n', 'Сколько раундов', 1, 6, 3, 1], ['d', 'Отдаём за раунд, %', 5, 35, 20, 1]],
+      calc: v => { let sh = 100, rows = []; for (let k = 1; k <= v.n; k++) { sh *= (1 - v.d / 100); rows.push(`R${k}: ${fmt(sh, 1)}%`); } return `Твоя доля после ${v.n} раундов: <b>${fmt(sh, 1)}%</b><br><span style="color:var(--muted)">${rows.join(' → ')}</span>`; } },
+    'l8-margins': { t: 'Точка безубыточности', f: [['fx', 'Постоянные затраты в месяц, €', 1000, 100000, 30000, 1000], ['pr', 'Цена, €', 5, 500, 50, 5], ['vc', 'Переменные на клиента, €', 0, 200, 10, 1]],
+      calc: v => v.pr <= v.vc ? '<span class="bad">Цена ниже переменных затрат — каждая продажа в минус.</span>' : `Нужно <b>${fmt(Math.ceil(v.fx / (v.pr - v.vc)))} клиентов</b>, чтобы выйти в ноль.` },
+    'l1-roi': { t: 'ROI и годовая доходность', f: [['inv', 'Вложил, €', 100, 50000, 10000, 100], ['ret', 'Получил обратно, €', 0, 100000, 16000, 100], ['y', 'За сколько лет', 1, 20, 3, 1]],
+      calc: v => { const roi = (v.ret - v.inv) / v.inv; const ann = v.ret > 0 ? Math.pow(v.ret / v.inv, 1 / v.y) - 1 : -1; return `ROI = <b class="${roi >= 0 ? 'good' : 'bad'}">${fmt(roi * 100, 1)}%</b> · в год ≈ <b>${fmt(ann * 100, 1)}%</b>`; } }
+  };
+  function liveHTML(id) {
+    const L = LIVE[id]; if (!L) return '';
+    return `<div class="live" id="live"><div class="lt">✏️ ${L.t}</div>${L.f.map(([k, lbl, mn, mx, val, st]) => `<label>${lbl}<b id="lv-${k}">${fmt(val, st < 1 ? 1 : 0)}</b><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${val}"></label>`).join('')}<div class="out" id="live-out"></div></div>`;
+  }
+  function wireLive(id) {
+    const L = LIVE[id], box = document.getElementById('live'); if (!L || !box) return;
+    const run = () => { const v = {}; box.querySelectorAll('input').forEach(i => { v[i.dataset.k] = parseFloat(i.value); document.getElementById('lv-' + i.dataset.k).textContent = fmt(+i.value, +i.step < 1 ? 1 : 0); }); document.getElementById('live-out').innerHTML = L.calc(v); };
+    box.querySelectorAll('input').forEach(i => i.addEventListener('input', run)); run();
+  }
+  function lessonCards(l) {
+    const text = (l.body + (l.takeaways || []).join(' ')).replace(/<[^>]+>/g, ' ').toLowerCase();
+    const terms = (EXTRAS.glossary || []).filter(g => { const t = g.t.split(' (')[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return t.length > 2 && new RegExp('(^|[^\\p{L}])' + t + '($|[^\\p{L}])', 'u').test(text); }).slice(0, 6);
+    if (terms.length < 2) return '';
+    return `<div class="box"><h3>🃏 Карточки для повторения</h3><p style="color:var(--muted);margin:0 0 6px;font-size:.9rem">Вспомни определение, потом нажми на карточку.</p>
+      <div class="flips">${terms.map(g => `<div class="flip"><div class="flip-in"><div class="flip-f"><div class="k">Что такое…</div><div style="font-size:1.3rem;font-weight:700">${esc(g.t)}</div></div><div class="flip-b"><div class="ans">${esc(g.t)}</div><div>${esc(g.d)}</div></div></div></div>`).join('')}</div></div>`;
+  }
+
   function enhance() {
     if (quiet) { quiet = false; app.querySelectorAll('.progress > span').forEach(s => { s.style.width = s.dataset.w || s.style.width; }); app.querySelectorAll('.tl-item,.reveal,.grow').forEach(x => x.classList.add('in')); return; }
     app.classList.remove('page-enter'); void app.offsetWidth; app.classList.add('page-enter');
     // плавное появление блоков
-    const sel = '.card, .box, .stat, .lesson-body > h2, .lesson-body > p, .lesson-body > ul, .lesson-body > ol, .lesson-body > table, .lesson-body > .formula, .lesson-body > .callout, .lesson-body > .scenario-grid, .lesson-list li, .callout, .tool';
+    const sel = '.card, .box, .stat, .lesson-body > h2, .lesson-body > p, .lesson-body > ul, .lesson-body > ol, .lesson-body table, .lesson-body > .formula, .lesson-body > .callout, .lesson-body > .scenario-grid, .lesson-list li, .callout, .tool';
     let i = 0;
     app.querySelectorAll(sel).forEach(el => {
       if (el.closest('.reveal') && el.closest('.reveal') !== el) return;
@@ -95,6 +141,10 @@
       el.style.setProperty('--d', Math.min(i++ % 6, 6) * 0.06 + 's');
       io ? io.observe(el) : el.classList.add('in');
     });
+    const HAND = { warn: 'Осторожно!', ok: 'Совет', info: 'Интересно' };
+    app.querySelectorAll('.lesson-body .callout').forEach(c => { const k = ['warn', 'ok', 'info'].find(x => c.classList.contains(x)); c.dataset.hand = HAND[k] || 'Запомни!'; });
+    app.querySelectorAll('.lesson-body table').forEach(t => t.querySelectorAll('tr').forEach((tr, k) => { tr.style.transitionDelay = Math.min(k, 12) * 0.07 + 's'; }));
+    app.querySelectorAll('.flip').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));
     app.querySelectorAll('.tl-item').forEach((el, k) => { el.style.setProperty('--d', k * 0.08 + 's'); io ? io.observe(el) : el.classList.add('in'); });
     // счётчики
     app.querySelectorAll('.stat .v').forEach(el => {
@@ -159,10 +209,33 @@
   topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(topBtn);
   window.addEventListener('scroll', () => {
     const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-    readBar.style.width = (location.hash.startsWith('#/lesson') && max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+    const frac = max > 0 ? h.scrollTop / max : 0;
+    readBar.style.width = (location.hash.startsWith('#/lesson') ? frac * 100 : 0) + '%';
+    const tl = document.getElementById('timeLeft');
+    if (tl) { const L = allLessons().find(x => location.hash.endsWith('/' + x.l.id)); if (L) { const m = Math.ceil((L.l.minutes || 15) * (1 - frac)); tl.textContent = frac > 0.97 ? 'дочитал! 🎉' : frac > 0.02 ? `осталось ~${m} мин` : ''; } }
     topBtn.classList.toggle('show', h.scrollTop > 600);
   }, { passive: true });
   window.addEventListener('hashchange', route);
+
+  // ---------- тема: общий ключ 'theme' с главным сайтом furtex-xq.github.io ----------
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const themeBtn = document.getElementById('themeBtn');
+  const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : sysDark.matches; };
+  function syncTheme() {
+    themeBtn.textContent = isDark() ? '☀️' : '🌙';
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = isDark() ? '#0d1117' : '#f7f3ea';
+    if (location.hash.includes('tools')) { const cv = document.getElementById('c-chart'); if (cv && cv._pts) drawChart(cv, cv._pts); }
+  }
+  themeBtn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    syncTheme();
+  });
+  sysDark.addEventListener && sysDark.addEventListener('change', syncTheme);
+  window.addEventListener('storage', (e) => { if (e.key === 'theme') { if (e.newValue) document.documentElement.dataset.theme = e.newValue; else delete document.documentElement.dataset.theme; syncTheme(); } });
+  syncTheme();
+  const S = (n, o) => (window.sticker ? window.sticker(n, o) : '');
   document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('nav').classList.toggle('open'));
 
   // ---------- views ----------
@@ -175,10 +248,11 @@
     app.innerHTML = `
       <section class="hero">
         <div class="hero-bg"><span class="o o1"></span><span class="o o2"></span><span class="o o3"></span>
-          <span class="floaty" style="right:8%;top:40px">💰</span>
+
           <span class="floaty" style="right:22%;top:220px;animation-delay:-2s;font-size:1.6rem">📈</span>
           <span class="floaty" style="right:4%;top:260px;animation-delay:-4s;font-size:1.4rem">🪙</span>
         </div>
+        <div class="hero-sticker">${S('piggy', { size: 170, cls: 'wiggle', rot: 8 })}</div>
         <div class="row"><div class="eyebrow">Billionaire Financial Intelligence</div><span class="level">${level(done)}</span></div>
         <h1>Учись думать о деньгах как <span class="shine">владелец бизнеса</span></h1>
         <p class="lead">${MODULES.length} модулей и ${total} лекций: от активов и пассивов до оценки компаний, M&amp;A и unit-экономики. В каждой лекции есть практика, тест и место для твоих заметок.</p>
@@ -199,9 +273,9 @@
       ${moduleGrid()}
       <h2>Как заниматься</h2>
       <div class="grid">
-        <div class="card"><div class="icon">⏱️</div><h3>30–45 минут в день</h3><p>Одна лекция в день лучше, чем пять в выходные. Регулярность — это тот же сложный процент, только для знаний.</p></div>
-        <div class="card"><div class="icon">✍️</div><h3>Всегда делай практику</h3><p>Каждая лекция заканчивается заданием. Считай на бумаге или в таблице: финансы понимаются руками, а не глазами.</p></div>
-        <div class="card"><div class="icon">🧮</div><h3>Проверяй в калькуляторах</h3><p>Сложный процент, runway, LTV/CAC, плечо и выручка SaaS — посчитай свои цифры в разделе «Калькуляторы».</p></div>
+        <div class="card">${S('bulb', { size: 64 })}<h3>30–45 минут в день</h3><p>Одна лекция в день лучше, чем пять в выходные. Регулярность — это тот же сложный процент, только для знаний.</p></div>
+        <div class="card">${S('books', { size: 64, rot: -6 })}<h3>Всегда делай практику</h3><p>Каждая лекция заканчивается заданием. Считай на бумаге или в таблице: финансы понимаются руками, а не глазами.</p></div>
+        <div class="card">${S('calculator', { size: 64, rot: 5 })}<h3>Проверяй в калькуляторах</h3><p>Сложный процент, runway, LTV/CAC, плечо и выручка SaaS — посчитай свои цифры в разделе «Калькуляторы».</p></div>
       </div>`;
   }
 
@@ -216,7 +290,7 @@
       const d = modDone(m), t = m.lessons.length;
       return `<a class="card" href="#/module/${m.id}">
         <div class="meta"><span>Модуль ${i + 1}</span>${d === t ? '<span class="badge done">Пройден</span>' : `<span>${d}/${t}</span>`}</div>
-        <div class="icon">${m.icon}</div>
+        ${S(m.id, { size: 76 })}
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.summary)}</p>
         <div class="progress"><span style="width:${pct(d, t)}%"></span></div>
@@ -225,7 +299,7 @@
   }
 
   function course() {
-    app.innerHTML = `<div class="eyebrow">Программа</div><h1>Весь курс</h1>
+    app.innerHTML = `<div class="page-head">${S('trophy', { size: 100, cls: 'stamp' })}<div><div class="eyebrow">Программа</div><h1>Весь курс</h1></div></div>
       <p class="lead">Проходи модули по порядку: каждый следующий опирается на предыдущий. Модули 7–9 — «математика миллиардера»: инструменты и стратегия.</p>
       <div class="stats"><div class="stat"><div class="v">${pct(doneLessons(), totalLessons())}%</div><div class="l">общий прогресс</div><div class="progress" style="margin-top:10px"><span style="width:${pct(doneLessons(), totalLessons())}%"></span></div></div></div>
       ${moduleGrid()}
@@ -241,8 +315,7 @@
     const m = MODULES[mi];
     app.innerHTML = `
       <div class="crumbs"><a href="#/course">Курс</a> / Модуль ${mi + 1}</div>
-      <div class="icon" style="font-size:2.4rem">${m.icon}</div>
-      <h1>${esc(m.title)}</h1>
+      <div class="page-head">${S(m.id, { size: 110, cls: 'stamp' })}<h1>${esc(m.title)}</h1></div>
       <p class="lead">${esc(m.summary)}</p>
       ${m.goals ? `<div class="box"><h3>После модуля ты сможешь</h3><ul class="takeaways">${m.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
       <ul class="lesson-list">${m.lessons.map((l, i) => `
@@ -271,16 +344,19 @@
     app.innerHTML = `
       <article class="lesson">
         <div class="crumbs"><a href="#/course">Курс</a> / <a href="#/module/${m.id}">${esc(m.title)}</a> / Лекция ${li + 1}</div>
-        <h1>${esc(l.title)}</h1>
+        <div class="lesson-head"><h1>${esc(l.title)}</h1>${S(m.id, { size: 96, cls: 'stamp', rot: (li % 2 ? 7 : -7) })}</div>
         <div class="row" style="color:var(--muted);font-size:.9rem;margin-bottom:10px">
-          <span>⏱ ${l.minutes || 15} мин</span>
+          <span>⏱ ${l.minutes || 15} мин</span><span class="time-left" id="timeLeft"></span>
+          <button class="fs-btn" id="fsBtn" title="Размер текста">Aa</button>
           ${isDone(l.id) ? '<span class="badge done">Пройдено</span>' : ''}
         </div>
         <div class="lesson-body">${l.body}</div>
 
-        ${l.takeaways ? `<div class="box"><h3>🔑 Главное</h3><ul class="takeaways">${l.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
+        ${liveHTML(l.id)}
+        ${l.takeaways ? `<div class="box note"><h3>Главное</h3><ul class="takeaways">${l.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>` : ''}
         ${l.practice ? `<div class="box" style="border-color:var(--gold)"><h3>🛠 Практика</h3>${l.practice}</div>` : ''}
 
+        ${lessonCards(l)}
         ${l.quiz && l.quiz.length ? `<div class="box quiz"><h3>✅ Проверь себя</h3><div id="quiz"></div><div id="quizResult" style="margin-top:16px"></div></div>` : ''}
 
         <div class="box"><h3>📝 Мои заметки</h3>
@@ -296,6 +372,9 @@
         </div>
       </article>`;
 
+    wireLive(l.id);
+    const FS = ['', 'fs-l', 'fs-xl'];
+    document.getElementById('fsBtn').onclick = () => { const cur = store.get('fs', 0), nx = (cur + 1) % 3; store.set('fs', nx); FS.forEach(c => c && document.body.classList.remove(c)); if (FS[nx]) document.body.classList.add(FS[nx]); };
     const notes = document.getElementById('notes');
     notes.addEventListener('input', () => store.set('notes.' + l.id, notes.value));
     document.getElementById('doneBtn').onclick = () => {
@@ -333,9 +412,9 @@
         const modWas = modDone(mod) === mod.lessons.length;
         setLesson(l.id, { score, done: passed || isDone(l.id) });
         if (passed) { confetti(score === 100 ? 140 : 70); celebrateIfModuleDone(mod, modWas); }
-        document.getElementById('quizResult').innerHTML = `<div class="callout ${passed ? 'ok' : 'warn'}">
+        document.getElementById('quizResult').innerHTML = `<div class="callout ${passed ? 'ok' : 'warn'}" style="display:flex;gap:16px;align-items:center">${passed ? S('trophy', { size: 70, cls: 'stamp' }) : ''}<div>
           Результат: <strong>${right} из ${l.quiz.length}</strong> (${score}%). ${passed ? 'Лекция засчитана ✓' : 'Перечитай лекцию и попробуй ещё раз.'}
-          <div style="margin-top:10px"><button class="btn small" id="retry">Пройти тест заново</button></div></div>`;
+          <div style="margin-top:10px"><button class="btn small" id="retry">Пройти тест заново</button></div></div></div>`;
         document.getElementById('retry').onclick = () => renderQuiz(l);
         const db = document.getElementById('doneBtn');
         if (passed && db) { db.textContent = '✓ Пройдено (снять отметку)'; db.classList.remove('primary'); }
@@ -348,7 +427,7 @@
   function plan() {
     const P = EXTRAS.plan || [];
     const checks = store.get('plan', {});
-    app.innerHTML = `<div class="eyebrow">Дорожная карта</div><h1>Практический план на 3 года</h1>
+    app.innerHTML = `<div class="page-head">${S('map', { size: 100, cls: 'stamp' })}<div><div class="eyebrow">Дорожная карта</div><h1>Практический план на 3 года</h1></div></div>
       <p class="lead">Отмечай выполненные пункты: прогресс сохраняется. Ссылки ведут на нужные лекции.</p>
       <div class="timeline">${P.map((s, si) => {
         const all = s.tasks.length, d = s.tasks.filter((t, ti) => checks[si + '.' + ti]).length;
@@ -371,7 +450,7 @@
   function books() {
     const B = EXTRAS.books || [];
     const read = store.get('books', {});
-    app.innerHTML = `<div class="eyebrow">Библиотека</div><h1>Какие книги изучать</h1>
+    app.innerHTML = `<div class="page-head">${S('books', { size: 100, cls: 'stamp' })}<div><div class="eyebrow">Библиотека</div><h1>Какие книги изучать</h1></div></div>
       <p class="lead">Читай по одной книге в месяц параллельно с курсом. После каждой — запиши 5 идей, которые применишь.</p>
       <div class="grid">${B.map((b, i) => `
         <div class="card"><div class="book">
@@ -393,7 +472,7 @@
   // ---------- glossary ----------
   function glossary() {
     const G = (EXTRAS.glossary || []).slice().sort((a, b) => a.t.localeCompare(b.t));
-    app.innerHTML = `<div class="eyebrow">Справочник</div><h1>Словарь терминов</h1>
+    app.innerHTML = `<div class="page-head">${S('magnifier', { size: 100, cls: 'stamp' })}<div><div class="eyebrow">Справочник</div><h1>Словарь терминов</h1></div></div>
       <input class="search" id="gq" placeholder="Поиск: ROI, EBITDA, ликвидность…">
       <div class="gloss" id="gl"></div>`;
     const draw = (q) => {
@@ -407,7 +486,7 @@
 
   // ---------- tools ----------
   function tools() {
-    app.innerHTML = `<div class="eyebrow">Практика на цифрах</div><h1>Калькуляторы</h1>
+    app.innerHTML = `<div class="page-head">${S('calculator', { size: 100, cls: 'stamp' })}<div><div class="eyebrow">Практика на цифрах</div><h1>Калькуляторы</h1></div></div>
       <p class="lead">Меняй цифры и смотри, как меняется результат. Так формулы из лекций превращаются в интуицию.</p>
 
       <div class="box tool" id="t-compound"><h3>📈 Сложный процент</h3>
@@ -547,7 +626,9 @@
     const max = Math.max(...pts.map(p => p.bal), 1);
     const X = i => pad.l + (w - pad.l - pad.r) * i / (pts.length - 1 || 1);
     const Y = val => h - pad.b - (h - pad.t - pad.b) * val / max;
-    ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = '#9aa8b8'; ctx.strokeStyle = '#2a3748'; ctx.lineWidth = 1;
+    cv._pts = pts;
+    const css = getComputedStyle(document.documentElement), V = (k) => css.getPropertyValue(k).trim();
+    ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = V('--muted'); ctx.strokeStyle = V('--chart-grid'); ctx.lineWidth = 1;
     for (let g = 0; g <= 4; g++) {
       const val = max * g / 4, y = Y(val);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
@@ -560,9 +641,10 @@
       pts.forEach((p, i) => ctx.lineTo(X(i), Y(p[key])));
       ctx.lineTo(X(pts.length - 1), Y(0)); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
     };
-    area('bal', 'rgba(106,168,255,.75)');
-    area('inv', 'rgba(192,138,74,.95)');
+    area('bal', V('--chart-int'));
+    area('inv', V('--chart-inv'));
   }
 
+  const fs0 = store.get('fs', 0); if (fs0) document.body.classList.add(['', 'fs-l', 'fs-xl'][fs0]);
   route();
 })();
