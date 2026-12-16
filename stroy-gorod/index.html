@@ -181,6 +181,8 @@ body.photo #top,body.photo #bar,body.photo .sheet,body.photo #toasts,body.photo 
   <label class="ck"><input type="checkbox" id="optConfirm" checked> Подтверждать постройку и снос</label>
   <label class="ck"><input type="checkbox" id="optSand"> Песочница: бесконечные деньги, всё открыто</label>
   <label class="ck"><input type="checkbox" id="optDay"> Всегда день</label>
+  <label class="ck"><input type="checkbox" id="optSeason"> Смена времён года</label>
+  <label class="ck"><input type="checkbox" id="optWeather"> Погода: дождь, снег, гроза</label>
   <p class="cap">Качество графики</p>
   <div class="seg" id="qSeg"><button data-q="0">Низкое</button><button data-q="1">Среднее</button><button data-q="2">Высокое</button><button data-q="3">Ультра</button></div>
   <p id="qNote"></p>
@@ -227,6 +229,8 @@ const T = {
   kinder: { cat:'svc', name:'Детский сад', cost:700, up:6, s:1, r:4, unlock:100, svc:'kinder' },
   fire:   { cat:'svc', name:'Пожарная часть', cost:1300, up:12, s:1, r:7, unlock:200, svc:'fire' },
   police: { cat:'svc', name:'Полиция', cost:1200, up:12, s:1, r:6, unlock:250, svc:'police' },
+  beach:  { cat:'svc', name:'Пляж', cost:250, up:2, s:1, r:4, unlock:60, svc:'beach', bank:1 },
+  embank: { cat:'svc', name:'Набережная', cost:400, up:3, s:1, r:4.5, unlock:200, svc:'embank', bank:1 },
   parkade:{ cat:'svc', tab:'road', name:'Парковка', cost:600, up:3, s:1, r:4, unlock:300, svc:'parking' },
   univ:   { cat:'svc', name:'Университет', cost:6000, up:40, s:2, r:14, unlock:1500, svc:'univ' },
   road:   { cat:'road', name:'Дорога', cost:10 },
@@ -235,7 +239,7 @@ const T = {
   fix:    { cat:'tool', name:'Залатать яму', cost:20 },
   fixall: { cat:'tool', name:'Залатать все ямы', cost:20 },
 };
-const CLEARC = 15;
+const CLEARC = 15, BRIDGEC = 110;
 const HINT = {
   road:'Нажмите начало дороги', bull:'Нажмите на здание, дорогу, деревья или холм', fix:'Нажмите на яму на дороге', move:'Нажмите на здание, которое нужно перенести',
 };
@@ -523,6 +527,24 @@ const B = {
     k.box(1.6, .015, .6, MAT.grass, 0, 0, .55); k.box(.16, .02, .6, MAT.sand, 0, 0, .55);
     k.tree(-.6, .55, .9); k.tree(.6, .55, .9); k.tree(-.85, -.95, .8); k.tree(.85, -.95, .8);
   },
+  beach(k, v) {
+    k.box(.98, .025, .98, MAT.sand, 0, 0, 0);
+    k.box(.98, .02, .3, MAT.sand, 0, -.04, .5);
+    k.box(.04, .35, .04, MAT.white, -.38, 0, -.38); k.box(.16, .1, .14, MAT.white, -.38, .35, -.38); k.box(.06, .06, .002, MAT.redS, -.38, .4, -.31);
+    if (typeof season !== 'function' || season() === 1) for (let q = 0; q < 3; q++) {
+      const x = -.25 + q * .28, z = (q % 2 ? .15 : -.05);
+      k.cyl(.006, .006, .26, MAT.white, x, 0, z, 4); k.add(new THREE.ConeGeometry(.15, .06, 8), MAT.awning[(v + q) % 4], x, .27, z);
+      k.box(.1, .006, .2, MAT.cloth[(v + q) % 4], x + .1, .026, z + .05);
+    }
+  },
+  embank(k, v) {
+    k.box(.98, .025, .98, MAT.walk, 0, 0, 0);
+    k.box(.98, .14, .14, MAT.granite, 0, -.1, .43);
+    k.box(.98, .012, .012, MAT.dark, 0, .14, .43); for (let x = -.45; x <= .46; x += .15) k.box(.012, .12, .012, MAT.dark, x, .025, .43);
+    for (const x of [-.2, .2]) { k.box(.18, .02, .06, MAT.trunk, x, .07, .2); k.box(.18, .05, .012, MAT.trunk, x, .09, .17); k.box(.012, .05, .05, MAT.dark, x - .08, .025, .2); k.box(.012, .05, .05, MAT.dark, x + .08, .025, .2); }
+    for (const x of [-.42, .42]) { k.cyl(.01, .014, .5, MAT.dark, x, .025, .3, 5); k.box(.07, .03, .07, MAT.lamp, x, .52, .3); }
+    k.tree(-.3, -.3, .8); k.tree(.3, -.32, .9); k.box(.5, .025, .2, MAT.grass, 0, .025, -.3);
+  },
   parkade(k, v) {
     for (let f = 0; f < 4; f++) k.box(.92, .04, .9, f === 3 ? MAT.roof : MAT.roofL, 0, f * .22, 0);
     for (let f = 0; f < 3; f++) { k.box(.92, .06, .02, MAT.white, 0, f * .22 + .04, .44); k.box(.92, .06, .02, MAT.white, 0, f * .22 + .04, -.44); k.box(.02, .06, .9, MAT.white, -.45, f * .22 + .04, 0); }
@@ -546,9 +568,9 @@ MAT.signP = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fil
 const carMats = ['#c8371e', '#f2f0ea', '#1d2a3a', '#2f6fd0', '#8a8f96', '#e0a43a', '#2b2e33'].map(c => M(c, { roughness:.4, metalness:.2 }));
 
 // ---------- характеристики, улучшения, настройки
-const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3 };
-const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0] };
-const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0] };
+const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0 };
+const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3] };
+const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0] };
 const U = (name, k, eff, vis) => ({ name, k, eff, vis });
 const UPG = {
   res: [
@@ -612,7 +634,7 @@ function renoOf(m) {
   if (!renoCache.has(m)) { const o = m.userData.o, w = new THREE.Color(o.wall).lerp(new THREE.Color('#ffffff'), .22).getStyle(); renoCache.set(m, facade({ ...o, graf: 0, wall: w, frame: '#ffffff', win: o.rough && o.rough < .5 ? o.win : '#3f74a0', shine: 1, noise: 40 })); }
   return renoCache.get(m);
 }
-const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white }[b.type]);
+const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk }[b.type]);
 const PITCHED = { house: 1, dohod: 1 };
 function addVis(k, b) {
   const t = b.type, s = T[t].s, e = s / 2 - .08;
@@ -737,7 +759,7 @@ function updMarks(now) { for (const r of reqs) { const b = r.b, s = T[b.type].s;
 const grid = []; // {t:0 земля / 1 дорога / 2 вода, b:здание, tree, ph:ямы}
 const cell = (i, j) => (i >= 0 && j >= 0 && i < N && j < N) ? grid[i * N + j] : null;
 const wx = i => i - HALF + .5;
-const isRoad = (i, j) => cell(i, j)?.t === 1 || (i < 0 && j === ENTRY_J);
+const isRoad = (i, j) => cell(i, j)?.t === 1 || (i < 0 && j === ENTRY_J) || (j === N && cell(i, N - 1)?.t === 1);
 const ENTRY_J = 13;
 const blds = [];
 let nextId = 1;
@@ -855,14 +877,20 @@ MAT.sSpeed = signTex(g => { g.fillStyle = '#d0202a'; g.beginPath(); g.arc(32, 32
 MAT.sYield = signTex(g => { g.fillStyle = '#d0202a'; g.beginPath(); g.moveTo(2, 6); g.lineTo(62, 6); g.lineTo(32, 60); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(14, 13); g.lineTo(50, 13); g.lineTo(32, 46); g.fill(); });
 MAT.sPed = signTex(g => { g.fillStyle = '#2a62c8'; g.fillRect(2, 2, 60, 60); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(32, 8); g.lineTo(58, 56); g.lineTo(6, 56); g.fill(); g.fillStyle = '#111'; g.fillRect(29, 26, 6, 18); g.beginPath(); g.arc(32, 21, 4, 0, 7); g.fill(); });
 MAT.puddle = M('#5d7d96', { roughness: .05, metalness: .4 });
+let exit2 = false;
 function buildRoads() {
-  roadLayer.clear(); tlSet.clear();
+  roadLayer.clear(); tlSet.clear(); exit2 = false;
   const k = new Kit(), lamps = [];
   const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const c = cell(i, j); if (c.t !== 1) continue;
     const x = wx(i), z = wx(j);
     k.box(1, .02, 1, MAT.asphalt, x, 0, z);
+    if (c.wat) { // мост
+      k.box(1, .1, .9, MAT.granite, x, -.1, z); k.cyl(.09, .11, .7, MAT.granite, x, -.75, z, 8);
+      for (const [a, b] of D) if (!isRoad(i + a, j + b)) { k.box(a ? .03 : 1, .1, a ? 1 : .03, MAT.metal, x + a * .49, .05, z + b * .49); }
+      if (j === N - 1) { k.box(1, .02, zF - wx(j) + 3, MAT.asphalt, x, 0, wx(j) + .5 + (zF - wx(j) + 3) / 2); exit2 = true; }
+    }
     const con = D.map(([a, b]) => isRoad(i + a, j + b));
     const n = con.filter(Boolean).length;
     D.forEach(([a, b], d) => {
@@ -928,8 +956,11 @@ function buildTrees() {
 
 // ---------- здания
 function footprint(i, j, s) { const r = []; for (let a = 0; a < s; a++) for (let b = 0; b < s; b++) r.push([i + a, j + b]); return r; }
+const nearWater = (i, j, s) => footprint(i, j, s).some(([a, b]) => DIRS.some(([x, y]) => cell(a + x, b + y)?.wat));
+function waterRot(b) { for (const [r, x, y] of [[0, 0, 1], [1, 1, 0], [2, 0, -1], [3, -1, 0]]) if (cell(b.i + x, b.j + y)?.wat) return r; return 0; }
 function canPlace(type, i, j, ign) {
   const s = T[type].s;
+  if (T[type].bank && !nearWater(i, j, s)) return false;
   return footprint(i, j, s).every(([a, b]) => { const c = cell(a, b); return c && c.t === 0 && (!c.b || c.b === ign) && flat(a, b); });
 }
 function makeObj(b) {
@@ -944,6 +975,7 @@ function addBuilding(type, i, j, opt = {}) {
   const b = { id: nextId++, type, i, j, pop: opt.pop || 0, rot: opt.rot ?? Math.floor(R() * 4), v: opt.v ?? Math.floor(R() * 20), born: opt.instant || (opt.prog ?? 0) >= 1 ? -1 : 0, prog: opt.prog ?? 0, u: opt.u || 0, set: opt.set ?? SETS[T[type].cat].def, day: opt.day || G.day, angry: opt.angry || 0, boost: opt.boost || 0, burnt: !!opt.burnt, pop0: 0 };
   b.e = eff(b);
   if (T[type].s === 2 || ['shop', 'khr', 'panel'].includes(type)) b.rot = opt.rot ?? frontRot(b);
+  if (T[type].bank) b.rot = opt.rot ?? waterRot(b);
   for (const [a, c] of footprint(i, j, T[type].s)) { const ce = cell(a, c); ce.b = b; if (ce.tree) { ce.tree = false; treesDirty = true; } }
   b.obj = makeObj(b); b.obj.userData.b = b;
   if (b.born !== -1) b.obj.scale.y = .03;
@@ -1080,7 +1112,7 @@ function updCars(dt, night) {
   updLights(dt);
   lane.clear();
   for (const c of cars) { const key = (c.i * N + c.j) * 2048 + c.ni * N + c.nj; let a = lane.get(key); if (!a) lane.set(key, a = []); a.push(c); }
-  const spd = G.speed * .9 * (law('speed') ? .7 : 1);
+  const spd = G.speed * .9 * (law('speed') ? .7 : 1) * (1 - WF.rain * .15 - WF.snow * .3 - SU.uSnow.value * .1);
   const idx = {}; for (const k in VK) idx[k] = 0;
   let n = 0; const lit = nightF > .05;
   for (const c of cars) {
@@ -1117,7 +1149,7 @@ for (const m of [pedBody, pedRest]) { m.count = 0; m.frustumCulled = false; m.ca
 for (let q = 0; q < PED; q++) pedBody.setColorAt(q, _c.set('#fff'));
 const peds = [];
 function updPeds(dt) {
-  const want = Math.floor(Math.min(PED, G.pop / 16 + roadsCache.length / 3) * (nightF > .6 ? .3 : 1));
+  const want = Math.floor(Math.min(PED, G.pop / 16 + roadsCache.length / 3) * (nightF > .6 ? .3 : 1) * (1 - WF.rain * .65));
   while (peds.length < want && roadsCache.length > 1) { const [i, j] = pick(roadsCache); peds.push({ i, j, ni: i, nj: j, t: 1, sp: .22 + R() * .15, side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6 }); }
   if (peds.length > want) peds.length = want;
   let n = 0;
@@ -1141,6 +1173,7 @@ function freshWorld(noLakes) {
   grid.length = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) grid.push({ t: j >= RIVER ? 2 : 0, b: null, tree: false, ph: 0, lake: 0 });
   genTerrain(noLakes);
+  for (const c of grid) c.wat = c.t === 2 ? 1 : 0;
   const bio = BIOMES[G.biome];
   for (let i = 0; i < N; i++) for (let j = 0; j < RIVER; j++) {
     const c = cell(i, j); if (c.t !== 0 || Math.hypot(i - 2.5, j - ENTRY_J) < 3.2) continue;
@@ -1156,7 +1189,7 @@ function serialize() {
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3)]), confirm: G.confirm,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
-      meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
+      sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) {} }
@@ -1168,11 +1201,11 @@ function loadData(d) {
   if (d.hv) d.hv.split(',').forEach((v, n) => HV[n] = +v / 100);
   G.laws = d.laws || {}; G.tax = d.tax ?? 1;
   const g = d.g.split(',').map(Number);
-  grid.forEach((c, n) => { if (c.t === 2) return; const v = g[n] || 0; c.t = v % 10 === 1 ? 1 : 0; c.ph = c.t === 1 ? Math.floor(v / 10) : 0; c.tree = v === 3; });
+  grid.forEach((c, n) => { const v = g[n] || 0; if (c.t === 2) { if (v % 10 === 1) { c.t = 1; c.ph = Math.floor(v / 10); } return; } c.t = v % 10 === 1 ? 1 : 0; c.ph = c.t === 1 ? Math.floor(v / 10) : 0; c.tree = v === 3; });
   Object.assign(G, { money: d.money, day: d.day, hour: d.hour, sandbox: !!d.sandbox, alwaysDay: !!d.alwaysDay, shadows: d.shadows ?? G.shadows, unlocked: d.unlocked || {} });
   const list = d.b.map(([type, i, j, pop, rot, v, u, set, day, angry, boost, burnt, prog]) => T[type] ? addBuilding(type, i, j, { pop, rot, v, u, set, day, angry, boost, burnt, prog: prog ?? 1 }) : null);
   worldVisuals();
-  G.confirm = d.confirm ?? true;
+  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
   return true;
 }
@@ -1190,7 +1223,7 @@ function switchTo(d, label) {
   clearAll(); undoStack.length = 0; setTool(null);
   if (!loadData(d)) { toast('Не удалось загрузить сохранение'); newGame(); return; }
   applyQuality();
-  $('#optSand').checked = G.sandbox; $('#optDay').checked = G.alwaysDay; $('#optConfirm').checked = G.confirm;
+  $('#optSand').checked = G.sandbox; $('#optDay').checked = G.alwaysDay; $('#optSeason').checked = G.seasons !== false; $('#optWeather').checked = G.weatherOn !== false; $('#optConfirm').checked = G.confirm;
   afterWorldChange(); simHour(true); renderCards(); updReqUI(); updStats(); save();
   toast(`Загружено: ${label}`, 'gold');
 }
@@ -1286,7 +1319,7 @@ function simHour(quiet) {
   for (const b of blds) {
     if (!T[b.type].pop) continue;
     const cx = b.i + .5, cz = b.j + .5; b.cov = {}; b.sq = 0;
-    for (const s of svc) { const sz = T[s.type].s / 2, r = T[s.type].r + s.e.r + (s.set === 1 ? 1.5 : 0); if (Math.hypot(s.i + sz - cx, s.j + sz - cz) <= r + sz) { b.cov[T[s.type].svc] = 1; b.sq = Math.max(b.sq, s.e.hap + (s.set === 1 ? 2 : 0)); } }
+    for (const s of svc) { const sz = T[s.type].s / 2, r = T[s.type].r + s.e.r + (s.set === 1 ? 1.5 : 0); if (Math.hypot(s.i + sz - cx, s.j + sz - cz) <= r + sz) { b.cov[T[s.type].svc] = 1; if (T[s.type].bank) b.cov.park = 1; b.sq = Math.max(b.sq, s.e.hap + (s.set === 1 ? 2 : 0)); } }
     b.edu = clamp((b.cov.school ? .55 : .15) + (b.cov.univ ? .3 : 0) + (b.cov.kinder ? .05 : 0) + (law('edu') ? .07 : 0), 0, 1);
     const w = Math.max(b.pop, 1); eduS += b.edu * w; ws0 += w;
   }
@@ -1308,7 +1341,7 @@ function simHour(quiet) {
     const cx = b.i + .5, cz = b.j + .5;
     b.dirty = dirty.some(f => Math.hypot(f.i + 1 - cx, f.j + 1 - cz) < dirtR);
     b.crime = clamp(4 + 45 * G.unemp + Math.max(0, 55 - (b.hap ?? 60)) * .35 + (pop > 800 ? 4 : 0), 0, 70) * (b.cov.police ? .35 : 1) * (law('patrol') ? .75 : 1);
-    b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
+    b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
       ['Работа', jobTerm], ['Магазины', shopTerm], ['Преступность', -b.crime * .4], ['Ямы на дорогах', holeTerm], ['Дым завода', b.dirty ? -16 : 0], ['Красивый дом', t.hap ? 4 : 0], ['Улучшения', b.e.hap],
       ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0]];
     b.hap = clamp(b.parts.reduce((s, p) => s + p[1], 0), 0, 100);
@@ -1342,7 +1375,7 @@ function simHour(quiet) {
   G.delta = G.income - G.upkeep;
   G.need = G.unemp > .1 && G.pop > 60 ? (cap.off > offF + 20 && G.edu < .6 ? 'edu' : 'job') : jobs > G.pop * .6 * 1.3 ? 'res' : G.shopR < .8 && pop > 100 ? 'shop' : '';
   checkUnlocks(quiet);
-  if (!quiet) { checkReqs(false); if (R() < 1 / 14) genRequest(); fireStep(); }
+  if (!quiet) { checkReqs(false); if (R() < 1 / 14) genRequest(); fireStep(); weatherHour(); }
 }
 // ---------- пожары
 const fireMat = new THREE.SpriteMaterial({ map: GLOW, color: 0xff7a1a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -1462,7 +1495,7 @@ function setPend(p) {
   $('#cText').textContent = p.text; $('#cOk').textContent = p.btn; $('#cOk').disabled = !p.ok;
 }
 function doRoad(path) {
-  const cost = path.length * T.road.cost + path.filter(([x, y]) => cell(x, y).tree).length * CLEARC;
+  const cost = path.length * T.road.cost + path.filter(([x, y]) => cell(x, y).tree).length * CLEARC + path.filter(([x, y]) => cell(x, y).t === 2).length * BRIDGEC;
   if (!pay(cost)) return;
   path.forEach(([a, b]) => { const ce = cell(a, b); ce.t = 1; if (ce.tree) ce.tree = false; });
   undoStack.push({ k: 'road', path, cost });
@@ -1484,7 +1517,7 @@ function doBuild(type, i, j) {
 function doBull(i, j) {
   const c = cell(i, j); if (!c) return;
   if (c.b) { if (!pay(bullCost(c.b))) return; const b = c.b; demolishFx(b); removeBuilding(b); dropUndo(b); toast(`${T[b.type].name}: снесено`); }
-  else if (c.t === 1) { if (!pay(T.bull.cost)) return; c.t = 0; c.ph = 0; afterWorldChange(); }
+  else if (c.t === 1) { if (!pay(T.bull.cost)) return; c.t = c.wat ? 2 : 0; c.ph = 0; afterWorldChange(); }
   else if (c.t === 0 && !flat(i, j)) { if (!pay(flatCost(i, j))) return; for (const [a, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) HV[a * (N + 1) + q] = 0; c.tree = false; updTerrain(); buildTrees(); toast('Холм срыт, участок ровный'); }
   else if (c.tree) { if (!pay(CLEARC)) return; c.tree = false; buildTrees(); }
   sfx();
@@ -1497,6 +1530,7 @@ function doMove(b, i, j) {
   b.i = i; b.j = j;
   for (const [a, c] of footprint(i, j, s)) { const ce = cell(a, c); ce.b = b; if (ce.tree) { ce.tree = false; treesDirty = true; } }
   if (s === 2 || ['shop', 'khr', 'panel'].includes(b.type)) b.rot = frontRot(b);
+  if (T[b.type].bank) b.rot = waterRot(b);
   rebuildObj(b); dropUndo(b);
   if (treesDirty) { buildTrees(); treesDirty = false; }
   const hp = G.hap; simHour(true); G.hap = hp;
@@ -1509,13 +1543,13 @@ function tileAction(i, j) {
   const c = cell(i, j);
   if (!tool) { if (c?.b) showInfo(c.b); else hideInfo(); return; }
   if (tool === 'road') {
-    if (!c || c.t === 2) { toast('Здесь дорогу не проложить'); return; }
+    if (!c) { toast('Здесь дорогу не проложить'); return; }
     if (!anchor) { anchor = [i, j]; setPend(null); setHint('Теперь нажмите конец дороги'); updGhost(i, j); return; }
     const path = lPath(anchor, [i, j]).filter(([x, y]) => cell(x, y).t !== 1); const n = path.length;
-    const bad = path.some(([x, y]) => { const q = cell(x, y); return q.t !== 0 || q.b || !flat(x, y); });
-    const tr = path.filter(([x, y]) => cell(x, y).tree).length * CLEARC;
+    const bad = path.some(([x, y]) => { const q = cell(x, y); return q.b || (q.t === 0 ? !flat(x, y) : q.t !== 2); });
+    const nbr = path.filter(([x, y]) => cell(x, y).t === 2).length, tr = path.filter(([x, y]) => cell(x, y).tree).length * CLEARC + nbr * BRIDGEC;
     if (G.confirm) pendGhost(i, j);
-    act({ ok: n > 0 && !bad, text: bad ? 'На пути вода, холм или здание. Холм можно срыть сносом' : n ? `Дорога: ${n} кл. · ${fmt(n * T.road.cost + tr)} ₽${tr ? ` (вырубка леса ${fmt(tr)} ₽)` : ''}. Можно нажать другой конец` : 'Здесь уже есть дорога', btn: 'Проложить', run: () => { doRoad(path); anchor = null; setHint(HINT.road); ghostPath.clear(); } });
+    act({ ok: n > 0 && !bad, text: bad ? 'На пути холм или здание. Холм можно срыть сносом' : n ? `${nbr ? 'Дорога с мостом' : 'Дорога'}: ${n} кл. · ${fmt(n * T.road.cost + tr)} ₽${nbr ? ` (мост ${nbr} кл.: ${fmt(nbr * BRIDGEC)} ₽)` : ''}${tr - nbr * BRIDGEC ? ` (вырубка леса ${fmt(tr - nbr * BRIDGEC)} ₽)` : ''}. Можно нажать другой конец` : 'Здесь уже есть дорога', btn: 'Проложить', run: () => { doRoad(path); anchor = null; setHint(HINT.road); ghostPath.clear(); } });
     if (!G.confirm) { anchor = null; setHint(HINT.road); }
     return;
   }
@@ -1546,7 +1580,7 @@ function tileAction(i, j) {
   if (G.confirm) pendGhost(i, j);
   const road = connAt(i, j, t.s);
   const cc = ok ? clearCost(type, i, j) : 0, fp = footprint(i, j, t.s);
-  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : 'радиус ' + Math.round(t.r)}${road ? '' : ' · рядом нет дороги!'}` : (fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
+  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : 'радиус ' + Math.round(t.r)}${road ? '' : ' · рядом нет дороги!'}` : (t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
 }
 function reorientNear(path) {
   const set = new Set();
@@ -1561,7 +1595,7 @@ function undo() {
   setPend(null);
   const u = undoStack.pop(); if (!u) { toast('Нечего отменять'); return; }
   if (u.k === 'b') { if (blds.includes(u.b)) removeBuilding(u.b); }
-  else { u.path.forEach(([a, b]) => { const c = cell(a, b); if (c.t === 1) { c.t = 0; c.ph = 0; } }); afterWorldChange(); }
+  else { u.path.forEach(([a, b]) => { const c = cell(a, b); if (c.t === 1) { c.t = c.wat ? 2 : 0; c.ph = 0; } }); afterWorldChange(); }
   if (!G.sandbox) G.money += u.cost;
   toast('Отменено, деньги вернулись'); updStats();
 }
@@ -1585,7 +1619,7 @@ const gridLines = (() => {
   return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16 }));
 })();
 gridLines.visible = false; scene.add(gridLines);
-const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8 };
+const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5 };
 function updGhost(i, j) {
   if (ghostLock) return;
   ghostPath.clear(); ghost.visible = false;
@@ -1686,6 +1720,8 @@ $('#ngGo').onclick = () => { $('#menu').hidden = true; $('#ngOpts').hidden = tru
 $('#cityB').onclick = () => { const el = $('#city'); el.hidden = !el.hidden; if (!el.hidden) { hideInfo(); $('#menu').hidden = true; $('#reqs').hidden = true; renderCity(); } };
 $('#optSand').onchange = e => { G.sandbox = e.target.checked; renderCards(); updStats(); save(); };
 $('#optDay').onchange = e => { G.alwaysDay = e.target.checked; save(); };
+$('#optSeason').onchange = e => { G.seasons = e.target.checked; save(); };
+$('#optWeather').onchange = e => { G.weatherOn = e.target.checked; if (!G.weatherOn && G.wx) G.wx.k = 'clear'; save(); };
 $('#optConfirm').onchange = e => { G.confirm = e.target.checked; setPend(null); save(); };
 $('#cOk').onclick = () => { const p = pend; if (!p || !p.ok) return; setPend(null); ghost.visible = false; p.run(); updStats(); };
 $('#cNo').onclick = () => { setPend(null); if (tool === 'road') { anchor = null; setHint(HINT.road); } ghostPath.clear(); ghost.visible = false; };
@@ -1764,7 +1800,7 @@ function updStats() {
   $('#jobs').textContent = `${fmt(G.workers)} / ${fmt(G.jobs)}`;
   const h = Math.floor(G.hour), mi = Math.floor((G.hour - h) * 6) * 10;
   $('#clock').textContent = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
-  $('#dayl').textContent = `день ${G.day}`;
+  { const sp = seasonPos(); $('#dayl').textContent = `день ${G.day} · ${G.weatherOn === false ? '' : (WXK[G.wx?.k] || '') + ' '}${G.seasons === false ? '' : SEAS[sp.idx]}`; }
   const key = Math.floor(G.money / 50) + '|' + holes + '|' + G.sandbox;
   if (key !== lastStat) { lastStat = key; document.querySelectorAll('.card').forEach(c => { const k = c.dataset.t; if (c.disabled || k === 'move' || k === 'bull') return; const cost = k === 'fixall' ? holes * T[k].cost : T[k].cost; const s = c.querySelector('small'); s.textContent = fmt(cost) + ' ₽'; s.classList.toggle('no', !G.sandbox && G.money < cost); }); }
   if (!tool && G.need && performance.now() - hintT > 9000) { hintT = performance.now(); setHint({ job:'Жителям не хватает работы: постройте магазин, завод или офис', edu:'Офисам нужны образованные люди: стройте школы и университет', res:'Работы больше, чем людей: стройте жильё', shop:'Не хватает магазинов: постройте магазин или ТЦ' }[G.need]); }
@@ -1806,6 +1842,7 @@ function setLight(h) {
   hemi.intensity = 1.25 - .05 * day;
   hemi.color.set(day > .5 ? 0xdfefff : 0x7f9be0); hemi.groundColor.set(day > .5 ? 0x4a5a3a : 0x2a3350);
   tmpC.copy(cSky.night).lerp(cSky.dusk, day).lerp(cSky.day, high);
+  weatherLight(tmpC);
   scene.fog.color.copy(tmpC); updSky(a, el, day, high, tmpC); updEnv(h);
   for (const m of emiMats) m.emissiveIntensity = nightF * .95;
   for (const m of signMats) m.emissiveIntensity = m.userData.base + nightF * (m === MAT.lamp || m === MAT.flood ? 2.4 : 1.6);
@@ -1969,7 +2006,7 @@ function updSky(a, el, day, high, col) {
   if (grade) { grade.uniforms.tint.value.setRGB(1 + .06 * (1 - high) * day, 1, 1 + .1 * nightF); grade.uniforms.sat.value = 1.06 + .06 * high; grade.uniforms.tilt.value = GX.tilt ? 1 : 0; }
 }
 function renderFrame(dt, now) {
-  waterU.value += dt; waterNorm.offset.x += dt * .02; waterNorm.offset.y += dt * .007;
+  waterU.value += dt * (1 - SU.uSnow.value * .9); waterNorm.offset.x += dt * .02; waterNorm.offset.y += dt * .007;
   for (const c of clouds.children) { c.position.x += dt * 1.2; if (c.position.x > 120) c.position.x = -120; }
   updCam(now); updSel(now); updFloats(now);
   if (composer) {
@@ -1992,7 +2029,7 @@ const BIRDS = 16;
 const birdGeo = new THREE.BufferGeometry(); birdGeo.setAttribute('position', new THREE.Float32BufferAttribute([.035, 0, 0, -.025, 0, 0, -.01, .04, .12, .035, 0, 0, -.025, 0, 0, -.01, .04, -.12], 3));
 const birds = new THREE.InstancedMesh(birdGeo, new THREE.MeshBasicMaterial({ color: 0x2a2a2a, side: THREE.DoubleSide }), BIRDS); birds.frustumCulled = false; scene.add(birds);
 function updBirds(now) {
-  const t = now / 1000, vis = nightF < .5 && !G.weatherBirdsOff; birds.count = vis ? BIRDS : 0; if (!vis) return;
+  const t = now / 1000, vis = nightF < .5 && WF.rain < .3 && WF.snow < .3; birds.count = vis ? BIRDS : 0; if (!vis) return;
   const cx = Math.sin(t * .05) * 10, cz = Math.cos(t * .037) * 10;
   for (let i = 0; i < BIRDS; i++) {
     const a = t * .4 + i * .42, r = 2.6 + (i % 4) * .45;
@@ -2110,6 +2147,185 @@ function updBuild(dt, now) {
   }
 }
 
+// ---------- сезоны, погода, праздники
+const YEARD = 48, SEAS = ['весна', 'лето', 'осень', 'зима'];
+const seasonPos = () => G.seasons === false ? { idx: 1, f: .5, dIn: 6 } : (() => { const d = (G.day - 1 + 12) % YEARD + G.hour / 24; const idx = Math.floor(d / 12); return { idx, f: (d % 12) / 12, dIn: Math.floor(d % 12) + 1 }; })();
+const season = () => seasonPos().idx;
+const SU = { uSnow: { value: 0 }, uAut: { value: 0 }, uUp: { value: new THREE.Vector3(0, 1, 0) } };
+function seasonMat(m, kind, maxS = 1) {
+  const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    Object.assign(sh.uniforms, SU);
+    sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = 'uniform float uSnow; uniform float uAut; uniform vec3 uUp; varying vec3 vWP;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      float upF = dot(normal, uUp);
+      ${kind === 1 ? `float hh = fract(sin(dot(floor(vWP * 3.), vec3(12.9, 78.2, 37.7))) * 43758.5);
+      vec3 aut = mix(vec3(.85, .42, .1), vec3(.92, .74, .18), hh); aut = mix(aut, vec3(.72, .2, .1), step(.82, hh));
+      diffuseColor.rgb = mix(diffuseColor.rgb, aut * .8, uAut);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.32, .28, .24), uSnow * .85);` : kind === 3 ? `diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.3, 1.05, .5), uAut * .5);` : ''}
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.92, .94, .98), smoothstep(.35, .8, upF) * uSnow * ${maxS.toFixed(2)});`);
+  };
+  m.customProgramCacheKey = () => pk + '|season' + kind + maxS; m.needsUpdate = true;
+}
+[MAT.roof, MAT.roofL, ...MAT.houseRoof, MAT.sand, MAT.granite, MAT.roofNew, MAT.roofWhite, MAT.roofNewP].forEach(m => m && seasonMat(m, 0));
+[terrain.material, MAT.grass, MAT.grassD, MAT.field].forEach(m => m && seasonMat(m, 3));
+seasonMat(MAT.walk, 0, .7); seasonMat(MAT.asphalt, 0, .3); seasonMat(MAT.spruce, 2); [MAT.crownL, ...MAT.crown].forEach(m => seasonMat(m, 1));
+const WXK = { clear: '☀️', cloudy: '⛅', rain: '🌧', storm: '⛈', snow: '❄️' };
+const WXN = { clear: 'ясно', cloudy: 'облачно', rain: 'дождь', storm: 'гроза', snow: 'снегопад' };
+function nextWeather() {
+  const idx = season(), p = [{ clear: .45, cloudy: .3, rain: .25 }, { clear: .6, cloudy: .2, rain: .12, storm: .08 }, { clear: .3, cloudy: .35, rain: .35 }, { clear: .4, cloudy: .3, snow: .3 }][idx];
+  let r = R(), k = 'clear'; for (const [kk, v] of Object.entries(p)) { if ((r -= v) < 0) { k = kk; break; } }
+  G.wx = { k, t: 3 + Math.floor(R() * 8) };
+}
+function weatherHour() {
+  if (!G.wx) nextWeather();
+  if (G.weatherOn === false) { G.wx.k = 'clear'; return; }
+  if (--G.wx.t <= 0) { const old = G.wx.k; nextWeather(); if (G.wx.k !== old && G.wx.k !== 'clear' && G.wx.k !== 'cloudy') toast(`Погода: ${WXN[G.wx.k]}`); }
+  if (season() === 3 && G.wx.k === 'rain') G.wx.k = 'snow';
+  if (season() !== 3 && G.wx.k === 'snow') G.wx.k = 'rain';
+  if (G.wx.k === 'storm' && R() < .06) { const tall = blds.filter(b => b.born === -1 && !b.burnt && !b.fire && (GH[b.type] || 1) > 3); if (tall.length) { const b = pick(tall); if (!(b.e?.light)) { toast(`Молния ударила в здание: ${T[b.type].name}`); startFire(b); } } }
+}
+const WF = { cloud: 0, rain: 0, snow: 0, wet: 0, flash: 0 };
+// дождь
+const RAINN = 1400, rainPos = new Float32Array(RAINN * 6);
+const rain = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xb4c8dc, transparent: true, opacity: 0, depthWrite: false }));
+rain.geometry.setAttribute('position', new THREE.BufferAttribute(rainPos, 3)); rain.frustumCulled = false; scene.add(rain);
+for (let q = 0; q < RAINN; q++) { const x = (R() - .5) * 28, y = R() * 12, z = (R() - .5) * 28; rainPos.set([x, y, z, x + .04, y + .3, z], q * 6); }
+// снег
+const SNOWN = 1200, snowPos = new Float32Array(SNOWN * 3), snowPh = new Float32Array(SNOWN);
+const snow = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: .09, map: GLOW, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+snow.geometry.setAttribute('position', new THREE.BufferAttribute(snowPos, 3)); snow.frustumCulled = false; scene.add(snow);
+for (let q = 0; q < SNOWN; q++) { snowPos.set([(R() - .5) * 28, R() * 12, (R() - .5) * 28], q * 3); snowPh[q] = R() * 6.28; }
+const asphC = MAT.asphalt.color.clone(), walkC = MAT.walk.color.clone(), waterC = MAT.water.color.clone(), iceC = new THREE.Color('#dbe7ee');
+let lastSeason = -1, flashT = 5;
+function updWeather(dt, now) {
+  const k = G.wx?.k || 'clear', sp = seasonPos(), g = Math.min(1, dt * .5 * Math.max(G.speed, .2));
+  const tc = { clear: 0, cloudy: .6, rain: .85, storm: 1, snow: .8 }[k];
+  WF.cloud += (tc - WF.cloud) * g;
+  WF.rain += (((k === 'rain' || k === 'storm') ? (k === 'storm' ? 1 : .7) : 0) - WF.rain) * g;
+  WF.snow += ((k === 'snow' ? 1 : 0) - WF.snow) * g;
+  WF.wet = WF.rain > .1 ? Math.min(1, WF.wet + dt * .3 * Math.max(G.speed, .2)) : Math.max(0, WF.wet - dt * .02 * G.speed);
+  // сезонные коэффициенты
+  let sn = 0, au = 0;
+  if (sp.idx === 3) sn = THREE.MathUtils.smoothstep(sp.f, 0, .12); else if (sp.idx === 0) sn = 1 - THREE.MathUtils.smoothstep(sp.f, 0, .15);
+  if (sp.idx === 2) au = THREE.MathUtils.smoothstep(sp.f, 0, .2); else if (sp.idx === 3) au = 1 - THREE.MathUtils.smoothstep(sp.f, 0, .1);
+  SU.uSnow.value = sn; SU.uAut.value = au;
+  SU.uUp.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
+  if (sp.idx !== lastSeason) { const first = lastSeason === -1; lastSeason = sp.idx; blds.filter(b => b.type === 'beach').forEach(rebuildObj); if (!first) toast(`Наступила ${SEAS[sp.idx]}`, 'gold'); }
+  // мокрый асфальт, лёд
+  const wet = Math.max(WF.wet, sn * .3);
+  MAT.asphalt.roughness = .95 - .65 * wet; MAT.asphalt.color.copy(asphC).multiplyScalar(1 - .35 * wet);
+  MAT.walk.roughness = .85 - .4 * wet; MAT.walk.color.copy(walkC).multiplyScalar(1 - .2 * wet);
+  MAT.water.color.copy(waterC).lerp(iceC, sn * .85); MAT.water.roughness = .2 + .5 * sn;
+  // осадки вокруг камеры
+  const t = controls.target, show = GX.q > 0 || true;
+  rain.material.opacity = WF.rain * .45; rain.visible = WF.rain > .02 && show;
+  if (rain.visible) { const v = 16 * dt; for (let q = 0; q < RAINN; q++) { const o = q * 6; let y = rainPos[o + 1] - v; let x = rainPos[o], z = rainPos[o + 2]; if (y < 0) { y += 12; x = t.x + (R() - .5) * 28; z = t.z + (R() - .5) * 28; } rainPos[o] = x; rainPos[o + 1] = y; rainPos[o + 2] = z; rainPos[o + 3] = x + .04; rainPos[o + 4] = y + .3; rainPos[o + 5] = z; } rain.geometry.attributes.position.needsUpdate = true; }
+  snow.material.opacity = WF.snow * .9; snow.visible = WF.snow > .02;
+  if (snow.visible) { for (let q = 0; q < SNOWN; q++) { const o = q * 3; snowPh[q] += dt; let y = snowPos[o + 1] - dt * 1.1; let x = snowPos[o] + Math.sin(snowPh[q]) * dt * .3, z = snowPos[o + 2] + Math.cos(snowPh[q] * .7) * dt * .25; if (y < 0) { y += 12; x = t.x + (R() - .5) * 28; z = t.z + (R() - .5) * 28; } snowPos[o] = x; snowPos[o + 1] = y; snowPos[o + 2] = z; } snow.geometry.attributes.position.needsUpdate = true; }
+  // молнии
+  WF.flash = Math.max(0, WF.flash - dt * 6);
+  if (k === 'storm' && G.speed && (flashT -= dt) < 0) { flashT = 3 + R() * 7; WF.flash = 1; }
+  updChimneys(dt, sn + (sp.idx === 2 ? .35 : 0));
+  updHoliday(dt, now, sp);
+}
+// влияние погоды на свет (вызывается из setLight)
+function weatherLight(col) {
+  const c = WF.cloud;
+  sun.intensity *= 1 - .6 * c; hemi.intensity *= 1 - .15 * c + WF.flash * 1.5;
+  col.lerp(tmpC2.setRGB(.55, .6, .65).multiplyScalar(1 - nightF * .8), c * .6);
+  if (WF.flash > 0) col.lerp(tmpC2.setRGB(.9, .92, 1), WF.flash * .7);
+}
+const tmpC2 = new THREE.Color();
+// дым из труб зимой
+const CHN = 40, chimMat = new THREE.SpriteMaterial({ map: GLOW, color: 0xdddddd, transparent: true, depthWrite: false, opacity: 0 });
+const chim = []; for (let q = 0; q < CHN; q++) { const s = new THREE.Sprite(chimMat.clone()); s.visible = false; s.userData.t = (q % 4) / 4; fxLayer.add(s); chim.push(s); }
+let chimList = [], chimT = 0;
+const CHIM = { house: [[.16, .68, -.08]], dohod: [[.25, 2.01, .2], [-.25, 2.01, -.2]] };
+function updChimneys(dt, cold) {
+  if ((chimT -= dt) < 0) {
+    chimT = 2; const t = controls.target; chimList = [];
+    blds.filter(b => CHIM[b.type] && b.born === -1 && !b.burnt && b.pop > 0).sort((a, b) => Math.hypot(wx(a.i) - t.x, wx(a.j) - t.z) - Math.hypot(wx(b.i) - t.x, wx(b.j) - t.z)).slice(0, 10)
+      .forEach(b => { const r = b.rot * Math.PI / 2, c = Math.cos(r), s = Math.sin(r); for (const [x, y, z] of CHIM[b.type]) chimList.push([b.obj.position.x + x * c + z * s, y, b.obj.position.z - x * s + z * c]); });
+  }
+  chim.forEach((sp, q) => {
+    const src = chimList[Math.floor(q / 4)]; sp.visible = !!src && cold > .05; if (!sp.visible) return;
+    sp.userData.t = (sp.userData.t + dt * .35 * Math.max(G.speed, .3)) % 1; const t = sp.userData.t, sc = .12 + t * .5;
+    sp.position.set(src[0] + t * .5, src[1] + t * 1.1, src[2] + t * .15); sp.scale.set(sc, sc, sc); sp.material.opacity = .5 * (1 - t) * Math.min(1, cold);
+  });
+}
+// Новый год: гирлянды, ёлка, салют
+const garA = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: .16, map: GLOW, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+const garB = new THREE.Points(new THREE.BufferGeometry(), garA.material.clone());
+garA.frustumCulled = garB.frustumCulled = false; scene.add(garA, garB);
+const GARC = ['#ff3b3b', '#ffd23b', '#3bff6a', '#3bb4ff', '#ff6bd8'].map(c => new THREE.Color(c));
+let garKey = '';
+function buildGarlands() {
+  const pa = [], ca = [], pb = [], cb = []; let n = 0;
+  for (const b of blds) {
+    if (b.born !== -1 || b.burnt || !(T[b.type].pop || T[b.type].jobs || T[b.type].svc)) continue;
+    const s = T[b.type].s, h = Math.min(GH[b.type] || 1, 8) - .02, e = s / 2 - .06, x0 = b.obj.position.x, z0 = b.obj.position.z;
+    for (let k = 0; k < 4; k++) for (let u = -e; u < e; u += .11) {
+      const [x, z] = [[u, -e], [e, u], [-u, e], [-e, -u]][k]; const c = GARC[n % 5];
+      (n % 2 ? pa : pb).push(x0 + x, h, z0 + z); (n % 2 ? ca : cb).push(c.r, c.g, c.b); n++;
+    }
+  }
+  for (const [p, c, o] of [[pa, ca, garA], [pb, cb, garB]]) { o.geometry.dispose(); o.geometry = new THREE.BufferGeometry(); o.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.geometry.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
+}
+const xtree = (() => {
+  const k = new Kit();
+  k.cyl(.05, .06, .25, MAT.trunk, 0, 0, 0, 6);
+  [[.55, .7, .2], [.42, .6, .6], [.3, .5, .95], [.17, .4, 1.25]].forEach(([r, h, y]) => k.add(new THREE.ConeGeometry(r, h, 9), MAT.spruce, 0, y + h / 2, 0));
+  for (let q = 0; q < 26; q++) { const y = .3 + R() * 1.2, r = (1 - (y - .2) / 1.5) * .5 + .03, a = R() * 6.28; k.add(new THREE.SphereGeometry(.035, 6, 4), MAT.sign[q % 4], Math.cos(a) * r, y, Math.sin(a) * r); }
+  k.add(new THREE.OctahedronGeometry(.09), MAT.sign[3], 0, 1.72, 0);
+  const g = k.build(false); g.scale.setScalar(1.3); g.visible = false; scene.add(g); return g;
+})();
+const FWN = 900, fwPos = new Float32Array(FWN * 3), fwCol = new Float32Array(FWN * 3), fwV = new Float32Array(FWN * 3), fwL = new Float32Array(FWN), fwBase = new Float32Array(FWN * 3);
+const fw = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: .4, map: GLOW, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+fw.geometry.setAttribute('position', new THREE.BufferAttribute(fwPos, 3)); fw.geometry.setAttribute('color', new THREE.BufferAttribute(fwCol, 3)); fw.frustumCulled = false; scene.add(fw);
+let fwHead = 0, fwT = 0; const rockets = [];
+function burst(x, y, z) {
+  const c = pick(GARC), c2 = pick(GARC), n = 70;
+  for (let q = 0; q < n; q++) {
+    const k = fwHead; fwHead = (fwHead + 1) % FWN;
+    const u = R() * 2 - 1, a = R() * 6.28, r = Math.sqrt(1 - u * u), v = 2.2 + R() * .4, cc = q % 3 ? c : c2;
+    fwPos.set([x, y, z], k * 3); fwV.set([r * Math.cos(a) * v, u * v, r * Math.sin(a) * v], k * 3); fwL[k] = 1.6 + R() * .5; fwBase.set([cc.r, cc.g, cc.b], k * 3);
+  }
+}
+function updFireworks(dt, rate) {
+  if (rate > 0 && (fwT -= dt) < 0) { fwT = rate * (.5 + R()); const t = controls.target; rockets.push({ x: t.x + (R() - .5) * 18, y: 0, z: t.z + (R() - .5) * 18, top: 6 + R() * 4 }); }
+  for (let q = rockets.length - 1; q >= 0; q--) { const r = rockets[q]; r.y += dt * 9; if (r.y >= r.top) { burst(r.x, r.y, r.z); rockets.splice(q, 1); } else { const k = fwHead; fwHead = (fwHead + 1) % FWN; fwPos.set([r.x, r.y, r.z], k * 3); fwV.set([0, 0, 0], k * 3); fwL[k] = .35; fwBase.set([1, .8, .5], k * 3); } }
+  let any = false;
+  for (let k = 0; k < FWN; k++) {
+    if (fwL[k] <= 0) { fwCol[k * 3] = fwCol[k * 3 + 1] = fwCol[k * 3 + 2] = 0; continue; }
+    any = true; fwL[k] -= dt; fwV[k * 3 + 1] -= 1.6 * dt; const dmp = 1 - dt * 1.2;
+    fwV[k * 3] *= dmp; fwV[k * 3 + 2] *= dmp;
+    for (let a = 0; a < 3; a++) fwPos[k * 3 + a] += fwV[k * 3 + a] * dt;
+    const l = Math.max(0, Math.min(1, fwL[k])) * (Math.random() < .1 ? .4 : 1);
+    for (let a = 0; a < 3; a++) fwCol[k * 3 + a] = fwBase[k * 3 + a] * l;
+  }
+  fw.visible = any || rockets.length > 0;
+  if (fw.visible) { fw.geometry.attributes.position.needsUpdate = true; fw.geometry.attributes.color.needsUpdate = true; }
+}
+let holWas = false, holMsg = -1;
+function updHoliday(dt, now, sp) {
+  const hol = G.seasons !== false && sp.idx === 3 && sp.dIn >= 4 && sp.dIn <= 8;
+  if (hol && holMsg !== G.day && sp.dIn === 4) { holMsg = G.day; toast('В городе новогодние праздники: гирлянды, ёлка и салют!', 'gold'); }
+  if (hol) {
+    const key = blds.length + '|' + blds.filter(b => b.born === -1).length + '|' + G.day;
+    if (key !== garKey || !holWas) { garKey = key; buildGarlands(); }
+    const tw = Math.sin(now / 400) * .5 + .5, op = .35 + nightF * .65;
+    garA.material.opacity = op * (.3 + .7 * tw); garB.material.opacity = op * (1 - .7 * tw);
+    const park = blds.find(b => b.type === 'park' && b.born === -1);
+    if (park) xtree.position.set(park.obj.position.x, .05, park.obj.position.z); else xtree.position.set(-HALF - 1.2, 0, wx(ENTRY_J) + 1.3);
+    xtree.visible = true;
+  } else if (holWas) { garA.material.opacity = garB.material.opacity = 0; xtree.visible = false; }
+  holWas = hol;
+  const ny = hol && sp.dIn === 6 && (G.hour >= 23.5 || G.hour < 1.5), even = hol && nightF > .6;
+  updFireworks(dt, ny ? .15 : even ? 1.4 : 0);
+}
+
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
@@ -2124,7 +2340,7 @@ function frame() {
   }
   updBuild(dt, now); windU.value = now / 1000;
   setLight(G.alwaysDay ? 13 : G.hour);
-  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now);
+  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updBirds(now); updPlane(dt, now); updHeli(dt, now);
   const t = controls.target; t.x = clamp(t.x, -HALF - 4, HALF + 4); t.z = clamp(t.z, -HALF - 4, HALF + 4);
   controls.update();
   if (now - uiT > 400) { uiT = now; updStats(); if (G.speed) refreshInfo(); updIcons(now); if (now - miniT > 1000) { miniT = now; drawMini(); } }
@@ -2143,7 +2359,7 @@ makeThumbs();
 if (!load()) { G.biome = pick(Object.keys(BIOMES)); G.relief = 'hills'; NS = Math.floor(R() * 9999) + 1; freshWorld(); worldVisuals(); afterWorldChange(); simHour(true); setTimeout(() => toast(`${BIOMES[G.biome].name}, холмы. Начните с дороги от шоссе слева и расчистите лес под дома.`), 600); }
 else { afterWorldChange(); simHour(true); G.hap = clamp(G.hap, 0, 100); toast('С возвращением! Город сохранён.'); }
 applyQuality(); updQUI();
-$('#optSand').checked = G.sandbox; $('#optDay').checked = G.alwaysDay; $('#optConfirm').checked = G.confirm; updReqUI();
+$('#optSand').checked = G.sandbox; $('#optDay').checked = G.alwaysDay; $('#optSeason').checked = G.seasons !== false; $('#optWeather').checked = G.weatherOn !== false; $('#optConfirm').checked = G.confirm; updReqUI();
 renderCards(); setTool(null); updStats();
 $('#loading').remove();
 setInterval(save, 15000);
