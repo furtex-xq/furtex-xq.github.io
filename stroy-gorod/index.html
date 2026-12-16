@@ -144,7 +144,7 @@ body.photo #top,body.photo #bar,body.photo .sheet,body.photo #toasts,body.photo 
   <div id="confirm" hidden><span id="cText"></span><button id="cOk">Построить</button><button id="cNo" aria-label="Отмена">✕</button></div>
   <div id="panel">
     <nav id="tabs">
-      <button data-c="res" class="on">Жильё</button><button data-c="job">Работа</button><button data-c="svc">Город</button><button data-c="road">Дороги</button><button data-c="util">Коммуналка</button><button data-c="zone">Зоны</button><button data-c="tool">Снос и ямы</button>
+      <button data-c="res" class="on">Жильё</button><button data-c="job">Работа</button><button data-c="svc">Город</button><button data-c="road">Дороги</button><button data-c="trans">Транспорт</button><button data-c="util">Коммуналка</button><button data-c="zone">Зоны</button><button data-c="tool">Снос и ямы</button>
     </nav>
     <div id="cards"></div>
   </div>
@@ -236,6 +236,14 @@ const T = {
   sewer:  { cat:'svc', tab:'util', name:'Очистные сооружения', cost:1300, up:8, s:2, unlock:0, util:'sewer', cap:3000 },
   dump:   { cat:'svc', tab:'util', name:'Мусорный полигон', cost:500, up:4, s:2, unlock:0, util:'trash', cap:1500, dirty:1 },
   recycle:{ cat:'svc', tab:'util', name:'Сортировка мусора', cost:1600, up:9, s:1, unlock:500, util:'trash', cap:1800 },
+  stop:   { cat:'svc', tab:'trans', name:'Остановка', cost:80, up:1, s:1, r:3, unlock:100, svc:'stop' },
+  depot:  { cat:'svc', tab:'trans', name:'Автобусный парк', cost:1500, up:10, s:2, r:0, unlock:300, svc:'depot' },
+  tramdepot:{ cat:'svc', tab:'trans', name:'Трамвайное депо', cost:2500, up:14, s:2, r:0, unlock:1000, svc:'tdepot' },
+  metro:  { cat:'svc', tab:'trans', name:'Станция метро', cost:4000, up:20, s:1, r:6, unlock:1500, svc:'metro' },
+  rail:   { cat:'svc', tab:'trans', name:'Ж/д вокзал', cost:3000, up:15, s:2, r:8, unlock:800, svc:'rail', bank:1, river:1 },
+  port:   { cat:'job', tab:'trans', name:'Речной порт', cost:3500, jobs:90, up:12, s:2, unlock:1000, bank:1, river:1 },
+  airport:{ cat:'svc', tab:'trans', name:'Аэропорт', cost:9000, up:40, s:2, r:0, unlock:2500, svc:'air' },
+  avenue: { cat:'road', name:'Сделать проспектом', cost:60 },
   zres:   { cat:'zone', name:'Жилая зона', cost:2 },
   zcom:   { cat:'zone', name:'Торговая зона', cost:2 },
   zind:   { cat:'zone', name:'Промышленная зона', cost:2 },
@@ -252,7 +260,7 @@ const T = {
 };
 const CLEARC = 15, BRIDGEC = 110, UTIL_MIN = 200;
 const HINT = {
-  road:'Нажмите начало дороги', zres:'Нажмите первый угол жилой зоны', zcom:'Нажмите первый угол торговой зоны', zind:'Нажмите первый угол промышленной зоны', zclear:'Нажмите первый угол, где убрать зону', bull:'Нажмите на здание, дорогу, деревья или холм', fix:'Нажмите на яму на дороге', move:'Нажмите на здание, которое нужно перенести',
+  road:'Нажмите начало дороги', avenue:'Нажмите на дорогу, чтобы сделать её проспектом', zres:'Нажмите первый угол жилой зоны', zcom:'Нажмите первый угол торговой зоны', zind:'Нажмите первый угол промышленной зоны', zclear:'Нажмите первый угол, где убрать зону', bull:'Нажмите на здание, дорогу, деревья или холм', fix:'Нажмите на яму на дороге', move:'Нажмите на здание, которое нужно перенести',
 };
 
 // ---------- рендер
@@ -578,6 +586,47 @@ const B = {
     k.box(.3, .12, .01, MAT.sign[2], 0, .35, .225);
     ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].forEach((c, q) => k.box(.08, .1, .08, MAT.bins[q], -.3 + q * .2, 0, .38));
   },
+  stop(k, v) {
+    k.box(.98, .02, .98, MAT.walk, 0, 0, 0);
+    k.box(.5, .3, .02, MAT.glass, 0, .02, .1); k.box(.56, .02, .24, MAT.roofNew, 0, .32, .2); k.box(.02, .3, .02, MAT.dark, -.26, .02, .3); k.box(.02, .3, .02, MAT.dark, .26, .02, .3);
+    k.box(.36, .03, .08, MAT.trunk, 0, .1, .16); k.box(.01, .45, .01, MAT.dark, .38, .02, .4); k.add(new THREE.PlaneGeometry(.12, .12), MAT.signBus, .38, .48, .41);
+    k.tree(-.32, -.3, .8); k.tree(.3, -.32, .7);
+  },
+  metro(k, v) {
+    k.box(.98, .02, .98, MAT.walk, 0, 0, 0);
+    k.box(.7, .35, .5, MAT.glass, 0, .02, -.1); k.box(.76, .04, .56, MAT.roofL, 0, .37, -.1);
+    k.box(.04, .5, .04, MAT.dark, .38, .02, .32); k.add(new THREE.PlaneGeometry(.2, .2), MAT.signM, .38, .58, .34); k.add(new THREE.PlaneGeometry(.2, .2), MAT.signM, 0, .45, .155);
+    k.box(.3, .02, .2, MAT.dark, 0, .02, .25);
+  },
+  depot(k, v) {
+    k.box(1.94, .02, 1.94, MAT.asphalt, 0, 0, 0);
+    k.box(1.7, .5, .8, MAT.factF, 0, 0, -.5); k.box(1.74, .04, .84, MAT.roof, 0, .5, -.5);
+    for (let q = 0; q < 4; q++) { k.box(.3, .3, .01, MAT.dark, -.6 + q * .4, .02, -.09); k.box(.12, .12, .46, MAT.awning[3], -.6 + q * .4, .02, .4); }
+  },
+  tramdepot(k, v) {
+    k.box(1.94, .02, 1.94, MAT.walk, 0, 0, 0);
+    k.box(1.7, .55, .8, MAT.dohodF[1], 0, 0, -.5); k.box(1.74, .05, .84, MAT.roof, 0, .55, -.5);
+    for (let q = 0; q < 3; q++) { const x = -.55 + q * .55; k.box(.02, .01, 1.0, MAT.metal, x - .05, .02, .45); k.box(.02, .01, 1.0, MAT.metal, x + .05, .02, .45); k.box(.13, .13, .55, MAT.awning[0], x, .03, .35); }
+  },
+  rail(k, v, full) {
+    k.box(1.94, .02, 1.94, MAT.walk, 0, 0, 0);
+    k.box(1.5, .6, .8, MAT.dohodF[0], 0, 0, -.4); k.box(1.56, .06, .86, MAT.white, 0, .6, -.4); k.pyr(.7, .3, MAT.roof, 0, .66, -.4, 1.5, .8);
+    k.cyl(.08, .08, .45, MAT.white, 0, .9, -.4, 8); k.add(new THREE.CylinderGeometry(.07, .07, .02, 12), MAT.white, 0, 1.15, -.36, 0, Math.PI / 2);
+    if (full) { const L = zF - zR + 1.4; k.box(.3, .05, L, MAT.roofL, .6, .9, 1 + L / 2); k.box(.32, .1, .02, MAT.metal, .6, .95, 1 + L / 2); k.box(.12, .9, .12, MAT.granite, .6, -.2, 1.2); k.box(.12, 1.1, .12, MAT.granite, .6, -.3, 1 + L / 2); k.box(1.6, .2, .5, MAT.walk, .6, 0, 1 + L + .2); }
+  },
+  port(k, v) {
+    k.box(1.94, .06, 1.94, MAT.granite, 0, 0, 0);
+    k.box(.7, .45, .6, MAT.metal, -.55, .06, -.6);
+    for (let q = 0; q < 10; q++) k.box(.3, .12, .12, MAT.bins[q % 4], -.2 + (q % 3) * .32, .06 + Math.floor(q / 6) * .12, -.6 + (q % 5) * .2);
+    for (const x of [.3, .75]) { k.box(.04, .8, .04, MAT.crane, x - .1, .06, .75); k.box(.04, .8, .04, MAT.crane, x + .1, .06, .75); k.box(.06, .06, .9, MAT.crane, x, .86, .9); k.box(.12, .08, .1, MAT.dark, x, .78, 1.1); }
+  },
+  airport(k, v) {
+    k.box(1.94, .02, 1.94, MAT.grass, 0, 0, 0);
+    k.box(1.9, .02, .45, MAT.asphalt, 0, .01, .55); for (let x = -.8; x < .9; x += .25) k.box(.12, .006, .03, MAT.mark, x, .03, .55);
+    k.box(1.1, .3, .45, MAT.glass, -.3, .02, -.45); k.box(1.14, .03, .5, MAT.white, -.3, .32, -.45);
+    k.cyl(.06, .07, .75, MAT.white, .65, .02, -.5, 8); k.cyl(.12, .1, .12, MAT.glass, .65, .77, -.5, 10); k.cyl(.13, .13, .02, MAT.dark, .65, .89, -.5, 10);
+    k.add(new THREE.CylinderGeometry(.05, .04, .5, 8), MAT.white, .1, .1, .1, 0, 0, Math.PI / 2); k.box(.12, .01, .55, MAT.white, .12, .09, .1); k.box(.08, .12, .01, carMats[3], -.12, .12, .1);
+  },
   beach(k, v) {
     k.box(.98, .025, .98, MAT.sand, 0, 0, 0);
     k.box(.98, .02, .3, MAT.sand, 0, -.04, .5);
@@ -614,14 +663,16 @@ const B = {
     k.tree(-.8, .2, .9); k.tree(-.75, .8, .8);
   },
 };
-MAT.cloth = [M('#f0ece2'), M('#d85c5c'), M('#5c8cd8'), M('#e0c040')]; MAT.flowerR = M('#d8405a'); MAT.trash = M('#7d6a50', { flatShading: true }); MAT.bins = ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].map(c => M(c));
+MAT.cloth = [M('#f0ece2'), M('#d85c5c'), M('#5c8cd8'), M('#e0c040')]; MAT.flowerR = M('#d8405a'); MAT.signBus = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#2a62c8'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillText('A', 32, 48); }), side: THREE.DoubleSide });
+MAT.signM = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#d0202a'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.fillText('M', 32, 48); }), transparent: true, alphaTest: .4, emissive: 0xd0202a, emissiveIntensity: .2, side: THREE.DoubleSide });
+MAT.trash = M('#7d6a50', { flatShading: true }); MAT.bins = ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].map(c => M(c));
 MAT.signP = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#2a62c8'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(4, 4, 56, 56); g.fillStyle = '#fff'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.fillText('P', 32, 50); }), emissive: 0x2a62c8, emissiveIntensity: .3, side: THREE.DoubleSide });
 const carMats = ['#c8371e', '#f2f0ea', '#1d2a3a', '#2f6fd0', '#8a8f96', '#e0a43a', '#2b2e33'].map(c => M(c, { roughness:.4, metalness:.2 }));
 
 // ---------- характеристики, улучшения, настройки
-const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0, power:2, wind:0, solar:0, pump:1, sewer:1, dump:0, recycle:1 };
-const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3], power:[.85,1,.8,-.3,.3], wind:[.04,.2,.2,.3,-.3], solar:[.04,.4,.4,.7,.7], pump:[.49,.4,.4,-.2,-.1], sewer:[.54,.4,.3,-.55,-.55], dump:[.04,.3,.3,.7,-.7], recycle:[.82,.6,.5,0,-.1] };
-const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0], power:[1.14,.84,.85,-.3,.3], wind:[.98,.98,.05,0,0], solar:[1.94,1.94,.05,0,0], pump:[.54,.49,.49,-.2,-.1], sewer:[.54,.44,.54,-.55,-.55], dump:[1.94,1.94,.05,0,0], recycle:[.84,.64,.82,0,-.1] };
+const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0, power:2, wind:0, solar:0, pump:1, sewer:1, dump:0, recycle:1, stop:0, metro:1, depot:1, tramdepot:1, rail:2, port:1, airport:1 };
+const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3], power:[.85,1,.8,-.3,.3], wind:[.04,.2,.2,.3,-.3], solar:[.04,.4,.4,.7,.7], pump:[.49,.4,.4,-.2,-.1], sewer:[.54,.4,.3,-.55,-.55], dump:[.04,.3,.3,.7,-.7], recycle:[.82,.6,.5,0,-.1], stop:[.34,.3,.2,0,.2], metro:[.39,.5,.4,0,-.1], depot:[.54,1.2,.6,0,-.5], tramdepot:[.6,1.2,.6,0,-.5], rail:[.66,.8,.5,-.5,-.4], port:[.51,.5,.4,-.55,-.6], airport:[.35,.8,.3,-.3,-.45] };
+const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0], power:[1.14,.84,.85,-.3,.3], wind:[.98,.98,.05,0,0], solar:[1.94,1.94,.05,0,0], pump:[.54,.49,.49,-.2,-.1], sewer:[.54,.44,.54,-.55,-.55], dump:[1.94,1.94,.05,0,0], recycle:[.84,.64,.82,0,-.1], stop:[.98,.98,.05,0,0], metro:[.7,.5,.37,0,-.1], depot:[1.7,.8,.5,0,-.5], tramdepot:[1.7,.8,.55,0,-.5], rail:[1.5,.8,.6,0,-.4], port:[.7,.6,.5,-.55,-.6], airport:[1.1,.45,.3,-.3,-.45] };
 const U = (name, k, eff, vis) => ({ name, k, eff, vis });
 const UPG = {
   res: [
@@ -685,7 +736,7 @@ function renoOf(m) {
   if (!renoCache.has(m)) { const o = m.userData.o, w = new THREE.Color(o.wall).lerp(new THREE.Color('#ffffff'), .22).getStyle(); renoCache.set(m, facade({ ...o, graf: 0, wall: w, frame: '#ffffff', win: o.rough && o.rough < .5 ? o.win : '#3f74a0', shine: 1, noise: 40 })); }
   return renoCache.get(m);
 }
-const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal }[b.type]);
+const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal, stop: MAT.walk, metro: MAT.glass, depot: MAT.factF, tramdepot: MAT.dohodF[1], rail: MAT.dohodF[0], port: MAT.metal, airport: MAT.glass }[b.type]);
 const PITCHED = { house: 1, dohod: 1 };
 function addVis(k, b) {
   const t = b.type, s = T[t].s, e = s / 2 - .08;
@@ -944,6 +995,8 @@ function buildRoads() {
     }
     const con = D.map(([a, b]) => isRoad(i + a, j + b));
     const n = con.filter(Boolean).length;
+    if (c.rt && n === 2 && ((con[0] && con[1]) || (con[2] && con[3]))) { const hz = con[0]; k.box(hz ? 1 : .08, .04, hz ? .08 : 1, MAT.grassD, x, .02, z); k.tree(x + (hz ? .3 : 0), z + (hz ? 0 : .3), .45, .05); k.tree(x - (hz ? .3 : 0), z - (hz ? 0 : .3), .45, .05); }
+    else if (c.rt) k.box(.2, .005, .2, MAT.mark, x, .02, z);
     D.forEach(([a, b], d) => {
       if (con[d]) {
         if (n <= 2) { k.add(new THREE.BoxGeometry(a ? .22 : .035, .006, a ? .035 : .22), MAT.mark, x + a * .32, .022, z + b * .32); }
@@ -1012,10 +1065,11 @@ function waterRot(b) { for (const [r, x, y] of [[0, 0, 1], [1, 1, 0], [2, 0, -1]
 function canPlace(type, i, j, ign) {
   const s = T[type].s;
   if (T[type].bank && !nearWater(i, j, s)) return false;
+  if (T[type].river && j + s !== RIVER) return false;
   return footprint(i, j, s).every(([a, b]) => { const c = cell(a, b); return c && c.t === 0 && (!c.b || c.b === ign) && flat(a, b); });
 }
 function makeObj(b) {
-  const k = new Kit(); B[b.type](k, b.v); addVis(k, b); remapMats(k, b);
+  const k = new Kit(); B[b.type](k, b.v, true); addVis(k, b); remapMats(k, b);
   const g = k.build(G.shadows);
   const s = T[b.type].s;
   g.position.set(wx(b.i) + (s - 1) / 2, 0, wx(b.j) + (s - 1) / 2);
@@ -1136,7 +1190,8 @@ let roadsCache = [];
 function fleetWant() {
   const base = Math.min(150, Math.floor(roadsCache.length / 4 + G.pop / 55));
   const fac = blds.filter(b => b.type === 'factory' && b.born === -1).length, big = roadsCache.length > 14;
-  const w = { bus: big ? Math.min(10, Math.floor(G.pop / 350) + (law('transport') ? 2 : 0)) : 0, trolley: big && G.pop > 900 ? Math.min(6, Math.floor(G.pop / 700)) : 0, tram: big && G.pop > 1600 ? Math.min(4, Math.floor(G.pop / 1400)) : 0 };
+  const cnt = k => blds.filter(b => b.type === k && b.born === -1).length, st = cnt('stop'), dep = cnt('depot'), tdep = cnt('tramdepot');
+  const w = { bus: big ? Math.min(10, Math.floor(G.pop / 350) + (law('transport') ? 2 : 0) + st + dep * 4) : 0, trolley: big && (G.pop > 900 || dep) ? Math.min(6, Math.floor(G.pop / 700) + dep * 2) : 0, tram: big && (G.pop > 1600 || tdep) ? Math.min(4, Math.floor(G.pop / 1400) + tdep * 3) : 0 };
   const rest = Math.max(0, base - w.bus - w.trolley - w.tram);
   w.truck = Math.min(20, Math.round(rest * Math.min(.25, .04 + fac * .04)));
   w.taxi = Math.min(15, Math.round(rest * (G.pop > 300 ? .1 : .03)));
@@ -1242,7 +1297,7 @@ function serialize() {
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3)]), confirm: G.confirm,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
-      z: grid.map(c => c.z || 0).join(''), sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
+      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) {} }
@@ -1258,7 +1313,7 @@ function loadData(d) {
   Object.assign(G, { money: d.money, day: d.day, hour: d.hour, sandbox: !!d.sandbox, alwaysDay: !!d.alwaysDay, shadows: d.shadows ?? G.shadows, unlocked: d.unlocked || {} });
   const list = d.b.map(([type, i, j, pop, rot, v, u, set, day, angry, boost, burnt, prog]) => T[type] ? addBuilding(type, i, j, { pop, rot, v, u, set, day, angry, boost, burnt, prog: prog ?? 1 }) : null);
   worldVisuals();
-  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
+  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
   return true;
 }
@@ -1345,7 +1400,7 @@ const LAWS = [
 ];
 const TAX = { opts:['Низкие', 'Обычные', 'Высокие'], inc:[.8, 1, 1.25], hap:[5, 0, -7], note:['доход ×0.8, довольство +5', 'без изменений', 'доход ×1.25, довольство −7'] };
 const law = id => !!G.laws[id];
-const JOBC = { shop:'com', mall:'com', factory:'ind', office:'off', sky:'off' };
+const JOBC = { shop:'com', mall:'com', factory:'ind', office:'off', sky:'off', port:'ind' };
 const WAGEC = { com:.55, ind:.6, off:1.3 };
 const SHOPCAP = { shop:220, mall:1800 };
 
@@ -1399,7 +1454,11 @@ function simHour(quiet) {
   if (uon) for (const b of usersL) { const d = T[b.type].pop ? Math.max(b.pop, 1) : b.jcap * .4; for (const k in accU) { accU[k] += d; if (accU[k] > sup[k]) b.lack.push(k); } }
   const facN = dirty.filter(f => f.type === 'factory').length;
   G.wpol = clamp((uon ? (1 - sup.sewer / Math.max(ud, 1)) * .8 : 0) + facN * .04, 0, 1);
-  const trips = workers + pop * .15, rcap = Math.max(1, roads) * 22 * (1 + blds.filter(b => b.type === 'parkade' && live(b)).length * .04);
+  let trW = 0, trS = 0; for (const b of blds) if (T[b.type].pop) { const w = Math.max(b.pop, 1); trW += w; if (b.cov?.metro) trS += w; else if (b.cov?.stop) trS += w * (blds.some(q => (q.type === 'depot') && live(q)) ? .8 : .55); }
+  G.transit = trW ? trS / trW : 0;
+  let avs = 0; for (const c of grid) if (c.t === 1) avs += c.rt ? 1.8 : 1;
+  G.hasRail = blds.some(b => b.type === 'rail' && live(b)); G.hasAir = blds.some(b => b.type === 'airport' && live(b)); G.hasPort = blds.some(b => b.type === 'port' && live(b));
+  const trips = (workers + pop * .15) * (1 - G.transit * .45), rcap = Math.max(1, avs) * 22 * (1 + blds.filter(b => b.type === 'parkade' && live(b)).length * .04);
   G.cong = pop > 150 ? clamp(trips / rcap - .5, 0, 1) : 0;
   let hlS = 0, nzS = 0, lvS = 0, apS = 0;
   let hs = 0, ws = 0, income = 0, cs = 0, incR = 0, incB = 0;
@@ -1410,12 +1469,12 @@ function simHour(quiet) {
     b.crime = clamp(4 + 45 * G.unemp + Math.max(0, 55 - (b.hap ?? 60)) * .35 + (pop > 800 ? 4 : 0), 0, 70) * (b.cov.police ? .35 : 1) * (law('patrol') ? .75 : 1);
     const lk = b.lack || (b.lack = []);
     let rn = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if (isRoad(b.i + a, b.j + c)) rn += tlSet.has((b.i + a) * N + b.j + c) ? 3 : 1;
-    b.noise = clamp((rn * 1.1 * clamp(pop / 1500, .3, 1.5) + (dirty.some(f => Math.hypot(f.i + 1 - cx, f.j + 1 - cz) < 3.5) ? 5 : 0)) * (law('quiet') ? .6 : 1), 0, 15);
+    b.noise = clamp((rn * 1.1 * clamp(pop / 1500, .3, 1.5) + (dirty.some(f => Math.hypot(f.i + 1 - cx, f.j + 1 - cz) < 3.5) ? 5 : 0) + (blds.some(q => q.type === 'airport' && Math.hypot(q.i + 1 - cx, q.j + 1 - cz) < 5) ? 6 : 0)) * (law('quiet') ? .6 : 1), 0, 15);
     b.health = clamp(82 - (b.dirty ? 22 : 0) - G.wpol * 25 - (lk.includes('water') ? 20 : 0) - (lk.includes('sewer') ? 12 : 0) - (lk.includes('trash') ? 8 : 0) + (b.cov.hosp ? 14 : 0) + (b.cov.park ? 4 : 0), 0, 100);
     if (b.health < 50) lk.push('sick');
     b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 && (G.wpol || 0) < .4 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
       ['Работа', jobTerm], ['Магазины', shopTerm], ['Преступность', -b.crime * .4], ['Ямы на дорогах', holeTerm], ['Дым завода', b.dirty ? -16 : 0], ['Красивый дом', t.hap ? 4 : 0], ['Улучшения', b.e.hap],
-      ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0], ['Электричество', lk.includes('power') ? -14 : 0], ['Водопровод', lk.includes('water') ? -14 : 0], ['Канализация', lk.includes('sewer') ? -6 : 0], ['Вывоз мусора', lk.includes('trash') ? -8 : 0], ['Здоровье', (b.health - 70) * .2], ['Шум', -b.noise * .6], ['Пробки', -G.cong * 10]];
+      ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0], ['Электричество', lk.includes('power') ? -14 : 0], ['Водопровод', lk.includes('water') ? -14 : 0], ['Канализация', lk.includes('sewer') ? -6 : 0], ['Вывоз мусора', lk.includes('trash') ? -8 : 0], ['Здоровье', (b.health - 70) * .2], ['Шум', -b.noise * .6], ['Пробки', -G.cong * 10], ['Транспорт рядом', b.cov.metro ? 5 : b.cov.stop ? 3 : 0]];
     b.hap = clamp(b.parts.reduce((s, p) => s + p[1], 0), 0, 100);
     const w = Math.max(b.pop, 1); hs += b.hap * w; ws += w; cs += b.crime * w;
     b.lv = clamp(25 + b.hap * .45 + (nearWater(b.i, b.j, 1) ? 10 : 0) + (b.cov.park ? 6 : 0) - (b.dirty ? 12 : 0) - b.noise * .6 + (b.cov.univ ? 4 : 0), 5, 100);
@@ -1440,6 +1499,7 @@ function simHour(quiet) {
       if (cl === 'com') m *= customers * (law('smallbiz') ? 1.15 : 1) * (law('smoke') ? .97 : 1) * (law('quiet') ? .95 : 1);
       if (cl === 'ind' && law('eco')) m *= .9;
       if (cl === 'com') m *= 1 - G.cong * .15;
+      m *= (G.hasRail ? 1.08 : 1) * (G.hasAir && cl !== 'ind' ? 1.12 : 1) * (G.hasPort && cl === 'ind' ? 1.15 : 1);
       if (b.lack?.includes('power')) m *= .5; if (b.lack?.includes('water')) m *= .85;
       b.fill = fill[cl]; b.inc = b.jcap * b.fill * m; incB += b.inc;
     } else b.inc = 0;
@@ -1507,7 +1567,7 @@ function advice() {
   if (!blds.some(b => b.type === 'fire') && G.pop > 200) a.push('В городе нет пожарной части.');
   const u = G.util; if (u?.on) for (const [k, n, w] of [['power', 'электричества', 'ТЭЦ, ветряки или солнечную станцию'], ['water', 'воды', 'водозабор'], ['sewer', 'канализации', 'очистные сооружения'], ['trash', 'вывоза мусора', 'мусорный полигон или сортировку']]) if (u.sup[k] < u.dem) a.push(`Не хватает ${n}: постройте ${w} (вкладка «Коммуналка»).`);
   if ((G.wpol || 0) > .4) a.push('Река грязная: нужны очистные сооружения.');
-  if ((G.cong || 0) > .3) a.push('Пробки: проложите больше дорог и постройте парковки.');
+  if ((G.cong || 0) > .3) a.push('Пробки: стройте остановки и метро (вкладка «Транспорт»), расширяйте дороги до проспектов.');
   if ((G.noise || 0) > 8) a.push('В домах шумно: не стройте жильё вплотную к перекрёсткам и заводам.');
   return a.length ? a : ['Город в порядке. Продолжайте строить!'];
 }
@@ -1545,7 +1605,7 @@ function newDay() {
   blds.filter(b => b.inc > 1).sort((x, y) => y.inc - x.inc).slice(0, 6).forEach(b => floatAt(b, '+' + fmt(b.inc) + ' ₽'));
   // ямы появляются от движения
   let made = 0;
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = cell(i, j); if (c.t === 1 && c.ph < 2 && R() < (.006 + G.pop / 400000) * (law('speed') ? .5 : 1)) { c.ph++; made++; } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = cell(i, j); if (c.t === 1 && c.ph < 2 && R() < (.006 + G.pop / 400000) * (law('speed') ? .5 : 1) * (c.rt ? .5 : 1)) { c.ph++; made++; } }
   if (law('roads') && holes + made) { const n = holes; for (const c of grid) c.ph = 0; if (!G.sandbox) G.money -= n * 15; buildRoads(); if (n) toast(`«Ровные дороги»: залатано ям ${n} за ${fmt(n * 15)} ₽`); made = 0; }
   if (made) { buildRoads(); toast(`На дорогах ${made === 1 ? 'появилась новая яма' : 'появилось новых ям: ' + made}. Ям всего: ${holes}`); }
   else toast(`День ${G.day}: ${G.delta >= 0 ? '+' : '−'}${fmt(Math.abs(G.delta))} ₽ в казну`);
@@ -1599,7 +1659,7 @@ function doBuild(type, i, j) {
 function doBull(i, j) {
   const c = cell(i, j); if (!c) return;
   if (c.b) { if (!pay(bullCost(c.b))) return; const b = c.b; demolishFx(b); removeBuilding(b); dropUndo(b); toast(`${T[b.type].name}: снесено`); }
-  else if (c.t === 1) { if (!pay(T.bull.cost)) return; c.t = c.wat ? 2 : 0; c.ph = 0; afterWorldChange(); }
+  else if (c.t === 1) { if (!pay(T.bull.cost)) return; c.t = c.wat ? 2 : 0; c.ph = 0; c.rt = 0; afterWorldChange(); }
   else if (c.t === 0 && !flat(i, j)) { if (!pay(flatCost(i, j))) return; for (const [a, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) HV[a * (N + 1) + q] = 0; c.tree = false; updTerrain(); buildTrees(); toast('Холм срыт, участок ровный'); }
   else if (c.tree) { if (!pay(CLEARC)) return; c.tree = false; buildTrees(); }
   sfx();
@@ -1661,6 +1721,13 @@ function tileAction(i, j) {
     act({ ok: true, text: hill ? `Срыть холм и выровнять участок за ${fmt(price)} ₽?` : `${c.tree && !c.b && c.t !== 1 ? 'Вырубить' : 'Снести'} ${c.b ? '«' + what + '»' : what} за ${fmt(price)} ₽?`, btn: hill ? 'Срыть' : 'Снести', run: () => doBull(i, j) });
     return;
   }
+  if (tool === 'avenue') {
+    if (!(c?.t === 1)) { toast('Нажмите на дорогу'); setPend(null); return; }
+    if (c.rt) { toast('Здесь уже проспект'); return; }
+    if (G.confirm) pendGhost(i, j);
+    act({ ok: true, text: `Расширить дорогу до проспекта за ${fmt(T.avenue.cost)} ₽? Пропускает почти вдвое больше машин, ям меньше`, btn: 'Расширить', run: () => { if (!pay(T.avenue.cost)) return; c.rt = 1; afterWorldChange(); sfx(); } });
+    return;
+  }
   if (tool === 'fix') {
     if (!(c?.t === 1 && c.ph > 0)) { toast('Здесь нет ямы'); setPend(null); return; }
     if (G.confirm) pendGhost(i, j);
@@ -1671,7 +1738,7 @@ function tileAction(i, j) {
   if (G.confirm) pendGhost(i, j);
   const road = connAt(i, j, t.s);
   const cc = ok ? clearCost(type, i, j) : 0, fp = footprint(i, j, t.s);
-  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : (t.util ? 'мощность ' + fmt(t.cap) : 'радиус ' + Math.round(t.r))}${road ? '' : ' · рядом нет дороги!'}` : (t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
+  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : (t.util ? 'мощность ' + fmt(t.cap) : 'радиус ' + Math.round(t.r))}${road ? '' : ' · рядом нет дороги!'}` : (t.river && j + t.s !== RIVER ? 'Строится только на берегу реки (внизу карты)' : t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
 }
 function reorientNear(path) {
   const set = new Set();
@@ -1710,7 +1777,7 @@ const gridLines = (() => {
   return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16 }));
 })();
 gridLines.visible = false; scene.add(gridLines);
-const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5, power:2.2, wind:2.9, solar:.3, pump:.6, sewer:.6, dump:.4, recycle:.8 };
+const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5, power:2.2, wind:2.9, solar:.3, pump:.6, sewer:.6, dump:.4, recycle:.8, stop:.4, metro:.6, depot:.6, tramdepot:.7, rail:1.2, port:1, airport:1 };
 function updGhost(i, j) {
   if (ghostLock) return;
   ghostPath.clear(); ghost.visible = false;
@@ -1729,8 +1796,8 @@ function updGhost(i, j) {
     ghost.visible = true; ghost.scale.set(s * .96, h, s * .96); ghost.position.set(wx(i) + (s - 1) / 2, h / 2, wx(j) + (s - 1) / 2);
     ghost.material.color.set(canPlace(moving.type, i, j, moving) ? 0x3ee08f : 0xff5040); return;
   }
-  if (tool === 'bull' || tool === 'fix') {
-    const c = cell(i, j); const ok = tool === 'bull' ? (c.b || c.t === 1 || c.tree || (c.t === 0 && !flat(i, j))) : (c.t === 1 && c.ph);
+  if (tool === 'bull' || tool === 'fix' || tool === 'avenue') {
+    const c = cell(i, j); const ok = tool === 'bull' ? (c.b || c.t === 1 || c.tree || (c.t === 0 && !flat(i, j))) : tool === 'avenue' ? (c.t === 1 && !c.rt) : (c.t === 1 && c.ph);
     let s = 1, x = wx(i), z = wx(j);
     if (tool === 'bull' && c.b) { s = T[c.b.type].s; x = wx(c.b.i) + (s - 1) / 2; z = wx(c.b.j) + (s - 1) / 2; }
     ghost.visible = true; ghost.scale.set(s, .12, s); ghost.position.set(x, .06, z);
@@ -1790,7 +1857,7 @@ function renderCards() {
   const list = Object.entries(T).filter(([, t]) => (t.tab || t.cat) === cat);
   $('#cards').innerHTML = list.map(([k, t]) => {
     const ok = avail(k);
-    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○' }[k] || ''}</div>`;
+    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○' }[k] || ''}</div>`;
     const price = T[k].cat === 'zone' ? (t.cost ? t.cost + ' ₽ за клетку' : 'бесплатно') : k === 'fixall' ? `${fmt(holes * t.cost)} ₽` : k === 'move' ? '25% цены' : k === 'bull' ? 'от 5 ₽' : `${fmt(t.cost)} ₽`;
     const no = !G.sandbox && G.money < (k === 'fixall' ? holes * t.cost : t.cost);
     return `<button class="card${tool === k ? ' on' : ''}" data-t="${k}" ${ok ? '' : 'disabled'}>${img}<span>${t.name}</span><small class="${no ? 'no' : ''}">${ok ? price : 'с ' + fmt(t.unlock) + ' жит.'}</small></button>`;
@@ -2155,7 +2222,7 @@ function updPlane(dt, now) {
   planeP.d += dt * 7; const dx = Math.cos(planeA), dz = -Math.sin(planeA);
   airplane.position.set(planeP.x + dx * planeP.d, 20, planeP.z + dz * planeP.d); airplane.rotation.set(0, planeA, 0); airplane.visible = true;
   const bl = Math.sin(now / 160) > .6 ? 1 : .15; blinkR.opacity = blinkG.opacity = .4 + nightF * .6; blinkW.opacity = bl * (.3 + nightF * .7);
-  if (planeP.d > 180) { planeP = null; planeWait = 30 + R() * 40; airplane.visible = false; }
+  if (planeP.d > 180) { planeP = null; planeWait = (G.hasAir ? 8 : 30) + R() * (G.hasAir ? 12 : 40); airplane.visible = false; }
 }
 // вертолёт санавиации над поликлиникой
 const heli = (() => {
@@ -2462,6 +2529,8 @@ function utilRows() {
     <p class="cap">Здоровье жителей ${Math.round(G.health ?? 80)}%</p>${bar((G.health ?? 80) / 100)}
     <p class="cap">Шум ${Math.round((G.noise || 0) / 15 * 100)}%</p>${bar((G.noise || 0) / 15, false)}
     <p class="cap">Пробки ${pct(G.cong || 0)}</p>${bar(G.cong || 0, false)}
+    <p class="cap">Ездят на общественном транспорте ${pct(G.transit || 0)}</p>${bar(G.transit || 0)}
+    <p>${[G.hasRail && 'вокзал: бизнес +8%', G.hasAir && 'аэропорт: офисы и торговля +12%', G.hasPort && 'порт: заводы +15%'].filter(Boolean).join(' · ')}</p>
     <dl class="kv"><dt>Средняя стоимость земли</dt><dd>${Math.round(G.lvAvg || 0)} из 100</dd></dl>`;
 }
 
@@ -2470,6 +2539,34 @@ const rotorGeo = mergeGeometries([0, 1, 2].map(q => new THREE.BoxGeometry(.015, 
 const dirtyWaterC = new THREE.Color('#6b7a4a');
 let zonesDirty = true;
 function updWind(dt) { for (const b of blds) { const r = b.obj.userData.rotor; if (r) r.rotation.x += dt * (1.5 + WF.cloud * 2.5) * (G.speed ? 1 : .15); } }
+
+// ---------- поезд, корабли
+const RAILZ = zF + 2.4;
+const railKit = (() => { const k = new Kit(); k.box(TL * 2, .06, .5, MAT.granite, 0, 0, RAILZ); k.box(TL * 2, .03, .03, MAT.metal, 0, .06, RAILZ - .1); k.box(TL * 2, .03, .03, MAT.metal, 0, .06, RAILZ + .1); for (let x = -TL; x < TL; x += .35) k.box(.06, .02, .34, MAT.trunk, x, .05, RAILZ); const g = k.build(false); scene.add(g); return g; })();
+const train = (() => {
+  const g = new THREE.Group(), k = new Kit();
+  k.box(.6, .28, .22, MAT.redS, 0, .08, 0); k.box(.2, .1, .2, MAT.dark, .15, .36, 0); k.box(.04, .12, .2, MAT.glass, .29, .2, 0);
+  for (let q = 1; q <= 6; q++) { k.box(.62, .26, .22, q % 2 ? MAT.awning[2] : MAT.white, -q * .68, .08, 0); k.box(.6, .07, .225, MAT.glass, -q * .68, .2, 0); }
+  g.add(k.build(false)); g.position.set(-80, 0, RAILZ); scene.add(g); return g;
+})();
+let trX = -80, trDir = 1, trWait = 0;
+function updTrain(dt) {
+  if (trWait > 0) { trWait -= dt * Math.max(G.speed, .3); return; }
+  const st = blds.find(b => b.type === 'rail' && b.born === -1 && !b.burnt);
+  const v = dt * 6 * Math.max(G.speed, .3) * trDir, nx = trX + v;
+  if (st) { const sx = st.obj.position.x + .6 + (trDir > 0 ? 2 : -2); if ((trX - sx) * (nx - sx) <= 0 && Math.abs(trX - sx) < 5) { trX = sx; trWait = 4; return; } }
+  trX = nx; if (trX > 85 || trX < -85) { trDir *= -1; trWait = 6; }
+  train.position.x = trX; train.rotation.y = trDir > 0 ? 0 : Math.PI;
+}
+const ships = [0, 1].map(n => {
+  const k = new Kit(); k.box(1.4, .18, .4, MAT.redS, 0, -.12, 0); k.box(1.4, .04, .42, MAT.dark, 0, .06, 0); k.box(.25, .3, .32, MAT.white, -.5, .06, 0);
+  for (let q = 0; q < 6; q++) k.box(.2, .1, .14, MAT.bins[q % 4], -.15 + (q % 3) * .22, .1 + Math.floor(q / 3) * .1, (q % 2 ? .08 : -.08));
+  const g = k.build(false); g.position.set(n ? 40 : -60, -.14, (zR + zF) / 2 + (n ? -1 : 1)); g.userData.d = n ? -1 : 1; scene.add(g); return g;
+});
+function updShips(dt) {
+  const hasPort = blds.some(b => b.type === 'port' && b.born === -1);
+  ships.forEach((s, n) => { s.visible = n === 0 || hasPort; const f = SU.uSnow.value > .5; if (f) return; s.position.x += dt * .8 * Math.max(G.speed, .3) * s.userData.d; s.rotation.y = s.userData.d > 0 ? 0 : Math.PI; if (Math.abs(s.position.x) > 80) s.userData.d *= -1; });
+}
 
 // ---------- цикл
 const clock = new THREE.Clock();
@@ -2485,7 +2582,7 @@ function frame() {
   }
   updBuild(dt, now); windU.value = now / 1000;
   setLight(G.alwaysDay ? 13 : G.hour);
-  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now);
+  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updTrain(dt); updShips(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now);
   const t = controls.target; t.x = clamp(t.x, -HALF - 4, HALF + 4); t.z = clamp(t.z, -HALF - 4, HALF + 4);
   controls.update();
   if (now - uiT > 400) { uiT = now; if (zonesDirty) { zonesDirty = false; buildZones(); } updStats(); if (G.speed) refreshInfo(); updIcons(now); if (now - miniT > 1000) { miniT = now; drawMini(); } }
