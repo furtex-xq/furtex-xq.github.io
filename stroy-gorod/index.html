@@ -163,7 +163,7 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
   <div id="confirm" hidden><span id="cText"></span><button id="cOk">Построить</button><button id="cNo" aria-label="Отмена">✕</button></div>
   <div id="panel">
     <nav id="tabs">
-      <button data-c="res" class="on">Жильё</button><button data-c="job">Работа</button><button data-c="svc">Город</button><button data-c="road">Дороги</button><button data-c="shop">Магазин</button><button data-c="cult">Культура</button><button data-c="trans">Транспорт</button><button data-c="util">Коммуналка</button><button data-c="zone">Зоны</button><button data-c="tool">Снос и ямы</button>
+      <button data-c="res" class="on">Жильё</button><button data-c="job">Работа</button><button data-c="shops">Магазины</button><button data-c="food">Еда</button><button data-c="svc">Город</button><button data-c="road">Дороги</button><button data-c="shop">Покупки</button><button data-c="cult">Культура</button><button data-c="trans">Транспорт</button><button data-c="util">Коммуналка</button><button data-c="zone">Зоны</button><button data-c="tool">Снос и ямы</button>
     </nav>
     <div id="cards"></div>
   </div>
@@ -323,7 +323,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x9cc6ea, 45, 120);
-const camera = new THREE.PerspectiveCamera(coarse && innerWidth < innerHeight ? 50 : 38, innerWidth / innerHeight, 0.1, 400);
+const camera = new THREE.PerspectiveCamera(coarse && innerWidth < innerHeight ? 50 : 38, innerWidth / innerHeight, 0.3, 450);
 camera.position.set(9, 12, 12);
 if (innerWidth < innerHeight) camera.position.multiplyScalar(1.25);
 const controls = new MapControls(camera, renderer.domElement);
@@ -881,7 +881,7 @@ function renoOf(m) {
   if (!renoCache.has(m)) { const o = m.userData.o, w = new THREE.Color(o.wall).lerp(new THREE.Color('#ffffff'), .22).getStyle(); renoCache.set(m, facade({ ...o, graf: 0, wall: w, frame: '#ffffff', win: o.rough && o.rough < .5 ? o.win : '#3f74a0', shine: 1, noise: 40 })); }
   return renoCache.get(m);
 }
-const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal, stop: MAT.walk, metro: MAT.glass, depot: MAT.factF, tramdepot: MAT.dohodF[1], rail: MAT.dohodF[0], port: MAT.metal, airport: MAT.glass, farm: MAT.redS, sawmill: MAT.trunk, mine: MAT.factF, bank: MAT.white, labor: MAT.officeF[1], hotel: MAT.officeF[b.v % 2], club: MAT.dark, cinema: MAT.mallF, theater: MAT.dohodF[b.v % 5], museum: MAT.white, stadium: MAT.walk, church: MAT.white, post: MAT.white, telecom: MAT.walk, bigpark: MAT.grass, plaza: MAT.granite, monument: MAT.walk, ferris: MAT.walk, tvtower: MAT.white }[b.type]);
+const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal, stop: MAT.walk, metro: MAT.glass, depot: MAT.factF, tramdepot: MAT.dohodF[1], rail: MAT.dohodF[0], port: MAT.metal, airport: MAT.glass, farm: MAT.redS, sawmill: MAT.trunk, mine: MAT.factF, bank: MAT.white, labor: MAT.officeF[1], hotel: MAT.officeF[b.v % 2], club: MAT.dark, cinema: MAT.mallF, theater: MAT.dohodF[b.v % 5], museum: MAT.white, stadium: MAT.walk, church: MAT.white, post: MAT.white, telecom: MAT.walk, bigpark: MAT.grass, plaza: MAT.granite, monument: MAT.walk, ferris: MAT.walk, tvtower: MAT.white }[b.type] || MAT.shopF);
 const PITCHED = { house: 1, dohod: 1 };
 function addVis(k, b) {
   const t = b.type, s = T[t].s, e = s / 2 - .08;
@@ -1006,7 +1006,7 @@ function updMarks(now) { for (const r of reqs) { const b = r.b, s = T[b.type].s;
 const grid = []; // {t:0 земля / 1 дорога / 2 вода, b:здание, tree, ph:ямы}
 const cell = (i, j) => (i >= 0 && j >= 0 && i < N && j < N) ? grid[i * N + j] : null;
 const wx = i => i - HALF + .5;
-const isRoad = (i, j) => cell(i, j)?.t === 1 || (i < 0 && j === ENTRY_J) || (j === N && cell(i, N - 1)?.t === 1);
+const isRoad = (i, j) => cell(i, j)?.t === 1 || (!G.isl && i < 0 && j === ENTRY_J) || (j === N && cell(i, N - 1)?.t === 1);
 const ENTRY_J = 13;
 const blds = [];
 let nextId = 1;
@@ -1061,6 +1061,7 @@ function genTerrain(noLakes) {
   vals.sort((p, q) => q[0] - p[0]);
   const n = Math.floor(vals.length * bio.lakes);
   for (let k = 0; k < n; k++) { const [, i, j] = vals[k]; const c = cell(i, j); c.t = 2; c.lake = 1; c.sea = 0; }
+  if (G.isl) for (let a = 0; a <= N; a++) for (let c = 0; c <= RIVER; c++) { if ([[a - 1, c - 1], [a, c - 1], [a - 1, c], [a, c]].some(([i, j]) => cell(i, j)?.lake)) HV[a * (N + 1) + c] = Math.min(HV[a * (N + 1) + c], -.42); }
   for (let a = 1; a < N; a++) for (let c = 1; c < RIVER; c++) { // угол внутри озера — дно
     if ([[a - 1, c - 1], [a, c - 1], [a - 1, c], [a, c]].every(([i, j]) => cell(i, j)?.lake)) HV[a * (N + 1) + c] = -.45;
   }
@@ -1092,13 +1093,8 @@ const scenery = new THREE.Group(); scene.add(scenery);
 function buildScenery() {
   scenery.clear();
   const k = new Kit(), bio = BIOMES[G.biome];
-  if (G.isl) { // мост на материк
-    const z = wx(ENTRY_J), x0 = -TL, x1 = -HALF;
-    k.box(x1 - x0, .08, 1.1, MAT.granite, (x0 + x1) / 2, -.08, z); k.box(x1 - x0, .02, 1, MAT.asphalt, (x0 + x1) / 2, 0, z);
-    for (const s of [-1, 1]) { k.box(x1 - x0, .07, .03, MAT.metal, (x0 + x1) / 2, .02, z + s * .52); }
-    for (let x = x0 + 1; x < x1; x += .8) k.box(.35, .006, .04, MAT.mark, x, .02, z);
-    for (let x = x0 + 2; x < x1; x += 3) k.cyl(.12, .16, 2.6, MAT.granite, x, -2.6, z, 8);
-  } else {
+  lakeMat.uniforms.uLevel.value = G.isl ? -.1 : .012; lakeMat.uniforms.uMinD.value = G.isl ? 0 : .35;
+  if (G.isl) {  } else {
   k.box(TL * 2, .3, .12, MAT.granite, 0, -.27, zR); k.box(TL * 2, .3, .12, MAT.granite, 0, -.27, zF);
   k.box(TL - HALF, .02, 1, MAT.asphalt, -HALF - (TL - HALF) / 2, 0, wx(ENTRY_J));
   for (let x = -TL + 1; x < -HALF; x += .8) k.box(.35, .006, .04, MAT.mark, x, .02, wx(ENTRY_J));
@@ -1114,7 +1110,7 @@ function buildScenery() {
   for (let x = -40; x < 40; x += 1.6 + R()) { if (R() < .35) continue; const h = .8 + R() * 1.6; k.box(1.2, h, .9, pick(MAT.dohodF), x, 0, zF + 1.2); k.box(1.25, .06, .95, MAT.roof, x, h, zF + 1.2); }
   }
   const lk = new Kit();
-  for (let i = 0; i < N; i++) for (let j = 0; j < RIVER; j++) if (cell(i, j)?.lake) lk.add(new THREE.PlaneGeometry(1.02, 1.02), lakeMat, wx(i), .012, wx(j), 0, -Math.PI / 2);
+  for (let i = 0; i < N; i++) for (let j = 0; j < RIVER; j++) if (cell(i, j)?.lake) lk.add(new THREE.PlaneGeometry(1.02, 1.02), lakeMat, wx(i), G.isl ? -.1 : .012, wx(j), 0, -Math.PI / 2);
   scenery.add(k.build());
   if (lk.p.length) { const g = lk.build(false); g.children.forEach(m => { m.renderOrder = 1; m.receiveShadow = false; }); scenery.add(g); }
 }
@@ -1452,11 +1448,11 @@ function freshWorld(noLakes) {
   for (const c of grid) c.wat = c.t === 2 ? 1 : 0;
   const bio = BIOMES[G.biome], ei = G.isl ? ENTRY_I : 0, dens = bio.dens * (G.isl ? IFOR[G.isl.f ?? 0].k : 1);
   for (let i = 0; i < N; i++) for (let j = 0; j < RIVER; j++) {
-    const c = cell(i, j); if (c.t !== 0 || Math.hypot(i - 2.5 - ei, j - ENTRY_J) < 3.2) continue;
+    const c = cell(i, j); if (c.t !== 0 || (!G.isl && Math.hypot(i - 2.5, j - ENTRY_J) < 3.2)) continue;
     if (G.isl && SEAD[i * N + j] <= (G.isl.beach ? 2 : 1) && !bio.warm) continue;
     if (R() < dens) c.tree = true;
   }
-  for (let i = 0; i < 6 + ei; i++) { const c = grid[i * N + ENTRY_J]; c.t = 1; c.tree = false; c.lake = 0; }
+  if (!G.isl) for (let i = 0; i < 6; i++) { const c = grid[i * N + ENTRY_J]; c.t = 1; c.tree = false; c.lake = 0; }
 }
 function worldVisuals() { updTerrain(); buildScenery(); }
 function clearAll() { while (reqs.length) dropReq(reqs[0]); while (blds.length) removeBuilding(blds[0]); cars.length = 0; peds.length = 0; }
@@ -1464,7 +1460,7 @@ function serialize() {
   return {
       v: 1, biome: G.biome, relief: G.relief, ns: NS, hv: Array.from(HV, v => Math.round(v * 100)).join(','), laws: G.laws, tax: G.tax, money: G.money, day: G.day, hour: G.hour, sandbox: G.sandbox, alwaysDay: G.alwaysDay, shadows: G.shadows, unlocked: G.unlocked,
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
-      b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0)]), confirm: G.confirm, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
+      b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0)]), confirm: G.confirm, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, food: { stock: Math.round(G.food?.stock || 0) }, foodSet: G.foodSet || null, aid: G.aid || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
       z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
@@ -1481,7 +1477,7 @@ function loadData(d) {
   grid.forEach((c, n) => { const v = g[n] || 0; if (c.t === 2) { if (v % 10 === 1) { c.t = 1; c.ph = Math.floor(v / 10); } return; } c.t = v % 10 === 1 ? 1 : 0; c.ph = c.t === 1 ? Math.floor(v / 10) : 0; c.tree = v === 3; });
   Object.assign(G, { money: d.money, day: d.day, hour: d.hour, sandbox: !!d.sandbox, alwaysDay: !!d.alwaysDay, shadows: d.shadows ?? G.shadows, unlocked: d.unlocked || {} });
   const list = d.b.map(([type, i, j, pop, rot, v, u, set, day, angry, boost, burnt, prog, el, elAt]) => T[type] ? addBuilding(type, i, j, { pop, rot, v, u, set, day, angry, boost, burnt, prog: prog ?? 1, el: el ?? 1, elAt }) : null);
-  G.own = d.own || {}; G.buff = d.buff || {}; G.autoEl = !!d.autoEl; G.wireTip = d.wireTip || 0;
+  G.own = d.own || {}; G.buff = d.buff || {}; G.food = { stock: d.food?.stock ?? 300 }; G.foodSet = d.foodSet || null; G.aid = d.aid || {}; G.autoEl = !!d.autoEl; G.wireTip = d.wireTip || 0;
   worldVisuals();
   G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.taxB = d.taxB ?? 1; G.quest = d.quest ?? (d.b.length > 8 ? 4 : 0); G.ach = d.ach || {}; G.news = d.news || []; G.hist = d.hist || { p: [], m: [], h: [] }; G.scen = d.scen || null; G.disasters = d.dis ?? true; G.wonElect = !!d.won; G.survived = !!d.surv; G.loans = d.loans || []; G.bonds = d.bonds || []; G.corr = d.corr ?? .03; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
@@ -1563,12 +1559,12 @@ function newGame(biome, relief) {
   G.biome = biome && BIOMES[biome] ? biome : pick(Object.keys(BIOMES)); G.relief = relief && RELIEF[relief] ? relief : pick(['flat', 'hills', 'hills', 'mount']);
   NS = Math.floor(R() * 9999) + 1;
   freshWorld(); worldVisuals();
-  Object.assign(G, { money: 5000, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {} });
+  Object.assign(G, { money: 5000, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, food: { stock: 300 }, foodSet: null, aid: {} });
   undoStack.length = 0;
   afterWorldChange(); simHour(true); renderCards(); save();
   toast(`Новая карта: ${BIOMES[G.biome].name}, ${RELIEF[G.relief].name.toLowerCase()}. Проложите дорогу от шоссе слева${G.biome === 'steppe' ? '' : ' и расчистите лес под дома'}.`);
 }
-function afterWorldChange() { buildRoads(); buildTrees(); treesDirty = false; roadsCache = roadTiles(); }
+function afterWorldChange() { buildRoads(); buildTrees(); treesDirty = false; roadsCache = roadTiles(); if (roadsCache.length < 2) { cars.length = 0; peds.length = 0; } }
 
 // ---------- законы
 const LAWS = [
@@ -1595,7 +1591,7 @@ const SHOPCAP = { shop:220, mall:1800 };
 
 // ---------- симуляция
 function simHour(quiet) {
-  SKc = shopK(); elTick();
+  SKc = shopK(); AIDc = aidK(); elTick();
   let up = 0, pop = 0, wh = 0, roads = 0; const upCat = {};
   const cap = { com:0, ind:0, off:0 };
   for (const c of grid) if (c.t === 1) roads++;
@@ -1632,7 +1628,7 @@ function simHour(quiet) {
   const whAvg = jobs ? wh / jobs : 0;
   const jobTerm = pop < 60 ? 6 : G.unemp < .05 ? 8 : -38 * G.unemp;
   const holeTerm = -Math.min(22, holes * .7);
-  const shopTerm = pop < 60 ? 0 : G.shopR >= 1 ? 3 : -14 * (1 - G.shopR);
+  const shopTerm = pop < 60 ? 0 : (G.shopR >= 1 ? 2 : -10 * (1 - G.shopR)) + goodsTerm();
   const lawHap = (law('smoke') ? 2 : 0) + (law('quiet') ? 2 : 0) + (law('transport') ? 3 : 0) + (law('speed') ? 1 : 0) + (law('mortgage') ? 2 : 0) + (law('green') ? 2 : 0) + (law('pension') ? 3 : 0);
   // коммунальные службы, экология, пробки
   const usersL = blds.filter(b => (T[b.type].pop || T[b.type].jobs) && live(b)).sort((a, b) => a.id - b.id);
@@ -1662,12 +1658,12 @@ function simHour(quiet) {
     let rn = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if (isRoad(b.i + a, b.j + c)) rn += tlSet.has((b.i + a) * N + b.j + c) ? 3 : 1;
     b.noise = clamp((rn * 1.1 * clamp(pop / 1500, .3, 1.5) + (dirty.some(f => Math.hypot(f.i + 1 - cx, f.j + 1 - cz) < 3.5) ? 5 : 0) + (blds.some(q => q.type === 'airport' && Math.hypot(q.i + 1 - cx, q.j + 1 - cz) < 5) ? 6 : 0) + (blds.some(q => (q.type === 'club' || q.type === 'stadium') && Math.hypot(q.i + .5 - cx, q.j + .5 - cz) < 2.5) ? 4 : 0)) * (law('quiet') ? .6 : 1), 0, 15);
     b.health = clamp(82 - (b.dirty ? 22 : 0) - G.wpol * 25 - (lk.includes('water') ? 20 : 0) - (lk.includes('sewer') ? 12 : 0) - (lk.includes('trash') ? 8 : 0) + (b.cov.hosp ? 14 : 0) + (b.cov.park ? 4 : 0), 0, 100);
-    b.health = clamp(b.health + SKc.health, 0, 100); b.crime *= SKc.crime;
+    b.health = clamp(b.health + SKc.health + (AIDc.health || 0) - (G.food && G.pop >= 40 ? (1 - G.food.sat) * 25 : 0) + (G.goods ? G.goods.med * 4 : 0), 0, 100); b.crime *= SKc.crime * AIDc.crime;
     if (b.health < 50) lk.push('sick');
     b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 && (G.wpol || 0) < .4 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
       ['Работа', jobTerm], ['Магазины', shopTerm], ['Преступность', -b.crime * .4], ['Ямы на дорогах', holeTerm], ['Дым завода', b.dirty ? -16 : 0], ['Красивый дом', t.hap ? 4 : 0], ['Улучшения', b.e.hap],
       ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0], ['Электричество', lk.includes('power') ? -14 : 0], ['Водопровод', lk.includes('water') ? -14 : 0], ['Канализация', lk.includes('sewer') ? -6 : 0], ['Вывоз мусора', lk.includes('trash') ? -8 : 0], ['Здоровье', (b.health - 70) * .2], ['Шум', -b.noise * .6], ['Пробки', -G.cong * 10], ['Транспорт рядом', b.cov.metro ? 5 : b.cov.stop ? 3 : 0], ['Театр, кино, музей', b.cov.culture ? 4 : 0], ['Стадион', b.cov.sport ? 3 : 0], ['Храм рядом', b.cov.faith ? 2 : 0], ['Почта и связь', (b.cov.post ? 1.5 : 0) + (b.cov.net ? 2 : 0)], ['Ночная жизнь', G.hasClub ? 2 : 0], ['Стихия', (G.heat > G.day ? (b.cov.hosp ? -3 : -8) : 0) + (G.bliz > G.day ? -5 : 0)]];
-    if (SKc.hap) b.parts.push(['Покупки для города', SKc.hap]); if (lk.includes('wire')) b.parts.push(['Нет электропроводки', -15]);
+    if (SKc.hap) b.parts.push(['Покупки для города', SKc.hap]); { const ft = foodTerm(); if (ft) b.parts.push(['Еда', Math.round(ft)]); } if (AIDc.hap) b.parts.push(['Господдержка', Math.round(AIDc.hap * 10) / 10]); if (lk.includes('wire')) b.parts.push(['Нет электропроводки', -15]);
     b.hap = clamp(b.parts.reduce((s, p) => s + p[1], 0), 0, 100);
     const w = Math.max(b.pop, 1); hs += b.hap * w; ws += w; cs += b.crime * w;
     b.lv = clamp(25 + b.hap * .45 + (nearWater(b.i, b.j, 1) ? 10 : 0) + (b.cov.park ? 6 : 0) - (b.dirty ? 12 : 0) - b.noise * .6 + (b.cov.univ ? 4 : 0), 5, 100);
@@ -1676,7 +1672,7 @@ function simHour(quiet) {
   const hap = ws ? hs / ws : clamp(54 + holeTerm, 0, 100);
   G.hap += (hap - G.hap) * (quiet ? 1 : .25);
   G.crime = ws ? cs / ws : 0; G.health = ws ? hlS / ws : 80; G.noise = ws ? nzS / ws : 0; G.lvAvg = ws ? lvS / ws : 40; G.apol = ws ? apS / ws : 0;
-  const growK = law('mortgage') ? .24 : .12;
+  const growK = (law('mortgage') ? .24 : .12) * AIDc.grow;
   for (const b of blds) {
     const t = T[b.type];
     if (t.pop) {
@@ -1684,13 +1680,14 @@ function simHour(quiet) {
       if (live(b)) target = Math.min(cp, cp * clamp(.3 + b.hap / 100 * .75, 0, 1) * (pop < 80 ? 1 : clamp(.5 + (1 - G.unemp) * .55, 0, 1)));
       if (b.lack?.includes('power') || b.lack?.includes('water')) target *= .7;
       if (b.lack?.includes('wire')) target *= .2;
+      if (pop >= 80 && G.food) target *= .55 + .45 * G.food.sat;
       const d = target - b.pop; b.pop = clamp(b.pop + (d > 0 ? Math.max(1, d * growK) : d * .08), 0, cp);
       if (Math.abs(target - b.pop) < 1) b.pop = target;
       b.inc = b.pop * 1.1 * (1 + b.e.inc) * RENT_I[b.set] * TAX.inc[G.tax] * (1 + (b.edu || 0) * .5) * (.8 + (b.lv || 50) / 250); incR += b.inc;
     } else if (t.jobs) {
       const cl = JOBC[b.type];
       let m = WAGEC[cl] * (1 + b.e.inc) * WAGE_I[b.set] * TAX.inc[G.taxB ?? G.tax] * (G.hasBank ? 1.05 : 1) * (b.strike > G.day ? 0 : 1);
-      if (cl === 'com') m *= customers * (law('smallbiz') ? 1.15 : 1) * (law('smoke') ? .97 : 1) * (law('quiet') ? .95 : 1);
+      if (cl === 'com') m *= customers * (FSELL[b.type] ? PRICE_K[FOOD_SET().price] : 1) * (law('smallbiz') ? 1.15 : 1) * (law('smoke') ? .97 : 1) * (law('quiet') ? .95 : 1);
       if (cl === 'ind' && law('eco')) m *= .9;
       if (cl === 'com') m *= 1 - G.cong * .15;
       m *= (cl === 'off' && blds.some(q => T[q.type].svc === 'net' && live(q)) ? 1.08 : 1) * (b.type === 'hotel' ? 1 + (G.tourists || 0) / 200 : 1) * (G.hasRail ? 1.08 : 1) * (G.hasAir && cl !== 'ind' ? 1.12 : 1) * (G.hasPort && cl === 'ind' ? 1.15 : 1);
@@ -1755,6 +1752,8 @@ function advice() {
   if (G.unemp > .1 && G.cap?.off > G.workers * .3 && G.edu < .6) a.push('Офисам не хватает образованных работников: стройте школы и университет.');
   else if (G.unemp > .1) a.push('Много безработных: нужны заводы, магазины или офисы.');
   if (G.shopR < .8 && G.pop > 100) a.push('Жителям не хватает магазинов.');
+  if (G.food && G.pop >= 40 && G.food.sat < .9) a.push('Еды не хватает: ' + foodAdvice() + ' Подробно во вкладке «Еда».');
+  if (G.goods && G.pop > 300) { const miss = Object.entries(GOODS).filter(([k]) => (G.goods[k] ?? 1) < .5).map(([, [n]]) => n.toLowerCase()); if (miss.length) a.push('Жителям негде купить: ' + miss.join(', ') + '. Вкладка «Магазины».'); }
   if (G.crime > 15) a.push('Высокая преступность: постройте полицию или примите закон о дружине.');
   if (holes > 6) a.push('Много ям: залатайте их или примите программу «Ровные дороги».');
   if (G.delta < 0) a.push('Бюджет в минусе: поднимите налоги или отмените дорогие законы.');
@@ -1778,12 +1777,15 @@ function renderCity() {
     <p class="cap">Безработица ${pct(G.unemp || 0)}</p>${bar(G.unemp || 0, false)}
     <p class="cap">Преступность ${Math.round(G.crime || 0)}%</p>${bar((G.crime || 0) / 70, false)}
     <p class="cap">Обеспеченность магазинами ${pct(Math.min(G.shopR ?? 1, 2))}</p>${bar(Math.min(G.shopR ?? 1, 1))}
+    <p class="cap">Насыщенность едой ${pct(G.food?.sat ?? 1)}</p>${bar(G.food?.sat ?? 1)}
     ${utilRows()}
     <p class="cap">Рабочие места (занято / всего)</p>
     <dl class="kv"><dt>Заводы</dt><dd>${fmt(c.ind * f.ind)} / ${fmt(c.ind)}</dd><dt>Магазины и ТЦ</dt><dd>${fmt(c.com * f.com)} / ${fmt(c.com)}</dd><dt>Офисы (нужно образование)</dt><dd>${fmt(c.off * f.off)} / ${fmt(c.off)}</dd></dl>
     <p class="cap">Бюджет в день</p>
     <dl class="kv"><dt>Налоги с жителей</dt><dd class="g">+${fmt(G.incR || 0)} ₽</dd><dt>Налоги с бизнеса</dt><dd class="g">+${fmt(G.incB || 0)} ₽</dd><dt>Содержание зданий</dt><dd class="r">−${fmt(G.upB || 0)} ₽</dd><dt>Дороги</dt><dd class="r">−${fmt(G.upR || 0)} ₽</dd><dt>Законы</dt><dd class="r">−${fmt(G.upL || 0)} ₽</dd><dt><b>Итого</b></dt><dd class="${G.delta >= 0 ? 'g' : 'r'}">${G.delta >= 0 ? '+' : '−'}${fmt(Math.abs(G.delta))} ₽</dd></dl>`;
   else if (cityTab === 'fin') body = finHTML();
+  else if (cityTab === 'food') body = foodHTML();
+  else if (cityTab === 'aid') body = aidHTML();
   else if (cityTab === 'goals') { const q = QUESTS[G.quest ?? 0], sc = G.scen && SCEN[G.scen.id]; body = `${sc ? `<p class="cap">Сценарий «${sc.n}»</p><p>${sc.d}. ${G.scen.done === 1 ? 'Пройден!' : G.scen.done === -1 ? 'Провален.' : `Осталось ${Math.max(0, G.scen.d0 + sc.days - G.day)} дн.`}</p>` : ''}
     <p class="cap">Кампания: задание ${Math.min((G.quest ?? 0) + 1, QUESTS.length)} из ${QUESTS.length}</p><p>${q ? `<b>${q[0]}</b><br>${q[1]}. Награда ${fmt(q[3])} ₽` : 'Кампания пройдена!'}</p>
     <p class="cap">Достижения ${Object.keys(G.ach || {}).length} из ${ACH.length}</p><div class="ups">${ACH.map(([id, n, d]) => `<div class="up${G.ach?.[id] ? ' got' : ''}"><div><b>${G.ach?.[id] ? '🏆' : '🔒'} ${n}</b><small>${d}${G.ach?.[id] ? ` · день ${G.ach[id]}` : ''}</small></div></div>`).join('')}</div>`; }
@@ -1794,7 +1796,7 @@ function renderCity() {
     <p class="cap">Налоги с жителей</p><div class="seg" id="taxSeg">${TAX.opts.map((o, n) => `<button class="${G.tax === n ? 'on' : ''}" data-x="${n}">${o}</button>`).join('')}</div><p>${TAX.note[G.tax]}</p>
     <div class="ups">${LAWS.map(l => { const on = law(l.id), c = l.cost(G.pop); return `<div class="up${on ? ' got' : ''}"><div><b>${l.name}</b><small>${l.desc}${c ? ` · ${fmt(c)} ₽ в день` : ' · бесплатно'}</small></div><button class="btn${on ? ' off' : ''}" data-l="${l.id}">${on ? 'Отменить' : 'Принять'}</button></div>`; }).join('')}</div>`;
   el.innerHTML = `<div class="ihead"><h2>Мэрия</h2><button class="btn" id="cityClose" aria-label="Закрыть">✕</button></div>
-    <div class="seg itabs wrap"><button data-t="stat" class="${cityTab === 'stat' ? 'on' : ''}">Статистика</button><button data-t="fin" class="${cityTab === 'fin' ? 'on' : ''}">Финансы</button><button data-t="goals" class="${cityTab === 'goals' ? 'on' : ''}">Цели</button><button data-t="news" class="${cityTab === 'news' ? 'on' : ''}">Новости</button><button data-t="charts" class="${cityTab === 'charts' ? 'on' : ''}">Графики</button><button data-t="laws" class="${cityTab === 'laws' ? 'on' : ''}">Законы ${Object.values(G.laws).filter(Boolean).length}</button></div>${body}`;
+    <div class="seg itabs wrap"><button data-t="stat" class="${cityTab === 'stat' ? 'on' : ''}">Статистика</button><button data-t="fin" class="${cityTab === 'fin' ? 'on' : ''}">Финансы</button><button data-t="food" class="${cityTab === 'food' ? 'on' : ''}">Еда</button><button data-t="aid" class="${cityTab === 'aid' ? 'on' : ''}">Помощь</button><button data-t="goals" class="${cityTab === 'goals' ? 'on' : ''}">Цели</button><button data-t="news" class="${cityTab === 'news' ? 'on' : ''}">Новости</button><button data-t="charts" class="${cityTab === 'charts' ? 'on' : ''}">Графики</button><button data-t="laws" class="${cityTab === 'laws' ? 'on' : ''}">Законы ${Object.values(G.laws).filter(Boolean).length}</button></div>${body}`;
   el.querySelectorAll('.itabs button').forEach(x => x.onclick = () => { cityTab = x.dataset.t; renderCity(); });
   el.querySelectorAll('[data-l]').forEach(x => x.onclick = () => { const id = x.dataset.l; G.laws[id] = !G.laws[id]; const l = LAWS.find(q => q.id === id); toast(`${G.laws[id] ? 'Закон принят' : 'Закон отменён'}: ${l.name}`); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
   el.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { G.tax = +x.dataset.x; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
@@ -1804,6 +1806,7 @@ function renderCity() {
   el.querySelectorAll('canvas.chart').forEach(cv => drawChart(cv, G.hist?.[cv.dataset.k], { p: '#3fa1ff', m: '#2fbf6f', h: '#f5a524' }[cv.dataset.k], { p: ' жит.', m: ' ₽', h: '%' }[cv.dataset.k]));
   el.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { hmMode = x.dataset.h; buildHeat(); $('#hmExit').hidden = !hmMode; if (hmMode) { el.hidden = true; toast(`Тепловая карта: ${HM[hmMode]}`); } else renderCity(); });
   $('#cityClose').onclick = () => { el.hidden = true; };
+  bindCityExtra();
 }
 function newDay() {
   G.day++;
@@ -1855,7 +1858,7 @@ function doRoad(path) {
 const hillCost = cells => cells.filter(([a, b]) => cell(a, b)?.t === 0 && !flat(a, b)).reduce((s, [a, b]) => s + flatCost(a, b), 0);
 const clearCost = (type, i, j) => footprint(i, j, T[type].s).filter(([a, b]) => cell(a, b)?.tree).length * CLEARC + hillCost(footprint(i, j, T[type].s));
 var terrDirty = false;
-function levelCells(cells) { let n = 0; for (const [i, j] of cells) { const c = cell(i, j); if (!c || c.t === 2 || flat(i, j)) continue; for (const [a, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) HV[a * (N + 1) + q] = 0; n++; } if (n) terrDirty = true; return n; }
+function levelCells(cells) { let n = 0; for (const [i, j] of cells) { const c = cell(i, j); if (!c || c.t === 2 || flat(i, j)) continue; for (const [a, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) if (![[a - 1, q - 1], [a, q - 1], [a - 1, q], [a, q]].some(([x, y]) => cell(x, y)?.t === 2)) HV[a * (N + 1) + q] = 0; n++; } if (n) terrDirty = true; return n; }
 const flatCost = (i, j) => Math.round((30 + (Math.abs(hv(i, j)) + Math.abs(hv(i + 1, j)) + Math.abs(hv(i, j + 1)) + Math.abs(hv(i + 1, j + 1))) * 110) / 10) * 10;
 function doBuild(type, i, j) {
   const t = T[type];
@@ -2841,8 +2844,8 @@ function econHour(income, live, pop, cap, fill) {
   const wood = k('sawmill') * 60, ore = k('mine') * 80 * (G.isl?.ore ? 1.6 : 1), goods = (cap.ind || 0) * (fill.ind || 0) * .1;
   const ex = 1 + (G.hasPort ? .3 : 0) + (G.hasPort && G.isl?.bay ? .15 : 0) + (G.hasRail ? .2 : 0);
   G.prod = { food: Math.round(food), wood, ore, goods: Math.round(goods) };
-  G.trade = Math.round((goods + Math.max(0, food - pop) * .04 + wood * .2 + ore * .25) * ex);
-  G.foodImp = pop > 300 ? Math.round(Math.max(0, pop - food) * .02) : 0;
+  G.trade = Math.round((goods + wood * .2 + ore * .25) * ex + foodHour(live, pop));
+  G.foodImp = G.food.impCost || 0; G.prod.food = G.food.P;
   G.seniors = clamp(.16 + (G.health ?? 80) / 1000, .1, .3);
   G.pens = Math.round(pop * G.seniors * .12 * (law('pension') ? 1.5 : 1));
   G.hasBank = k('bank') > 0; G.hasClub = k('club') > 0;
@@ -2857,8 +2860,8 @@ function econHour(income, live, pop, cap, fill) {
   const tgt = clamp(.04 + pop / 20000 - (law('anticorr') ? .1 : 0) - k('police') * .01, 0, .3);
   G.corr = (G.corr ?? .03) + (tgt - (G.corr ?? .03)) * .05;
   G.corrLoss = Math.round(income * G.corr * .5);
-  G.income = Math.round((income + G.trade) * dk().inc);
-  G.upkeep = G.upB + G.upR + G.upL + G.pens + G.foodImp + G.corrLoss + G.loanPay;
+  G.income = Math.round((income + G.trade + (G.incB || 0) * AIDc.biz) * dk().inc);
+  G.upkeep = G.upB + G.upR + G.upL + G.pens + G.foodImp + G.corrLoss + G.loanPay + aidHour(pop);
   G.upkeep = Math.round(G.upkeep * dk().up);
   G.delta = G.income - G.upkeep;
   G.price = Math.round((G.lvAvg || 40) * 1200);
@@ -2946,9 +2949,9 @@ const ACH = [
   ['year', 'Первый год', 'Прожить 48 дней', () => G.day >= 48],
 ];
 const QUESTS = [
-  ['Проложите дорогу от шоссе слева', 'Вкладка «Дороги»: нажмите начало у шоссе и конец', () => grid.filter(c => c.t === 1).length >= 6, 300],
+  ['Проложите первую дорогу', 'Вкладка «Дороги»: нажмите начало и конец, нужно 6 клеток', () => grid.filter(c => c.t === 1).length >= 6, 300],
   ['Постройте 3 жилых дома у дороги', 'Вкладка «Жильё»: частные дома или пятиэтажки', () => blds.filter(b => T[b.type].pop).length >= 3, 300],
-  ['Откройте магазин', 'Вкладка «Работа»: жителям нужна работа и продукты', () => blds.some(b => b.type === 'shop'), 300],
+  ['Откройте магазин', 'Вкладка «Магазины»: «Продукты» дают работу и еду', () => blds.some(b => b.type === 'shop'), 300],
   ['Наберите 100 жителей', 'Стройте жильё и рабочие места, следите за довольством', () => G.pop >= 100, 500],
   ['Постройте сквер и школу', 'Вкладка «Город»: довольство и образование', () => blds.some(b => b.type === 'park') && blds.some(b => b.type === 'school'), 600],
   ['Наберите 300 жителей', 'Скоро понадобится коммуналка', () => G.pop >= 300, 800],
@@ -3343,13 +3346,13 @@ function createIsle() {
   clearTimeout(isleTimer);
   clearAll(); G.isl = { sz: ISO.sz, f: ISO.f, beach: ISO.beach, bay: ISO.bay, ore: ISO.ore, islets: ISO.islets }; G.biome = ISO.bio; G.relief = ISO.rel; NS = ISO.ns;
   freshWorld(); worldVisuals();
-  Object.assign(G, { money: DIFF[ISO.diff].budget - isleCost(ISO), diff: ISO.diff, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, wireTip: 0 });
+  Object.assign(G, { money: DIFF[ISO.diff].budget - isleCost(ISO), diff: ISO.diff, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, wireTip: 0, food: { stock: 300 }, foodSet: null, aid: {} });
   undoStack.length = 0; setTool(null);
   afterWorldChange(); coastPoints(); simHour(true); renderCards(); save();
   hideFront(); G.speed = 1; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x.dataset.v === '1'));
   startScen(ISO.scen); updStats();
-  flyToXZ(wx(ENTRY_I) + 3, wx(ENTRY_J));
-  toast(`Остров готов! ${DIFF[G.diff].name} сложность, на город ${fmt(G.money)} ₽. Дорога с материка идёт по мосту слева: стройте от неё.`, 'gold');
+  camHome(0, -1);
+  toast(`Остров готов и пока совсем пустой. ${DIFF[G.diff].name} сложность, на город ${fmt(G.money)} ₽. Начните с первой дороги там, где хотите центр города.`, 'gold');
 }
 function updOrbit(dt) {
   if (!orbit) return;
@@ -3537,6 +3540,166 @@ function gdBind() {
   $('#saves').querySelectorAll('[data-gds]').forEach(x => x.onclick = () => gdSave(+x.dataset.gds));
   $('#saves').querySelectorAll('[data-gdl]').forEach(x => x.onclick = () => gdLoad(x.dataset.gdl));
   if (gdTok && !gdFiles) gdRefresh();
+}
+
+// ---------- еда, товары, господдержка
+const signMat = (txt, bg, fg = '#fff') => new THREE.MeshStandardMaterial({ roughness: .5, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .25, map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = '800 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 2); }) });
+const STORES = {
+  shop: { sign: 'ПРОДУКТЫ', bg: '#2e8b57' }, electro: { sign: 'ТЕХНИКА', bg: '#1f5fd0' }, netshop: { sign: 'СВЯЗЬ · Wi‑Fi', bg: '#7a3ad6' },
+  clothes: { sign: 'ОДЕЖДА', bg: '#d6337a' }, pharmacy: { sign: '✚ АПТЕКА', bg: '#1f9d55' }, hardware: { sign: 'СТРОЙМАТЕРИАЛЫ', bg: '#e07b16' }, furniture: { sign: 'МЕБЕЛЬ', bg: '#8a5a3a' },
+};
+for (const k in STORES) STORES[k].mat = signMat(STORES[k].sign, STORES[k].bg);
+Object.assign(T.shop, { name: 'Продукты', tab: 'shops' }); T.farm.tab = 'food'; T.farm.name = 'Ферма: поле'; T.mall.tab = 'shops';
+Object.assign(T, {
+  electro:  { cat: 'job', tab: 'shops', name: 'Магазин техники', cost: 900, jobs: 14, up: 3, s: 1, unlock: 60 },
+  netshop:  { cat: 'job', tab: 'shops', name: 'Салон связи', cost: 600, jobs: 8, up: 2, s: 1, unlock: 40 },
+  clothes:  { cat: 'job', tab: 'shops', name: 'Одежда и обувь', cost: 500, jobs: 10, up: 2, s: 1, unlock: 30 },
+  pharmacy: { cat: 'job', tab: 'shops', name: 'Аптека', cost: 500, jobs: 6, up: 2, s: 1, unlock: 30 },
+  hardware: { cat: 'job', tab: 'shops', name: 'Стройматериалы', cost: 700, jobs: 12, up: 2, s: 1, unlock: 80 },
+  furniture:{ cat: 'job', tab: 'shops', name: 'Мебель', cost: 800, jobs: 12, up: 3, s: 1, unlock: 120 },
+  greenhouse:{ cat: 'job', tab: 'food', name: 'Теплица: овощи', cost: 900, jobs: 15, up: 3, s: 1, unlock: 0 },
+  dairy:    { cat: 'job', tab: 'food', name: 'Молочная ферма', cost: 1100, jobs: 20, up: 4, s: 2, unlock: 40 },
+  poultry:  { cat: 'job', tab: 'food', name: 'Птицефабрика', cost: 1400, jobs: 30, up: 5, s: 2, unlock: 100 },
+  fishery:  { cat: 'job', tab: 'food', name: 'Рыбный причал', cost: 800, jobs: 18, up: 3, s: 1, unlock: 0, bank: 1 },
+  orchard:  { cat: 'job', tab: 'food', name: 'Фруктовый сад', cost: 500, jobs: 10, up: 2, s: 2, unlock: 0 },
+  warehouse:{ cat: 'job', tab: 'food', name: 'Продуктовый склад', cost: 1200, jobs: 15, up: 4, s: 2, unlock: 60 },
+  market:   { cat: 'job', tab: 'food', name: 'Рынок', cost: 600, jobs: 20, up: 2, s: 2, unlock: 30 },
+});
+for (const k of ['electro', 'netshop', 'clothes', 'pharmacy', 'hardware', 'furniture', 'market']) JOBC[k] = 'com';
+for (const k of ['greenhouse', 'dairy', 'poultry', 'fishery', 'orchard', 'warehouse']) JOBC[k] = 'ind';
+Object.assign(SHOPCAP, { electro: 120, netshop: 100, clothes: 120, pharmacy: 80, hardware: 80, furniture: 80, market: 400 });
+FLOORS.electro = FLOORS.netshop = FLOORS.clothes = FLOORS.pharmacy = FLOORS.hardware = FLOORS.furniture = FLOORS.shop || 1;
+// модели
+const storeModel = (key, wide) => (k, v) => {
+  const w = wide ? .95 : .9; k.box(w, .42, .7, MAT.shopF, 0, 0, -.05); k.box(w + .04, .04, .74, MAT.roof, 0, .42, -.05);
+  k.add(new THREE.BoxGeometry(w, .025, .2), MAT.awning[v % 4], 0, .3, .37, 0, .35);
+  k.add(new THREE.BoxGeometry(.78, .13, .02), STORES[key].mat, 0, .53, .3);
+  k.box(.04, .1, .04, MAT.dark, -.3, .42, .3); k.box(.04, .1, .04, MAT.dark, .3, .42, .3);
+  if (key === 'netshop') { k.cyl(.012, .012, .5, MAT.metal, .3, .44, -.25, 5); k.box(.12, .04, .04, MAT.white, .3, .9, -.25); }
+  if (key === 'hardware') { for (let q = 0; q < 3; q++) k.box(.25, .05, .18, MAT.trunk, -.3, .02 + q * .05, .48); k.box(.18, .12, .12, MAT.granite, .32, .02, .48); }
+  if (key === 'pharmacy') { k.box(.16, .05, .02, MAT.sign[2], .38, .3, .31); k.box(.05, .16, .02, MAT.sign[2], .38, .245, .31); }
+  if (key === 'furniture') { k.box(.22, .07, .1, MAT.awning[v % 4], -.25, .02, .46); k.box(.22, .1, .03, MAT.awning[v % 4], -.25, .07, .41); }
+  if (key === 'electro') { k.box(.3, .18, .02, MAT.glass, .2, .5, -.38); }
+};
+B.shop = storeModel('shop'); for (const s of ['electro', 'netshop', 'clothes', 'pharmacy', 'hardware', 'furniture']) B[s] = storeModel(s);
+MAT.glassH = M('#cfe6f2', { roughness: .1, metalness: .1, transparent: true, opacity: .55 }); MAT.cow = M('#f4f1ea'); MAT.cowS = M('#2b2e33'); MAT.hay = M('#d9b85a');
+B.greenhouse = (k, v) => { k.box(.94, .02, .94, MAT.sand, 0, 0, 0); for (const x of [-.24, .24]) { k.box(.4, .26, .8, MAT.glassH, x, .02, 0); k.add(new THREE.CylinderGeometry(.2, .2, .8, 10, 1, false, 0, Math.PI), MAT.glassH, x, .28, 0, 0, Math.PI / 2, Math.PI / 2); for (let q = 0; q < 4; q++) k.box(.3, .06, .14, MAT.crop || MAT.field, x, .03, -.3 + q * .2); } };
+B.dairy = (k, v) => { k.box(1.94, .02, 1.94, MAT.field, 0, 0, 0); k.box(.9, .4, .5, MAT.redS, -.4, .02, -.55); k.pyr(.62, .22, MAT.roof, -.4, .42, -.55, 1.45, .75); k.cyl(.12, .12, .7, MAT.metal, .3, .02, -.6, 10);
+  for (let q = 0; q < 9; q++) { const x = -.7 + (q % 3) * .5 + (q > 4 ? .2 : 0), z = .15 + Math.floor(q / 3) * .3; k.box(.14, .07, .06, MAT.cow, x, .06, z); k.box(.05, .05, .062, MAT.cowS, x - .02, .09, z); k.box(.04, .05, .05, MAT.cow, x + .09, .09, z); }
+  for (let q = 0; q < 8; q++) k.box(.02, .08, .02, MAT.trunk, -.9 + q * .25, .02, .9); k.box(1.8, .015, .015, MAT.trunk, 0, .08, .9); };
+B.poultry = (k, v) => { k.box(1.94, .02, 1.94, MAT.sand, 0, 0, 0); for (const z of [-.55, 0, .55]) { k.box(1.6, .22, .36, MAT.white, -.1, .02, z); k.pyr(.85, .1, MAT.roofL, -.1, .24, z, 1.4, .3); } k.cyl(.1, .1, .5, MAT.metal, .82, .02, -.7, 10); k.cyl(.1, .1, .5, MAT.metal, .82, .02, -.4, 10); };
+B.fishery = (k, v) => { k.box(.9, .03, .5, MAT.trunk, 0, .02, .1); for (const x of [-.4, 0, .4]) k.cyl(.03, .03, .4, MAT.trunk, x, -.35, .3, 5); k.box(.45, .3, .35, MAT.awning[1], -.2, .02, -.25); k.pyr(.32, .12, MAT.roof, -.2, .32, -.25, 1.4, 1);
+  k.box(.32, .08, .12, MAT.white, .25, -.1, .55); k.box(.1, .1, .08, MAT.redS, .2, -.03, .55); for (let q = 0; q < 3; q++) k.box(.1, .06, .08, MAT.bins ? MAT.bins[q % 4] : MAT.white, .25 + q * .11 - .1, .05, -.25); };
+B.orchard = (k, v) => { k.box(1.94, .02, 1.94, MAT.grassD, 0, 0, 0); let sd = 7; k.rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let x = -.75; x <= .76; x += .3) for (let z = -.75; z <= .76; z += .3) { k.cyl(.015, .02, .12, MAT.trunk, x, .02, z, 5); k.add(new THREE.IcosahedronGeometry(.09, 0), MAT.maple || MAT.crownL, x, .18, z, k.rnd() * 3); k.add(new THREE.SphereGeometry(.018, 5, 4), MAT.redS, x + .06, .16, z + .04); } k.rnd = null; };
+B.warehouse = (k, v) => { k.box(1.94, .02, 1.94, MAT.asphalt, 0, 0, 0); k.box(1.5, .5, 1.1, MAT.roofL, 0, .02, -.3); k.add(new THREE.CylinderGeometry(.55, .55, 1.5, 12, 1, false, 0, Math.PI), MAT.roof, 0, .52, -.3, 0, 0, Math.PI / 2, 1, 1, .6);
+  for (const x of [-.5, 0, .5]) k.box(.3, .3, .02, MAT.dark, x, .02, .26); k.add(new THREE.BoxGeometry(1.2, .12, .03), signMat('СКЛАД ПРОДУКТОВ', '#2e8b57'), 0, .62, .27);
+  for (const x of [-.55, .1]) { k.box(.42, .16, .16, MAT.white, x, .03, .62); k.box(.12, .12, .15, MAT.awning[1], x + .27, .03, .62); } };
+B.market = (k, v) => { k.box(1.94, .02, 1.94, MAT.walk, 0, 0, 0); for (let q = 0; q < 8; q++) { const x = -.7 + (q % 4) * .47, z = q < 4 ? -.4 : .4; k.box(.34, .12, .26, MAT.trunk, x, .02, z); k.add(new THREE.BoxGeometry(.4, .02, .32), MAT.awning[q % 4], x, .3, z, 0, (q < 4 ? -.2 : .2)); for (const a of [-.16, .16]) k.box(.02, .28, .02, MAT.dark, x + a, .02, z + (q < 4 ? .12 : -.12)); for (let f = 0; f < 3; f++) k.box(.07, .04, .07, MAT.flower[(q + f) % 4], x - .1 + f * .1, .14, z); } k.add(new THREE.BoxGeometry(1, .14, .03), signMat('РЫНОК', '#c8371e'), 0, .5, 0); k.box(.03, .5, .03, MAT.dark, -.45, .02, 0); k.box(.03, .5, .03, MAT.dark, .45, .02, 0); };
+for (const k of ['electro', 'netshop', 'clothes', 'pharmacy', 'hardware', 'furniture', 'greenhouse', 'fishery']) { ROOFA[k] = ROOFA.shop; WALL[k] = WALL.shop; }
+for (const k of ['dairy', 'poultry', 'orchard', 'warehouse', 'market']) { ROOFA[k] = ROOFA.farm || ROOFA.mall; WALL[k] = WALL.farm || WALL.mall; }
+GH.greenhouse = .5; GH.dairy = .7; GH.poultry = .5; GH.fishery = .5; GH.orchard = .4; GH.warehouse = 1; GH.market = .6; for (const s in STORES) GH[s] = GH.shop || .6;
+
+// еда: виды, производство, склад, доставка
+const FOODT = { grain: 'Зерно и хлеб', veg: 'Овощи', milk: 'Молоко', meat: 'Мясо и яйца', fish: 'Рыба', fruit: 'Фрукты' };
+const FPROD = { farm: ['grain', 420], greenhouse: ['veg', 260], dairy: ['milk', 380], poultry: ['meat', 360], fishery: ['fish', 240], orchard: ['fruit', 300] };
+const FSELL = { shop: 220, market: 450, mall: 700 };
+const GOODS = { tech: ['Техника', { electro: 300, mall: 250 }], comm: ['Связь и роутеры', { netshop: 350, mall: 150 }], cloth: ['Одежда', { clothes: 300, mall: 300 }], med: ['Лекарства', { pharmacy: 350 }], build: ['Стройматериалы', { hardware: 350 }], furn: ['Мебель', { furniture: 300, mall: 150 }] };
+const FOOD_SET = () => Object.assign({ imp: true, price: 1 }, G.foodSet || {});
+const PRICE = ['Низкие', 'Обычные', 'Высокие'], PRICE_K = [.8, 1, 1.25], PRICE_H = [4, 0, -5];
+function seasonK(type) {
+  const s = season(), warm = BIOMES[G.biome]?.warm;
+  if (warm) return type === 'fruit' ? 1.4 : 1;
+  if (type === 'grain') return [.6, 1.2, 1.3, .15][s]; if (type === 'fruit') return [.3, .9, 1.7, 0][s];
+  if (type === 'fish') return s === 3 ? .4 : 1; if (type === 'milk') return s === 3 ? .8 : 1; return 1;
+}
+function foodHour(live, pop) {
+  const F = G.food || (G.food = { stock: 300 }), set = FOOD_SET(), hasRoad = roadsCache.length > 0;
+  const prod = {}; let P = 0, nWh = 0, D = hasRoad ? 250 : 0, Rc = 0;
+  const sub = 1 + (G.aid?.farm || 0) / 100 * .6;
+  for (const b of blds) {
+    if (!live(b)) continue; const fp = FPROD[b.type];
+    if (fp) { const v = fp[1] * (.25 + .75 * (b.fill ?? 1)) * (1 + (b.e?.inc || 0)) * seasonK(fp[0]) * SKc.food * sub * (fp[0] === 'grain' && G.biome === 'steppe' ? 1.4 : 1) * (G.biome === 'taiga' && fp[0] !== 'fish' ? .8 : 1); prod[fp[0]] = (prod[fp[0]] || 0) + v; P += v; D += 120; }
+    if (b.type === 'warehouse') { nWh++; D += 1400; }
+    if (b.type === 'market') D += 300;
+    if (FSELL[b.type]) Rc += FSELL[b.type] * (.4 + .6 * (b.fill ?? 1));
+  }
+  const need = pop * 1, cap = 400 + nWh * 3000;
+  const avail = F.stock + P;
+  let got = Math.min(need, avail, D, Rc);
+  let imp = 0;
+  if (set.imp && got < need) imp = Math.min(need - got, Math.max(0, Rc - got), Math.max(0, D + 400 - got));
+  const left = avail - got, spoil = nWh ? .02 : .06;
+  const over = Math.max(0, left - cap);
+  F.stock = clamp(F.stock + ((Math.min(left, cap) * (1 - spoil)) - F.stock) / 24, 0, cap);
+  const types = Object.keys(prod).filter(k => prod[k] > 5).length + (imp > 0 ? 1 : 0);
+  Object.assign(F, { prod, P: Math.round(P), need: Math.round(need), got: Math.round(got), imp: Math.round(imp), D: Math.round(D), Rc: Math.round(Rc), cap, nWh, over: Math.round(over), types: Math.min(types, 6),
+    sat: need > 0 ? clamp((got + imp) / need, 0, 1) : 1 });
+  F.impCost = Math.round(imp * .6 * (dk().inc < 1 ? 1.25 : 1));
+  F.expInc = Math.round(over * .18);
+  F.var = Math.min(1, (F.types || 0) / 4);
+  // товары
+  const gd = {}; const dem = Math.max(1, pop * .25);
+  for (const [k, [, sellers]] of Object.entries(GOODS)) { let c = 0; for (const b of blds) if (sellers[b.type] && live(b)) c += sellers[b.type] * (.4 + .6 * (b.fill ?? 1)); gd[k] = clamp(c / dem, 0, 1); }
+  G.goods = gd;
+  return F.expInc;
+}
+function foodTerm() { const F = G.food; if (!F || G.pop < 40) return 0; const set = FOOD_SET(); return (F.sat >= .97 ? 2 + F.var * 4 : -32 * (1 - F.sat)) + PRICE_H[set.price]; }
+function goodsTerm() { if (G.pop < 150 || !G.goods) return 0; let s = 0; for (const k in G.goods) s += G.goods[k] >= .99 ? .7 : -(1 - G.goods[k]) * 2.4; return clamp(s, -14, 5); }
+function foodAdvice() {
+  const F = G.food; if (!F || G.pop < 40) return 'Пока жителей мало, еды хватает.';
+  if (F.sat >= .97) return F.var < 1 ? 'Еды хватает. Добавьте другие виды еды (теплица, молочная ферма, рыба, сад): разнообразие поднимает довольство.' : 'Еды хватает, рацион разнообразный.';
+  if (F.Rc < F.need) return `Мало магазинов продуктов: продают ${fmt(F.Rc)} из нужных ${fmt(F.need)} в день. Постройте «Продукты», рынок или ТЦ.`;
+  if (F.D < F.need) return `Не хватает доставки: машины развозят ${fmt(F.D)} в день. Постройте продуктовый склад.`;
+  return `Мало своей еды: фермы дают ${fmt(F.P)} в день при нужде ${fmt(F.need)}. Стройте фермы${FOOD_SET().imp ? '' : ' или включите импорт'}.`;
+}
+function foodHTML() {
+  const F = G.food || {}, set = FOOD_SET();
+  const rows = Object.entries(FOODT).map(([k, n]) => `<dt>${n}</dt><dd>${F.prod?.[k] ? fmt(F.prod[k]) : '—'}</dd>`).join('');
+  return `<p class="cap">Насыщенность едой ${pct(F.sat ?? 1)}</p>${bar(F.sat ?? 1)}<div class="adv"><span>${foodAdvice()}</span></div>
+    <p class="cap">Цепочка в день</p><dl class="kv"><dt>Нужно жителям</dt><dd>${fmt(F.need || 0)}</dd><dt>Своё производство</dt><dd>${fmt(F.P || 0)}</dd><dt>Доставка (машины, склады)</dt><dd>${fmt(F.D || 0)}</dd><dt>Магазины продают</dt><dd>${fmt(F.Rc || 0)}</dd><dt>Дошло до жителей</dt><dd>${fmt(F.got || 0)}</dd><dt>Импорт</dt><dd class="${F.imp ? 'r' : ''}">${fmt(F.imp || 0)}${F.impCost ? ` (−${fmt(F.impCost)} ₽)` : ''}</dd><dt>Экспорт излишков</dt><dd class="g">${F.expInc ? '+' + fmt(F.expInc) + ' ₽' : '—'}</dd></dl>
+    <p class="cap">Склады: ${fmt(F.stock || 0)} из ${fmt(F.cap || 400)}</p>${bar((F.stock || 0) / (F.cap || 400))}<p>Без склада еда портится быстрее (6% в день, со складом 2%).</p>
+    <p class="cap">Производство по видам (в день)</p><dl class="kv">${rows}</dl><p>Разнообразие рациона: ${F.types || 0} из 6 видов.</p>
+    <p class="cap">Импорт еды с материка</p><div class="seg" id="fImp"><button data-v="1" class="${set.imp ? 'on' : ''}">Покупать</button><button data-v="0" class="${set.imp ? '' : 'on'}">Не покупать</button></div>
+    <p class="cap">Цены на продукты</p><div class="seg" id="fPrice">${PRICE.map((p, n) => `<button data-v="${n}" class="${set.price === n ? 'on' : ''}">${p}</button>`).join('')}</div><p>Низкие цены радуют жителей, но магазины зарабатывают меньше. Высокие наоборот.</p>
+    <p class="cap">Обеспеченность товарами</p>${Object.entries(GOODS).map(([k, [n]]) => `<p class="cap">${n} ${pct(G.goods?.[k] ?? 0)}</p>${bar(G.goods?.[k] ?? 0)}`).join('')}`;
+}
+// господдержка
+const AID = [
+  ['unemp', 'Пособие по безработице', [0, 25, 50, 75], '% от зарплаты', 'Меньше преступности и недовольства безработных'],
+  ['pens', 'Надбавка к пенсиям', [0, 10, 25, 50], '%', 'Пожилые довольнее'],
+  ['kids', 'Детские пособия', [0, 10, 20, 30], '%', 'Город растёт быстрее'],
+  ['farm', 'Субсидии фермерам', [0, 10, 25, 50], '% к выручке', 'Фермы производят больше еды'],
+  ['biz', 'Помощь малому бизнесу', [0, 5, 10, 20], '% к доходам', 'Бизнес платит больше налогов'],
+  ['rent', 'Жилищные субсидии', [0, 10, 25, 40], '% квартплаты', 'Жители довольнее'],
+  ['lunch', 'Бесплатные обеды в школах', [0, 100], '%', 'Здоровье детей и довольство семей'],
+];
+var AIDc = { hap: 0, crime: 1, grow: 1, biz: 0 };
+function aidK() { const a = G.aid || {}; return { hap: (a.unemp || 0) / 75 * 4 * Math.min(1, (G.unemp || 0) * 6) + (a.pens || 0) / 50 * 3 + (a.rent || 0) / 40 * 5 + (a.kids || 0) / 30 * 2 + (a.lunch ? 2 : 0), crime: 1 - (a.unemp || 0) / 75 * .3, grow: 1 + (a.kids || 0) / 30 * .5, biz: (a.biz || 0) / 100 * .5, health: a.lunch ? 3 : 0 }; }
+function aidCost(id, v, pop) {
+  if (!v) return 0;
+  const p = pop ?? G.pop, F = G.food || {};
+  switch (id) {
+    case 'unemp': return p * .6 * (G.unemp || 0) * .55 * v / 100 * 1.4;
+    case 'pens': return (G.pens || p * .02) * v / 100;
+    case 'kids': return p * .2 * .05 * v;
+    case 'farm': return (F.P || 0) * .25 * v / 100;
+    case 'biz': return (G.incB || 0) * v / 100;
+    case 'rent': return (G.incR || 0) * .35 * v / 100;
+    case 'lunch': return p * .12 * .4;
+  }
+  return 0;
+}
+function aidHour(pop) { const a = G.aid || {}; let s = 0; for (const [id] of AID) s += aidCost(id, a[id], pop); G.aidCost = Math.round(s); return G.aidCost; }
+function aidHTML() {
+  const a = G.aid || {}, bud = Math.max(1, G.income || 1);
+  return `<p>Деньги из бюджета, которые город раздаёт людям и бизнесу. Всего ${fmt(G.aidCost || 0)} ₽ в день, это ${pct((G.aidCost || 0) / bud)} доходов бюджета.</p>
+    ${AID.map(([id, n, opts, unit, eff]) => { const c = Math.round(aidCost(id, a[id] || 0)); return `<p class="cap">${n}${a[id] ? ` · −${fmt(c)} ₽ в день (${pct(c / bud)} бюджета)` : ''}</p><div class="seg" data-aid="${id}">${opts.map(o => `<button data-v="${o}" class="${(a[id] || 0) === o ? 'on' : ''}">${o ? (id === 'lunch' ? 'Да' : o + '%') : 'Нет'}</button>`).join('')}</div><p>${eff}${unit && id !== 'lunch' ? ` (${unit})` : ''}.</p>`; }).join('')}`;
+}
+function bindCityExtra() {
+  const el = $('#city');
+  el.querySelectorAll('[data-aid] button').forEach(x => x.onclick = () => { G.aid = G.aid || {}; G.aid[x.parentElement.dataset.aid] = +x.dataset.v; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
+  el.querySelectorAll('#fImp button').forEach(x => x.onclick = () => { G.foodSet = { ...FOOD_SET(), imp: x.dataset.v === '1' }; simHour(true); renderCity(); sfx(); save(); });
+  el.querySelectorAll('#fPrice button').forEach(x => x.onclick = () => { G.foodSet = { ...FOOD_SET(), price: +x.dataset.v }; simHour(true); renderCity(); sfx(); save(); });
 }
 
 // ---------- цикл
