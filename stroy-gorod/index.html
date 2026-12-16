@@ -236,6 +236,11 @@ const T = {
   sewer:  { cat:'svc', tab:'util', name:'Очистные сооружения', cost:1300, up:8, s:2, unlock:0, util:'sewer', cap:3000 },
   dump:   { cat:'svc', tab:'util', name:'Мусорный полигон', cost:500, up:4, s:2, unlock:0, util:'trash', cap:1500, dirty:1 },
   recycle:{ cat:'svc', tab:'util', name:'Сортировка мусора', cost:1600, up:9, s:1, unlock:500, util:'trash', cap:1800 },
+  farm:   { cat:'job', name:'Ферма', cost:600, jobs:25, up:3, s:2, unlock:0 },
+  sawmill:{ cat:'job', name:'Лесопилка', cost:700, jobs:30, up:3, s:1, unlock:50, forest:1 },
+  mine:   { cat:'job', name:'Рудник', cost:1500, jobs:45, up:6, s:1, unlock:200, hills:1, dirty:1 },
+  bank:   { cat:'job', name:'Банк', cost:2500, jobs:40, up:8, s:1, unlock:600 },
+  labor:  { cat:'svc', name:'Биржа труда', cost:800, up:6, s:1, r:0, unlock:150, svc:'labor' },
   stop:   { cat:'svc', tab:'trans', name:'Остановка', cost:80, up:1, s:1, r:3, unlock:100, svc:'stop' },
   depot:  { cat:'svc', tab:'trans', name:'Автобусный парк', cost:1500, up:10, s:2, r:0, unlock:300, svc:'depot' },
   tramdepot:{ cat:'svc', tab:'trans', name:'Трамвайное депо', cost:2500, up:14, s:2, r:0, unlock:1000, svc:'tdepot' },
@@ -627,6 +632,33 @@ const B = {
     k.cyl(.06, .07, .75, MAT.white, .65, .02, -.5, 8); k.cyl(.12, .1, .12, MAT.glass, .65, .77, -.5, 10); k.cyl(.13, .13, .02, MAT.dark, .65, .89, -.5, 10);
     k.add(new THREE.CylinderGeometry(.05, .04, .5, 8), MAT.white, .1, .1, .1, 0, 0, Math.PI / 2); k.box(.12, .01, .55, MAT.white, .12, .09, .1); k.box(.08, .12, .01, carMats[3], -.12, .12, .1);
   },
+  farm(k, v) {
+    for (let q = 0; q < 6; q++) k.box(1.94, .03, .28, q % 2 ? MAT.field : MAT.crop, 0, 0, -.7 + q * .3 - .05);
+    k.box(.5, .4, .35, MAT.redS, -.6, .03, .7); k.pyr(.38, .2, MAT.roof, -.6, .43, .7, 1.3, .9);
+    k.cyl(.1, .1, .6, MAT.metal, -.15, .03, .75, 10); k.add(new THREE.SphereGeometry(.1, 10, 6, 0, 6.3, 0, 1.6), MAT.metal, -.15, .63, .75);
+    k.box(.14, .08, .08, MAT.awning[2], .5, .03, .2); k.box(.06, .07, .07, MAT.glass, .46, .11, .2);
+  },
+  sawmill(k, v) {
+    k.box(.98, .02, .98, MAT.sand, 0, 0, 0);
+    k.box(.55, .35, .4, MAT.trunk, -.15, .02, -.2); k.pyr(.4, .15, MAT.roof, -.15, .37, -.2, 1.4, 1);
+    for (let q = 0; q < 6; q++) k.add(new THREE.CylinderGeometry(.04, .04, .45, 6), MAT.trunk, .25 + (q % 3) * .085, .06 + Math.floor(q / 3) * .075, .25, 0, Math.PI / 2);
+  },
+  mine(k, v) {
+    k.box(.98, .02, .98, MAT.walk, 0, 0, 0);
+    for (const x of [-.15, .15]) k.box(.03, .9, .03, MAT.redS, x, .02, -.2); k.box(.36, .03, .03, MAT.redS, 0, .9, -.2); k.cyl(.08, .08, .04, MAT.dark, 0, .92, -.2, 10);
+    k.box(.4, .3, .3, MAT.factF, -.2, .02, .25); k.add(new THREE.ConeGeometry(.22, .2, 7), MAT.burnt, .3, .12, .25);
+  },
+  bank(k, v) {
+    k.box(.9, .08, .7, MAT.granite, 0, 0, 0); k.box(.8, .55, .5, MAT.white, 0, .08, -.07);
+    for (let q = 0; q < 5; q++) k.cyl(.03, .03, .5, MAT.white, -.3 + q * .15, .08, .25, 8);
+    k.box(.84, .05, .62, MAT.white, 0, .6, 0); k.pyr(.5, .14, MAT.roofL, 0, .65, .05, 1.2, .9);
+    k.box(.2, .06, .01, MAT.sign[3], 0, .5, .19);
+  },
+  labor(k, v) {
+    k.box(.8, .45, .5, MAT.officeF[1], 0, 0, -.1); k.box(.84, .04, .54, MAT.roof, 0, .45, -.1);
+    k.box(.4, .08, .01, MAT.sign[1], 0, .36, .16); k.box(.6, .02, .2, MAT.walk, 0, 0, .3);
+    for (let q = 0; q < 4; q++) k.box(.04, .1, .04, MAT.cloth[q], -.2 + q * .12, .02, .3);
+  },
   beach(k, v) {
     k.box(.98, .025, .98, MAT.sand, 0, 0, 0);
     k.box(.98, .02, .3, MAT.sand, 0, -.04, .5);
@@ -665,14 +697,15 @@ const B = {
 };
 MAT.cloth = [M('#f0ece2'), M('#d85c5c'), M('#5c8cd8'), M('#e0c040')]; MAT.flowerR = M('#d8405a'); MAT.signBus = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#2a62c8'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.fillText('A', 32, 48); }), side: THREE.DoubleSide });
 MAT.signM = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#d0202a'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.fillText('M', 32, 48); }), transparent: true, alphaTest: .4, emissive: 0xd0202a, emissiveIntensity: .2, side: THREE.DoubleSide });
+MAT.crop = M('#d8c060');
 MAT.trash = M('#7d6a50', { flatShading: true }); MAT.bins = ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].map(c => M(c));
 MAT.signP = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#2a62c8'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(4, 4, 56, 56); g.fillStyle = '#fff'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.fillText('P', 32, 50); }), emissive: 0x2a62c8, emissiveIntensity: .3, side: THREE.DoubleSide });
 const carMats = ['#c8371e', '#f2f0ea', '#1d2a3a', '#2f6fd0', '#8a8f96', '#e0a43a', '#2b2e33'].map(c => M(c, { roughness:.4, metalness:.2 }));
 
 // ---------- характеристики, улучшения, настройки
-const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0, power:2, wind:0, solar:0, pump:1, sewer:1, dump:0, recycle:1, stop:0, metro:1, depot:1, tramdepot:1, rail:2, port:1, airport:1 };
-const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3], power:[.85,1,.8,-.3,.3], wind:[.04,.2,.2,.3,-.3], solar:[.04,.4,.4,.7,.7], pump:[.49,.4,.4,-.2,-.1], sewer:[.54,.4,.3,-.55,-.55], dump:[.04,.3,.3,.7,-.7], recycle:[.82,.6,.5,0,-.1], stop:[.34,.3,.2,0,.2], metro:[.39,.5,.4,0,-.1], depot:[.54,1.2,.6,0,-.5], tramdepot:[.6,1.2,.6,0,-.5], rail:[.66,.8,.5,-.5,-.4], port:[.51,.5,.4,-.55,-.6], airport:[.35,.8,.3,-.3,-.45] };
-const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0], power:[1.14,.84,.85,-.3,.3], wind:[.98,.98,.05,0,0], solar:[1.94,1.94,.05,0,0], pump:[.54,.49,.49,-.2,-.1], sewer:[.54,.44,.54,-.55,-.55], dump:[1.94,1.94,.05,0,0], recycle:[.84,.64,.82,0,-.1], stop:[.98,.98,.05,0,0], metro:[.7,.5,.37,0,-.1], depot:[1.7,.8,.5,0,-.5], tramdepot:[1.7,.8,.55,0,-.5], rail:[1.5,.8,.6,0,-.4], port:[.7,.6,.5,-.55,-.6], airport:[1.1,.45,.3,-.3,-.45] };
+const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0, power:2, wind:0, solar:0, pump:1, sewer:1, dump:0, recycle:1, stop:0, metro:1, depot:1, tramdepot:1, rail:2, port:1, airport:1, farm:1, sawmill:1, mine:1, bank:2, labor:2 };
+const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3], power:[.85,1,.8,-.3,.3], wind:[.04,.2,.2,.3,-.3], solar:[.04,.4,.4,.7,.7], pump:[.49,.4,.4,-.2,-.1], sewer:[.54,.4,.3,-.55,-.55], dump:[.04,.3,.3,.7,-.7], recycle:[.82,.6,.5,0,-.1], stop:[.34,.3,.2,0,.2], metro:[.39,.5,.4,0,-.1], depot:[.54,1.2,.6,0,-.5], tramdepot:[.6,1.2,.6,0,-.5], rail:[.66,.8,.5,-.5,-.4], port:[.51,.5,.4,-.55,-.6], airport:[.35,.8,.3,-.3,-.45], farm:[.45,.4,.3,-.6,.7], sawmill:[.4,.5,.3,-.15,-.2], mine:[.34,.3,.25,-.2,.25], bank:[.8,.6,.4,0,-.07], labor:[.49,.6,.4,0,-.1] };
+const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0], power:[1.14,.84,.85,-.3,.3], wind:[.98,.98,.05,0,0], solar:[1.94,1.94,.05,0,0], pump:[.54,.49,.49,-.2,-.1], sewer:[.54,.44,.54,-.55,-.55], dump:[1.94,1.94,.05,0,0], recycle:[.84,.64,.82,0,-.1], stop:[.98,.98,.05,0,0], metro:[.7,.5,.37,0,-.1], depot:[1.7,.8,.5,0,-.5], tramdepot:[1.7,.8,.55,0,-.5], rail:[1.5,.8,.6,0,-.4], port:[.7,.6,.5,-.55,-.6], airport:[1.1,.45,.3,-.3,-.45], farm:[.5,.35,.4,-.6,.7], sawmill:[.55,.4,.37,-.15,-.2], mine:[.4,.3,.32,-.2,.25], bank:[.8,.5,.65,0,-.07], labor:[.8,.5,.45,0,-.1] };
 const U = (name, k, eff, vis) => ({ name, k, eff, vis });
 const UPG = {
   res: [
@@ -736,7 +769,7 @@ function renoOf(m) {
   if (!renoCache.has(m)) { const o = m.userData.o, w = new THREE.Color(o.wall).lerp(new THREE.Color('#ffffff'), .22).getStyle(); renoCache.set(m, facade({ ...o, graf: 0, wall: w, frame: '#ffffff', win: o.rough && o.rough < .5 ? o.win : '#3f74a0', shine: 1, noise: 40 })); }
   return renoCache.get(m);
 }
-const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal, stop: MAT.walk, metro: MAT.glass, depot: MAT.factF, tramdepot: MAT.dohodF[1], rail: MAT.dohodF[0], port: MAT.metal, airport: MAT.glass }[b.type]);
+const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal, stop: MAT.walk, metro: MAT.glass, depot: MAT.factF, tramdepot: MAT.dohodF[1], rail: MAT.dohodF[0], port: MAT.metal, airport: MAT.glass, farm: MAT.redS, sawmill: MAT.trunk, mine: MAT.factF, bank: MAT.white, labor: MAT.officeF[1] }[b.type]);
 const PITCHED = { house: 1, dohod: 1 };
 function addVis(k, b) {
   const t = b.type, s = T[t].s, e = s / 2 - .08;
@@ -1060,12 +1093,16 @@ function buildTrees() {
 
 // ---------- здания
 function footprint(i, j, s) { const r = []; for (let a = 0; a < s; a++) for (let b = 0; b < s; b++) r.push([i + a, j + b]); return r; }
+const nearTrees = (i, j, s) => { for (let a = -2; a < s + 2; a++) for (let b = -2; b < s + 2; b++) if (cell(i + a, j + b)?.tree) return true; return false; };
+const nearHills = (i, j, s) => { for (let a = -3; a < s + 3; a++) for (let b = -3; b < s + 3; b++) if (cell(i + a, j + b) && !flat(i + a, j + b)) return true; return G.relief === 'mount'; };
 const nearWater = (i, j, s) => footprint(i, j, s).some(([a, b]) => DIRS.some(([x, y]) => cell(a + x, b + y)?.wat));
 function waterRot(b) { for (const [r, x, y] of [[0, 0, 1], [1, 1, 0], [2, 0, -1], [3, -1, 0]]) if (cell(b.i + x, b.j + y)?.wat) return r; return 0; }
 function canPlace(type, i, j, ign) {
   const s = T[type].s;
   if (T[type].bank && !nearWater(i, j, s)) return false;
   if (T[type].river && j + s !== RIVER) return false;
+  if (T[type].forest && !nearTrees(i, j, s)) return false;
+  if (T[type].hills && !nearHills(i, j, s)) return false;
   return footprint(i, j, s).every(([a, b]) => { const c = cell(a, b); return c && c.t === 0 && (!c.b || c.b === ign) && flat(a, b); });
 }
 function makeObj(b) {
@@ -1297,7 +1334,7 @@ function serialize() {
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3)]), confirm: G.confirm,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
-      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
+      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) {} }
@@ -1313,7 +1350,7 @@ function loadData(d) {
   Object.assign(G, { money: d.money, day: d.day, hour: d.hour, sandbox: !!d.sandbox, alwaysDay: !!d.alwaysDay, shadows: d.shadows ?? G.shadows, unlocked: d.unlocked || {} });
   const list = d.b.map(([type, i, j, pop, rot, v, u, set, day, angry, boost, burnt, prog]) => T[type] ? addBuilding(type, i, j, { pop, rot, v, u, set, day, angry, boost, burnt, prog: prog ?? 1 }) : null);
   worldVisuals();
-  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
+  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.taxB = d.taxB ?? 1; G.loans = d.loans || []; G.bonds = d.bonds || []; G.corr = d.corr ?? .03; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
   return true;
 }
@@ -1376,7 +1413,7 @@ function newGame(biome, relief) {
   G.biome = biome && BIOMES[biome] ? biome : pick(Object.keys(BIOMES)); G.relief = relief && RELIEF[relief] ? relief : pick(['flat', 'hills', 'hills', 'mount']);
   NS = Math.floor(R() * 9999) + 1;
   freshWorld(); worldVisuals();
-  Object.assign(G, { money: 5000, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1 });
+  Object.assign(G, { money: 5000, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0 });
   undoStack.length = 0;
   afterWorldChange(); simHour(true); renderCards(); save();
   toast(`Новая карта: ${BIOMES[G.biome].name}, ${RELIEF[G.relief].name.toLowerCase()}. Проложите дорогу от шоссе слева${G.biome === 'steppe' ? '' : ' и расчистите лес под дома'}.`);
@@ -1396,26 +1433,28 @@ const LAWS = [
   { id:'edu', name:'Бесплатные кружки и курсы', cost:p => Math.round(5 + p * .02), desc:'+7% к образованию жителей' },
   { id:'patrol', name:'Народная дружина', cost:() => 10, desc:'Преступность −25%' },
   { id:'firesafety', name:'Пожарная безопасность', cost:() => 10, desc:'Пожары случаются вдвое реже' },
+  { id:'anticorr', name:'Антикоррупционный комитет', cost:p => Math.round(10 + p * .01), desc:'Коррупция быстро снижается' },
+  { id:'pension', name:'Надбавка к пенсиям', cost:() => 0, desc:'Пенсии ×1.5, +3 к довольству' },
   { id:'green', name:'Субботники и озеленение', cost:() => 10, desc:'+2 к довольству' },
 ];
 const TAX = { opts:['Низкие', 'Обычные', 'Высокие'], inc:[.8, 1, 1.25], hap:[5, 0, -7], note:['доход ×0.8, довольство +5', 'без изменений', 'доход ×1.25, довольство −7'] };
 const law = id => !!G.laws[id];
-const JOBC = { shop:'com', mall:'com', factory:'ind', office:'off', sky:'off', port:'ind' };
+const JOBC = { shop:'com', mall:'com', factory:'ind', office:'off', sky:'off', port:'ind', farm:'ind', sawmill:'ind', mine:'ind', bank:'off' };
 const WAGEC = { com:.55, ind:.6, off:1.3 };
 const SHOPCAP = { shop:220, mall:1800 };
 
 // ---------- симуляция
 function simHour(quiet) {
-  let up = 0, pop = 0, wh = 0, roads = 0;
+  let up = 0, pop = 0, wh = 0, roads = 0; const upCat = {};
   const cap = { com:0, ind:0, off:0 };
   for (const c of grid) if (c.t === 1) roads++;
   const live = b => b.born === -1 && !b.burnt && connected(b);
   let shopCap = 0;
   for (const b of blds) {
     const t = T[b.type], e = b.e = eff(b);
-    let u = (t.up || 0) + e.up; if (t.svc && b.set === 1) u *= 1.6; b.upk = Math.max(0, u); up += b.upk;
+    let u = (t.up || 0) + e.up; if (t.svc && b.set === 1) u *= 1.6; b.upk = Math.max(0, u); up += b.upk; { const c = t.tab === 'util' ? 'util' : t.tab === 'trans' ? 'trans' : t.cat; upCat[c] = (upCat[c] || 0) + b.upk; }
     b.jcap = 0;
-    if (t.jobs && live(b)) { b.jcap = Math.round(t.jobs * (1 + e.jobs)); cap[JOBC[b.type]] += b.jcap; wh += b.jcap * (e.whap + WAGE_H[b.set]); if (SHOPCAP[b.type]) shopCap += SHOPCAP[b.type] * (1 + e.jobs); }
+    if (t.jobs && live(b)) { b.jcap = Math.round(t.jobs * (1 + e.jobs) * TAXB.jobs[G.taxB ?? 1] * (b.type === 'farm' && season() === 3 ? .5 : 1)); cap[JOBC[b.type]] += b.jcap; wh += b.jcap * (e.whap + WAGE_H[b.set]); if (SHOPCAP[b.type]) shopCap += SHOPCAP[b.type] * (1 + e.jobs); }
     if (t.pop) pop += b.pop;
   }
   const jobs = cap.com + cap.ind + cap.off;
@@ -1436,13 +1475,14 @@ function simHour(quiet) {
   const offF = Math.min(cap.off, educated), rest = Math.min(cap.com + cap.ind, force - offF);
   const fill = { off: cap.off ? offF / cap.off : 0, com: cap.com + cap.ind ? rest / (cap.com + cap.ind) : 0 }; fill.ind = fill.com;
   const workers = offF + rest; G.unemp = force > 1 ? clamp(1 - workers / force, 0, 1) : 0;
+  if (blds.some(b => b.type === 'labor' && live(b))) G.unemp *= .82;
   G.shopR = pop > 20 ? shopCap / pop : 1;
   const customers = clamp((pop * 1.1) / (shopCap + 1), .3, 1);
   const whAvg = jobs ? wh / jobs : 0;
   const jobTerm = pop < 60 ? 6 : G.unemp < .05 ? 8 : -38 * G.unemp;
   const holeTerm = -Math.min(22, holes * .7);
   const shopTerm = pop < 60 ? 0 : G.shopR >= 1 ? 3 : -14 * (1 - G.shopR);
-  const lawHap = (law('smoke') ? 2 : 0) + (law('quiet') ? 2 : 0) + (law('transport') ? 3 : 0) + (law('speed') ? 1 : 0) + (law('mortgage') ? 2 : 0) + (law('green') ? 2 : 0);
+  const lawHap = (law('smoke') ? 2 : 0) + (law('quiet') ? 2 : 0) + (law('transport') ? 3 : 0) + (law('speed') ? 1 : 0) + (law('mortgage') ? 2 : 0) + (law('green') ? 2 : 0) + (law('pension') ? 3 : 0);
   // коммунальные службы, экология, пробки
   const usersL = blds.filter(b => (T[b.type].pop || T[b.type].jobs) && live(b)).sort((a, b) => a.id - b.id);
   const ud = pop + jobs * .4, sup = { power: 0, water: 0, sewer: 0, trash: 0 };
@@ -1495,7 +1535,7 @@ function simHour(quiet) {
       b.inc = b.pop * 1.1 * (1 + b.e.inc) * RENT_I[b.set] * TAX.inc[G.tax] * (1 + (b.edu || 0) * .5) * (.8 + (b.lv || 50) / 250); incR += b.inc;
     } else if (t.jobs) {
       const cl = JOBC[b.type];
-      let m = WAGEC[cl] * (1 + b.e.inc) * WAGE_I[b.set] * TAX.inc[G.tax];
+      let m = WAGEC[cl] * (1 + b.e.inc) * WAGE_I[b.set] * TAX.inc[G.taxB ?? G.tax] * (G.hasBank ? 1.05 : 1) * (b.strike > G.day ? 0 : 1);
       if (cl === 'com') m *= customers * (law('smallbiz') ? 1.15 : 1) * (law('smoke') ? .97 : 1) * (law('quiet') ? .95 : 1);
       if (cl === 'ind' && law('eco')) m *= .9;
       if (cl === 'com') m *= 1 - G.cong * .15;
@@ -1508,11 +1548,11 @@ function simHour(quiet) {
   G.pop = blds.reduce((s, b) => s + (T[b.type].pop ? b.pop : 0), 0);
   G.jobs = jobs; G.workers = workers; G.cap = cap; G.fill = fill; G.incR = incR; G.incB = incB;
   G.upB = up; G.upR = roads * .15; G.upL = LAWS.reduce((s, l) => s + (law(l.id) ? l.cost(G.pop) : 0), 0);
-  G.income = income; G.upkeep = G.upB + G.upR + G.upL;
-  G.delta = G.income - G.upkeep;
+  G.upCat = upCat;
+  econHour(income, live, pop, cap, fill);
   G.need = G.unemp > .1 && G.pop > 60 ? (cap.off > offF + 20 && G.edu < .6 ? 'edu' : 'job') : jobs > G.pop * .6 * 1.3 ? 'res' : G.shopR < .8 && pop > 100 ? 'shop' : '';
   checkUnlocks(quiet);
-  if (!quiet) { checkReqs(false); if (R() < 1 / 14) genRequest(); fireStep(); weatherHour(); if (R() < .35) zoneGrow(); }
+  if (!quiet) { checkReqs(false); if (R() < 1 / 14) genRequest(); fireStep(); weatherHour(); strikeStep(live); if (R() < .35) zoneGrow(); }
 }
 // ---------- пожары
 const fireMat = new THREE.SpriteMaterial({ map: GLOW, color: 0xff7a1a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -1588,19 +1628,23 @@ function renderCity() {
     <dl class="kv"><dt>Заводы</dt><dd>${fmt(c.ind * f.ind)} / ${fmt(c.ind)}</dd><dt>Магазины и ТЦ</dt><dd>${fmt(c.com * f.com)} / ${fmt(c.com)}</dd><dt>Офисы (нужно образование)</dt><dd>${fmt(c.off * f.off)} / ${fmt(c.off)}</dd></dl>
     <p class="cap">Бюджет в день</p>
     <dl class="kv"><dt>Налоги с жителей</dt><dd class="g">+${fmt(G.incR || 0)} ₽</dd><dt>Налоги с бизнеса</dt><dd class="g">+${fmt(G.incB || 0)} ₽</dd><dt>Содержание зданий</dt><dd class="r">−${fmt(G.upB || 0)} ₽</dd><dt>Дороги</dt><dd class="r">−${fmt(G.upR || 0)} ₽</dd><dt>Законы</dt><dd class="r">−${fmt(G.upL || 0)} ₽</dd><dt><b>Итого</b></dt><dd class="${G.delta >= 0 ? 'g' : 'r'}">${G.delta >= 0 ? '+' : '−'}${fmt(Math.abs(G.delta))} ₽</dd></dl>`;
+  else if (cityTab === 'fin') body = finHTML();
   else body = `
-    <p class="cap">Налоги</p><div class="seg" id="taxSeg">${TAX.opts.map((o, n) => `<button class="${G.tax === n ? 'on' : ''}" data-x="${n}">${o}</button>`).join('')}</div><p>${TAX.note[G.tax]}</p>
+    <p class="cap">Налоги с жителей</p><div class="seg" id="taxSeg">${TAX.opts.map((o, n) => `<button class="${G.tax === n ? 'on' : ''}" data-x="${n}">${o}</button>`).join('')}</div><p>${TAX.note[G.tax]}</p>
     <div class="ups">${LAWS.map(l => { const on = law(l.id), c = l.cost(G.pop); return `<div class="up${on ? ' got' : ''}"><div><b>${l.name}</b><small>${l.desc}${c ? ` · ${fmt(c)} ₽ в день` : ' · бесплатно'}</small></div><button class="btn${on ? ' off' : ''}" data-l="${l.id}">${on ? 'Отменить' : 'Принять'}</button></div>`; }).join('')}</div>`;
   el.innerHTML = `<div class="ihead"><h2>Мэрия</h2><button class="btn" id="cityClose" aria-label="Закрыть">✕</button></div>
-    <div class="seg itabs"><button data-t="stat" class="${cityTab === 'stat' ? 'on' : ''}">Статистика</button><button data-t="laws" class="${cityTab === 'laws' ? 'on' : ''}">Законы ${Object.values(G.laws).filter(Boolean).length}</button></div>${body}`;
+    <div class="seg itabs"><button data-t="stat" class="${cityTab === 'stat' ? 'on' : ''}">Статистика</button><button data-t="fin" class="${cityTab === 'fin' ? 'on' : ''}">Финансы</button><button data-t="laws" class="${cityTab === 'laws' ? 'on' : ''}">Законы ${Object.values(G.laws).filter(Boolean).length}</button></div>${body}`;
   el.querySelectorAll('.itabs button').forEach(x => x.onclick = () => { cityTab = x.dataset.t; renderCity(); });
   el.querySelectorAll('[data-l]').forEach(x => x.onclick = () => { const id = x.dataset.l; G.laws[id] = !G.laws[id]; const l = LAWS.find(q => q.id === id); toast(`${G.laws[id] ? 'Закон принят' : 'Закон отменён'}: ${l.name}`); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
   el.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { G.tax = +x.dataset.x; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
+  el.querySelectorAll('[data-xb]').forEach(x => x.onclick = () => { G.taxB = +x.dataset.xb; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
+  el.querySelectorAll('[data-loan]').forEach(x => x.onclick = () => { takeLoan(+x.dataset.loan); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); updStats(); save(); });
+  el.querySelectorAll('[data-bond]').forEach(x => x.onclick = () => { issueBonds(+x.dataset.bond); renderCity(); updStats(); save(); });
   $('#cityClose').onclick = () => { el.hidden = true; };
 }
 function newDay() {
   G.day++;
-  checkReqs(true);
+  checkReqs(true); econDay();
   if (!G.sandbox) G.money += G.delta;
   blds.filter(b => b.inc > 1).sort((x, y) => y.inc - x.inc).slice(0, 6).forEach(b => floatAt(b, '+' + fmt(b.inc) + ' ₽'));
   // ямы появляются от движения
@@ -1738,7 +1782,7 @@ function tileAction(i, j) {
   if (G.confirm) pendGhost(i, j);
   const road = connAt(i, j, t.s);
   const cc = ok ? clearCost(type, i, j) : 0, fp = footprint(i, j, t.s);
-  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : (t.util ? 'мощность ' + fmt(t.cap) : 'радиус ' + Math.round(t.r))}${road ? '' : ' · рядом нет дороги!'}` : (t.river && j + t.s !== RIVER ? 'Строится только на берегу реки (внизу карты)' : t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
+  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : (t.util ? 'мощность ' + fmt(t.cap) : 'радиус ' + Math.round(t.r))}${road ? '' : ' · рядом нет дороги!'}` : (t.forest && !nearTrees(i, j, t.s) ? 'Лесопилку ставят рядом с лесом' : t.hills && !nearHills(i, j, t.s) ? 'Рудник ставят рядом с холмами или горами' : t.river && j + t.s !== RIVER ? 'Строится только на берегу реки (внизу карты)' : t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
 }
 function reorientNear(path) {
   const set = new Set();
@@ -1777,7 +1821,7 @@ const gridLines = (() => {
   return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16 }));
 })();
 gridLines.visible = false; scene.add(gridLines);
-const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5, power:2.2, wind:2.9, solar:.3, pump:.6, sewer:.6, dump:.4, recycle:.8, stop:.4, metro:.6, depot:.6, tramdepot:.7, rail:1.2, port:1, airport:1 };
+const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5, power:2.2, wind:2.9, solar:.3, pump:.6, sewer:.6, dump:.4, recycle:.8, stop:.4, metro:.6, depot:.6, tramdepot:.7, rail:1.2, port:1, airport:1, farm:.6, sawmill:.5, mine:1, bank:.8, labor:.5 };
 function updGhost(i, j) {
   if (ghostLock) return;
   ghostPath.clear(); ghost.visible = false;
@@ -1920,7 +1964,9 @@ function renderInfo() {
   const b = infoB; if (!b) return;
   const t = T[b.type], r = reqs.find(x => x.b === b), list = upList(b), st = SETS[t.cat];
   let body = '';
+  if (infoTab === 'ppl' && !t.pop) infoTab = 'ov';
   if (infoTab === 'ov') body = `<div id="ovStats">${statsHTML(b)}</div>`;
+  if (infoTab === 'ppl') body = pplHTML(b);
   if (infoTab === 'up') body = `<div class="ups">${list.map((u, n) => { const c = upCost(b, n), got = has(b, n); return `<div class="up${got ? ' got' : ''}${r?.kind === 'upg' && r.arg === n ? ' want' : ''}"><div><b>${u.name}</b><small>${effText(u)}</small></div>${got ? '<span class="ok">Есть</span>' : `<button class="btn${!G.sandbox && G.money < c ? ' dis' : ''}" data-u="${n}">${fmt(c)} ₽</button>`}</div>`; }).join('')}</div>`;
   if (infoTab === 'set') body = `${st ? `<p class="cap">${st.name}</p><div class="seg">${st.opts.map((o, n) => `<button class="${b.set === n ? 'on' : ''}" data-s="${n}">${o}</button>`).join('')}</div><p>${st.note[b.set]}</p>` : ''}
     <p class="cap">Внешний вид</p><div class="row">${t.cat !== 'svc' ? '<button class="btn" id="paint">Сменить цвет</button>' : ''}<button class="btn" id="rot">Повернуть</button></div>
@@ -1929,7 +1975,7 @@ function renderInfo() {
     ${b.born !== -1 ? `<p>Идёт стройка… ${Math.round((b.prog || 0) * 100)}% (≈${Math.max(1, Math.ceil(buildTime(b) * (1 - (b.prog || 0))))} ч игрового времени)</p>` : ''}
     ${b.burnt ? `<div class="reqbox"><b>Здание сгорело</b><span>Жильцы и работники ушли. Можно восстановить.</span><button class="btn pri" id="repair">Восстановить за ${fmt(Math.round(t.cost * .4 / 10) * 10)} ₽</button></div>` : b.fire ? `<div class="reqbox"><b>Пожар!</b><span>${b.fireCov ? 'Пожарные уже тушат.' : 'Рядом нет пожарной части, здание может сгореть.'}</span></div>` : ''}
     ${r ? `<div class="reqbox"><b>${who(b)} просят</b><span>${r.text}</span><small>Осталось ${Math.max(0, r.due - G.day + 1)} дн. · награда ${fmt(reqReward(r))} ₽</small>${r.kind === 'upg' ? `<button class="btn pri" data-u="${r.arg}">Выполнить за ${fmt(upCost(b, r.arg))} ₽</button>` : ''}</div>` : ''}
-    <div class="seg itabs"><button data-t="ov" class="${infoTab === 'ov' ? 'on' : ''}">Обзор</button><button data-t="up" class="${infoTab === 'up' ? 'on' : ''}">Улучшения ${level(b)}/20</button><button data-t="set" class="${infoTab === 'set' ? 'on' : ''}">Настройки</button></div>
+    <div class="seg itabs"><button data-t="ov" class="${infoTab === 'ov' ? 'on' : ''}">Обзор</button>${t.pop ? `<button data-t="ppl" class="${infoTab === 'ppl' ? 'on' : ''}">Жильцы</button>` : ''}<button data-t="up" class="${infoTab === 'up' ? 'on' : ''}">Улучшения ${level(b)}/20</button><button data-t="set" class="${infoTab === 'set' ? 'on' : ''}">Настройки</button></div>
     ${body}`;
   const el = $('#info');
   el.querySelectorAll('.itabs button').forEach(x => x.onclick = () => { infoTab = x.dataset.t; renderInfo(); });
@@ -2118,8 +2164,8 @@ selBox.visible = false; selBox.renderOrder = 20; scene.add(selBox);
 const _bx = new THREE.Box3();
 function updSel(now) { if (!infoB || !blds.includes(infoB) || document.body.classList.contains('photo')) { selBox.visible = false; return; } _bx.setFromObject(infoB.obj); _bx.getSize(selBox.scale).addScalar(.08); _bx.getCenter(selBox.position); selBox.visible = true; selBox.material.opacity = .55 + Math.sin(now / 200) * .35; }
 // значки над зданиями
-const ICONS = {}; const iconMat = k => ICONS[k] || (ICONS[k] = new THREE.SpriteMaterial({ depthTest: false, transparent: true, map: canvasTex(64, 64, g => { const [bg, ch] = { noroad: ['#e5484d', '⛔'], power: ['#f5a524', '⚡'], sewer: ['#6a5a3a', '🚽'], water: ['#2f8fe0', '💧'], trash: ['#7a5a3a', '🗑'], sick: ['#c0392b', '✚'], burnt: ['#333', '✕'] }[k]; g.fillStyle = bg; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 32, 34); }) }));
-function bIcons(b) { const r = []; if (b.burnt) r.push('burnt'); else if (b.born === -1 && !connected(b) && T[b.type].cat !== 'svc') r.push('noroad'); for (const k of (b.lack || [])) r.push(k); return r; }
+const ICONS = {}; const iconMat = k => ICONS[k] || (ICONS[k] = new THREE.SpriteMaterial({ depthTest: false, transparent: true, map: canvasTex(64, 64, g => { const [bg, ch] = { noroad: ['#e5484d', '⛔'], power: ['#f5a524', '⚡'], sewer: ['#6a5a3a', '🚽'], strike: ['#e5484d', '✊'], water: ['#2f8fe0', '💧'], trash: ['#7a5a3a', '🗑'], sick: ['#c0392b', '✚'], burnt: ['#333', '✕'] }[k]; g.fillStyle = bg; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 32, 34); }) }));
+function bIcons(b) { const r = []; if (b.burnt) r.push('burnt'); else if (b.born === -1 && !connected(b) && T[b.type].cat !== 'svc') r.push('noroad'); for (const k of (b.lack || [])) r.push(k); if (b.strike > G.day) r.push('strike'); return r; }
 function updIcons(now) {
   for (const b of blds) {
     const ic = reqs.some(r => r.b === b) || b.flames ? null : bIcons(b)[0];
@@ -2331,7 +2377,7 @@ function seasonMat(m, kind, maxS = 1) {
   m.customProgramCacheKey = () => pk + '|season' + kind + maxS; m.needsUpdate = true;
 }
 [MAT.roof, MAT.roofL, ...MAT.houseRoof, MAT.sand, MAT.granite, MAT.roofNew, MAT.roofWhite, MAT.roofNewP].forEach(m => m && seasonMat(m, 0));
-[terrain.material, MAT.grass, MAT.grassD, MAT.field].forEach(m => m && seasonMat(m, 3));
+[terrain.material, MAT.grass, MAT.grassD, MAT.field, MAT.crop].forEach(m => m && seasonMat(m, 3));
 seasonMat(MAT.walk, 0, .7); seasonMat(MAT.asphalt, 0, .3); seasonMat(MAT.spruce, 2); [MAT.crownL, ...MAT.crown].forEach(m => seasonMat(m, 1));
 const WXK = { clear: '☀️', cloudy: '⛅', rain: '🌧', storm: '⛈', snow: '❄️' };
 const WXN = { clear: 'ясно', cloudy: 'облачно', rain: 'дождь', storm: 'гроза', snow: 'снегопад' };
@@ -2566,6 +2612,104 @@ const ships = [0, 1].map(n => {
 function updShips(dt) {
   const hasPort = blds.some(b => b.type === 'port' && b.born === -1);
   ships.forEach((s, n) => { s.visible = n === 0 || hasPort; const f = SU.uSnow.value > .5; if (f) return; s.position.x += dt * .8 * Math.max(G.speed, .3) * s.userData.d; s.rotation.y = s.userData.d > 0 ? 0 : Math.PI; if (Math.abs(s.position.x) > 80) s.userData.d *= -1; });
+}
+
+// ---------- жители, экономика, выборы
+const NAMES_M = ['Иван', 'Алексей', 'Дмитрий', 'Сергей', 'Андрей', 'Михаил', 'Николай', 'Павел', 'Артём', 'Олег', 'Егор', 'Максим', 'Виктор', 'Юрий', 'Степан'];
+const NAMES_F = ['Анна', 'Мария', 'Елена', 'Ольга', 'Наталья', 'Татьяна', 'Ирина', 'Светлана', 'Дарья', 'Полина', 'Ксения', 'Валентина', 'Галина', 'Софья', 'Вера'];
+const SURN = ['Иванов', 'Смирнов', 'Кузнецов', 'Попов', 'Соколов', 'Лебедев', 'Козлов', 'Новиков', 'Морозов', 'Петров', 'Волков', 'Соловьёв', 'Васильев', 'Зайцев', 'Павлов', 'Семёнов', 'Голубев', 'Виноградов', 'Богданов', 'Воробьёв'];
+const PROF = { com: ['продавец', 'кассир', 'администратор', 'товаровед'], ind: ['слесарь', 'инженер', 'сварщик', 'токарь', 'водитель'], off: ['программист', 'бухгалтер', 'юрист', 'менеджер', 'аналитик', 'дизайнер'], svc: ['учитель', 'врач', 'медсестра', 'полицейский', 'пожарный', 'воспитатель'], none: ['ищет работу'] };
+const yrs = n => { const a = n % 10, b = n % 100; return n + (a === 1 && b !== 11 ? ' год' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? ' года' : ' лет'); };
+const QUOTE = { 'Ямы на дорогах': 'Опять колесо в яму попало!', 'Работа': 'Работы нормальной не найти.', 'Магазины': 'За хлебом приходится ехать далеко.', 'Преступность': 'Вечером страшно выйти во двор.', 'Дым завода': 'Дышать нечем от этого завода.', 'Квартплата': 'Квартплата грабительская!', 'Налоги': 'Налоги задрали, жить не на что.', 'Электричество': 'Опять свет отключили!', 'Водопровод': 'Воды в кране нет который день.', 'Канализация': 'Канализация течёт, запах ужасный.', 'Вывоз мусора': 'Мусор неделями не вывозят.', 'Здоровье': 'Все в доме болеют.', 'Шум': 'Под окнами шумно, не уснуть.', 'Пробки': 'Два часа в пробке до работы!', 'Обида': 'Мэрия нас не слышит.', 'Пожар': 'После пожара жить негде.' };
+function residents(b) {
+  let sd = b.id * 9301 + 49297; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const n = Math.min(6, Math.max(1, Math.round(b.pop / 12))), out = [];
+  const worst = (b.parts || []).filter(p => p[1] < -3 && QUOTE[p[0]]).sort((a, c) => a[1] - c[1]);
+  for (let q = 0; q < n; q++) {
+    const f = r() < .5, age = Math.floor(r() * 82) + 1 + Math.floor((G.day - (b.day || 1)) / YEARD);
+    const nm = (f ? NAMES_F : NAMES_M)[Math.floor(r() * 15)] + ' ' + SURN[Math.floor(r() * SURN.length)] + (f ? 'а' : '');
+    let job; const rr = r();
+    if (age < 7) job = 'ходит в детский сад'; else if (age < 18) job = 'школьни' + (f ? 'ца' : 'к'); else if (age < 23 && rr < .5) job = 'студент' + (f ? 'ка' : '');
+    else if (age >= 63) job = 'пенсионер' + (f ? 'ка' : '');
+    else { const cls = rr < (G.unemp || 0) ? 'none' : rr < .3 ? 'com' : rr < .55 ? 'ind' : rr < .8 && (G.edu || 0) > .3 ? 'off' : 'svc'; const L = PROF[cls]; job = L[Math.floor(r() * L.length)]; }
+    const mood = clamp((b.hap ?? 60) + (r() - .5) * 30, 0, 100);
+    const say = mood > 70 ? pick(['Хороший у нас район!', 'Всё устраивает, спасибо мэру.', 'Дети гуляют во дворе, красота.']) : worst.length ? QUOTE[worst[Math.floor(r() * Math.min(2, worst.length))][0]] : 'Жить можно, но хочется лучше.';
+    out.push({ nm, age, job, mood, say });
+  }
+  return out;
+}
+function pplHTML(b) {
+  const L = residents(b);
+  return `<p>В доме живут ${fmt(b.pop)} чел. Цена жилья: ${fmt(Math.round((b.lv || 40) * 1200))} ₽ за м².</p><div class="ups">${L.map(p => `<div class="up"><div><b>${p.mood > 66 ? '😊' : p.mood > 40 ? '😐' : '😠'} ${p.nm}, ${yrs(p.age)}</b><small>${p.job} · «${p.say}»</small></div></div>`).join('')}</div>`;
+}
+const TAXB = { inc: [.8, 1, 1.25], jobs: [1.05, 1, .9], note: ['бизнес ×0.8, рабочих мест +5%', 'без изменений', 'бизнес ×1.25, рабочих мест −10%'] };
+const ELECT = 24;
+function econHour(income, live, pop, cap, fill) {
+  const k = T => blds.filter(b => b.type === T && live(b)).length;
+  const bio = G.biome, winter = season() === 3;
+  const food = k('farm') * 400 * (bio === 'steppe' ? 1.5 : bio === 'taiga' ? .7 : 1) * (winter ? .3 : 1);
+  const wood = k('sawmill') * 60, ore = k('mine') * 80, goods = (cap.ind || 0) * (fill.ind || 0) * .1;
+  const ex = 1 + (G.hasPort ? .3 : 0) + (G.hasRail ? .2 : 0);
+  G.prod = { food: Math.round(food), wood, ore, goods: Math.round(goods) };
+  G.trade = Math.round((goods + Math.max(0, food - pop) * .04 + wood * .2 + ore * .25) * ex);
+  G.foodImp = pop > 300 ? Math.round(Math.max(0, pop - food) * .02) : 0;
+  G.seniors = clamp(.16 + (G.health ?? 80) / 1000, .1, .3);
+  G.pens = Math.round(pop * G.seniors * .12 * (law('pension') ? 1.5 : 1));
+  G.hasBank = k('bank') > 0;
+  G.loanPay = (G.loans || []).reduce((s, l) => s + l.pay, 0);
+  const tgt = clamp(.04 + pop / 20000 - (law('anticorr') ? .1 : 0) - k('police') * .01, 0, .3);
+  G.corr = (G.corr ?? .03) + (tgt - (G.corr ?? .03)) * .05;
+  G.corrLoss = Math.round(income * G.corr * .5);
+  G.income = income + G.trade;
+  G.upkeep = G.upB + G.upR + G.upL + G.pens + G.foodImp + G.corrLoss + G.loanPay;
+  G.delta = G.income - G.upkeep;
+  G.price = Math.round((G.lvAvg || 40) * 1200);
+  G.rate = clamp(G.hap * .75 + (G.delta >= 0 ? 10 : -10) - G.corr * 80 + (G.unemp < .05 ? 6 : -G.unemp * 40) - (G.cong || 0) * 10, 0, 100);
+}
+function econDay() {
+  for (const l of G.loans || []) l.left--;
+  G.loans = (G.loans || []).filter(l => l.left > 0);
+  for (const bd of [...(G.bonds || [])]) if (G.day >= bd.due) { if (!G.sandbox) G.money -= bd.ret; toast(`Погашены облигации: −${fmt(bd.ret)} ₽`); G.bonds.splice(G.bonds.indexOf(bd), 1); }
+  const left = ELECT - (G.day % ELECT);
+  if (left === 3) toast(`Через 3 дня выборы мэра. Ваш рейтинг ${Math.round(G.rate || 0)}%`, 'gold');
+  if (G.day % ELECT === 0 && G.pop > 50) {
+    if ((G.rate || 0) >= 45) { const prize = Math.round(500 + G.pop * .5); if (!G.sandbox) G.money += prize; toast(`Вы переизбраны мэром! Рейтинг ${Math.round(G.rate)}%. Премия от области +${fmt(prize)} ₽`, 'gold'); }
+    else { G.laws = {}; G.tax = 2; G.taxB = 2; toast(`Выборы проиграны (рейтинг ${Math.round(G.rate)}%). Новый горсовет отменил законы и поднял налоги. Верните доверие жителей!`); }
+  }
+  G.demo = { births: Math.round(G.pop * .004 * clamp((G.hap || 50) / 60, .3, 1.5)), deaths: Math.round(G.pop * G.seniors * .01), inn: Math.max(0, Math.round(G.pop - (G.pop0 ?? G.pop))), out: Math.max(0, Math.round((G.pop0 ?? G.pop) - G.pop)) };
+  G.pop0 = G.pop;
+}
+function strikeStep(live) {
+  for (const b of blds) {
+    if (!T[b.type].jobs || !live(b)) continue;
+    if (b.strike > G.day && b.set > 0) { b.strike = 0; toast(`Забастовка окончена: ${T[b.type].name}`); }
+    else if (!(b.strike > G.day) && b.set === 0 && G.unemp < .1 && R() < .003) { b.strike = G.day + 2; toast(`Забастовка: ${T[b.type].name}. Рабочие требуют поднять зарплаты`); }
+  }
+}
+function takeLoan(amt) {
+  if ((G.loans || []).length >= 3) { toast('Больше трёх кредитов банк не даст'); return; }
+  const r = G.hasBank ? 1.08 : 1.15, days = 20; G.loans = G.loans || []; G.loans.push({ amt, pay: Math.round(amt * r / days), left: days });
+  if (!G.sandbox) G.money += amt; toast(`Кредит ${fmt(amt)} ₽ получен. Платёж ${fmt(Math.round(amt * r / days))} ₽ в день, ${days} дней`); sfx();
+}
+function issueBonds(amt) {
+  if ((G.bonds || []).length >= 2) { toast('Сначала погасите старые облигации'); return; }
+  G.bonds = G.bonds || []; G.bonds.push({ ret: Math.round(amt * 1.15), due: G.day + 15 });
+  if (!G.sandbox) G.money += amt; toast(`Облигации проданы: +${fmt(amt)} ₽. Вернуть ${fmt(Math.round(amt * 1.15))} ₽ через 15 дней`); sfx();
+}
+function finHTML() {
+  const uc = G.upCat || {}, row = (n, v, g) => `<dt>${n}</dt><dd class="${g ? 'g' : 'r'}">${g ? '+' : '−'}${fmt(Math.abs(v || 0))} ₽</dd>`;
+  const p = G.prod || {}, d = G.demo || {};
+  return `<p class="cap">Бюджет в день</p><dl class="kv">${row('Налоги с жителей', G.incR, 1)}${row('Налоги с бизнеса', G.incB, 1)}${row('Экспорт товаров', G.trade, 1)}
+    ${row('Содержание жилья', uc.res)}${row('Содержание предприятий', uc.job)}${row('Городские службы', uc.svc)}${row('Коммуналка', uc.util)}${row('Транспорт', uc.trans)}${row('Дороги', G.upR)}${row('Законы', G.upL)}${row('Пенсии', G.pens)}${row('Закупка еды', G.foodImp)}${row('Платежи по кредитам', G.loanPay)}${row('Потери от коррупции', G.corrLoss)}
+    <dt><b>Итого</b></dt><dd class="${G.delta >= 0 ? 'g' : 'r'}">${G.delta >= 0 ? '+' : '−'}${fmt(Math.abs(G.delta))} ₽</dd></dl>
+    <p class="cap">Налог на бизнес</p><div class="seg" id="taxBSeg">${TAX.opts.map((o, n) => `<button class="${(G.taxB ?? 1) === n ? 'on' : ''}" data-xb="${n}">${o}</button>`).join('')}</div><p>${TAXB.note[G.taxB ?? 1]}</p>
+    <p class="cap">Кредиты и облигации ${G.hasBank ? '(в городе есть банк: кредит дешевле)' : ''}</p>
+    <div class="row"><button class="btn" data-loan="5000">Кредит 5 000 ₽</button><button class="btn" data-loan="20000">Кредит 20 000 ₽</button><button class="btn" data-bond="10000">Облигации 10 000 ₽</button></div>
+    ${(G.loans || []).map(l => `<p>Кредит ${fmt(l.amt)} ₽: ${fmt(l.pay)} ₽ в день, осталось ${l.left} дн.</p>`).join('')}${(G.bonds || []).map(b => `<p>Облигации: вернуть ${fmt(b.ret)} ₽ на ${b.due}-й день</p>`).join('')}
+    <p class="cap">Выборы через ${ELECT - (G.day % ELECT)} дн. · рейтинг мэра ${Math.round(G.rate || 0)}% (нужно 45%)</p>${bar((G.rate || 0) / 100)}
+    <p class="cap">Коррупция ${pct(G.corr || 0)}</p>${bar((G.corr || 0) / .3, false)}
+    <p class="cap">Производство в день</p><dl class="kv"><dt>Еда (фермы)</dt><dd>${fmt(p.food || 0)} на ${fmt(G.pop)} жит.</dd><dt>Товары заводов</dt><dd>${fmt(p.goods || 0)}</dd><dt>Лес</dt><dd>${fmt(p.wood || 0)}</dd><dt>Руда</dt><dd>${fmt(p.ore || 0)}</dd></dl>
+    <p class="cap">Жители</p><dl class="kv"><dt>Рождаемость</dt><dd>${fmt(d.births || 0)} в день</dd><dt>Смертность</dt><dd>${fmt(d.deaths || 0)} в день</dd><dt>Приехали / уехали за день</dt><dd>${fmt(d.inn || 0)} / ${fmt(d.out || 0)}</dd><dt>Пенсионеры</dt><dd>${pct(G.seniors || .18)}</dd><dt>Цена жилья</dt><dd>${fmt(G.price || 0)} ₽ за м²</dd></dl>`;
 }
 
 // ---------- цикл
