@@ -246,7 +246,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 {
 const $ = s => document.querySelector(s);
-const N = 32, RIVER = N - 3, HALF = N / 2;
+let N = 32, RIVER = N - 3, HALF = N / 2;
 const KEY = 'stroy-gorod-v1';
 const coarse = matchMedia('(pointer:coarse)').matches;
 const R = Math.random;
@@ -1038,9 +1038,9 @@ let NS = 1;
 const hash2 = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7 + NS * 13.37) * 43758.5453; return s - Math.floor(s); };
 function vnoise(x, z) { const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf); const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
 function fbm(x, z, o = 4) { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { s += a * vnoise(x * f, z * f); a *= .5; f *= 2.03; } return s; }
-const HV = new Float32Array((N + 1) * (N + 1));
+let HV = new Float32Array((N + 1) * (N + 1));
 const hv = (a, c) => HV[a * (N + 1) + c];
-const zR = RIVER - HALF, zF = N + 3 - HALF;
+let zR = RIVER - HALF, zF = N + 3 - HALF;
 const sstep = THREE.MathUtils.smoothstep;
 function farH(x, z) {
   if (z > zR - .01 && z < zF + .01) return -.6;
@@ -1081,8 +1081,8 @@ function genTerrain(noLakes) {
   }
 }
 // меш рельефа
-const TL = 70;
-const terrGeo = new THREE.PlaneGeometry(TL * 2, TL * 2, TL * 2, TL * 2); terrGeo.rotateX(-Math.PI / 2);
+let TL = 70;
+let terrGeo = new THREE.PlaneGeometry(TL * 2, TL * 2, TL * 2, TL * 2); terrGeo.rotateX(-Math.PI / 2);
 terrGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(terrGeo.attributes.position.count * 3), 3));
 const terrain = new THREE.Mesh(terrGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
 terrain.receiveShadow = true; scene.add(terrain);
@@ -1454,7 +1454,8 @@ function updPeds(dt) {
 
 // ---------- новая игра / сохранение
 let treesDirty = false;
-function freshWorld(noLakes) {
+function freshWorld(noLakes, n = 32) {
+  if (n !== N) setMapSize(n);
   grid.length = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) grid.push({ t: j >= RIVER ? 2 : 0, b: null, tree: false, ph: 0, lake: 0 });
   if (G.isl) islandMask();
@@ -1472,7 +1473,7 @@ function worldVisuals() { updTerrain(); buildScenery(); }
 function clearAll() { while (reqs.length) dropReq(reqs[0]); while (blds.length) removeBuilding(blds[0]); cars.length = 0; peds.length = 0; }
 function serialize() {
   return {
-      v: 1, biome: G.biome, relief: G.relief, ns: NS, hv: Array.from(HV, v => Math.round(v * 100)).join(','), laws: G.laws, tax: G.tax, money: G.money, day: G.day, hour: G.hour, sandbox: G.sandbox, alwaysDay: G.alwaysDay, shadows: G.shadows, unlocked: G.unlocked,
+      v: 1, n: N, sm: G.isl ? grid.map(c => c.lake ? 2 : c.sea ? 1 : 0).join('') : '', biome: G.biome, relief: G.relief, ns: NS, hv: Array.from(HV, v => Math.round(v * 100)).join(','), laws: G.laws, tax: G.tax, money: G.money, day: G.day, hour: G.hour, sandbox: G.sandbox, alwaysDay: G.alwaysDay, shadows: G.shadows, unlocked: G.unlocked,
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0)]), confirm: G.confirm, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, food: { stock: Math.round(G.food?.stock || 0) }, foodSet: G.foodSet || null, aid: G.aid || {}, cu: G.cu || {}, ev: G.ev || {}, evCd: G.evCd || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
@@ -1484,7 +1485,8 @@ function load() { let d = null; try { d = JSON.parse(localStorage.getItem(KEY));
 function loadData(d) {
   if (!d || d.v !== 1 || !d.g || !d.b) return false;
   G.biome = BIOMES[d.biome] ? d.biome : 'mid'; G.relief = RELIEF[d.relief] ? d.relief : 'flat'; NS = d.ns ?? 1; G.isl = d.isl || null; G.diff = d.diff ?? 1;
-  freshWorld(!d.biome);
+  freshWorld(!d.biome, G.isl ? d.n || 32 : 32);
+  if (G.isl && d.sm && d.sm.length === N * N) { grid.forEach((c, n) => { const m = +d.sm[n] || 0; c.sea = m === 1 ? 1 : 0; c.lake = m === 2 ? 1 : 0; c.t = m ? 2 : 0; c.wat = m ? 1 : 0; if (m) c.tree = false; }); seaFields(); }
   if (d.hv) d.hv.split(',').forEach((v, n) => HV[n] = +v / 100);
   G.laws = d.laws || {}; G.tax = d.tax ?? 1;
   const g = d.g.split(',').map(Number);
@@ -2006,13 +2008,13 @@ ghost.visible = false; scene.add(ghost);
 const ghostPath = new THREE.Group(); scene.add(ghostPath);
 const gpMat = new THREE.MeshBasicMaterial({ color: 0x3fa1ff, transparent: true, opacity: .45, depthWrite: false });
 const gpGeo = new THREE.BoxGeometry(.96, .05, .96);
-const gridLines = (() => {
+function gridGeo() {
   const pts = [];
   for (let n = 0; n <= N; n++) { const v = n - HALF; pts.push(v, .03, -HALF, v, .03, RIVER - HALF); }
   for (let n = 0; n <= RIVER; n++) { const v = n - HALF; pts.push(-HALF, .03, v, HALF, .03, v); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16 }));
-})();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); return g;
+}
+const gridLines = new THREE.LineSegments(gridGeo(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16 }));
 gridLines.visible = false; scene.add(gridLines);
 const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5, power:2.2, wind:2.9, solar:.3, pump:.6, sewer:.6, dump:.4, recycle:.8, stop:.4, metro:.6, depot:.6, tramdepot:.7, rail:1.2, port:1, airport:1, farm:.6, sawmill:.5, mine:1, bank:.8, labor:.5, hotel:2.3, club:.6, cinema:.6, theater:1, museum:1, stadium:1.2, church:1.2, post:.5, telecom:2.7, bigpark:.3, plaza:.4, monument:.9, ferris:1.9, tvtower:7.8 };
 function updGhost(i, j) {
@@ -2423,7 +2425,7 @@ function updSky(a, el, day, high, col) {
   const md = new THREE.Vector3(-Math.cos(a), Math.max(-el, -.2) + .25, -.45).normalize();
   moon.position.copy(camera.position).addScaledVector(md, 280); moon.material.opacity = THREE.MathUtils.smoothstep(nightF, .3, .8);
   cloudMat.color.copy(col).lerp(new THREE.Color('#ffffff'), .3 + .6 * high); cloudMat.opacity = .45 + .4 * day;
-  scene.fog.near = 50 + 20 * day; scene.fog.far = 140 + 60 * day;
+  const fk = Math.max(1, N / 40); scene.fog.near = (50 + 20 * day) * fk; scene.fog.far = (140 + 60 * day) * fk;
   if (bloom) bloom.strength = .18 + nightF * .75;
   if (grade) { grade.uniforms.tint.value.setRGB(1 + .06 * (1 - high) * day, 1, 1 + .1 * nightF); grade.uniforms.sat.value = 1.06 + .06 * high; grade.uniforms.tilt.value = GX.tilt ? 1 : 0; }
 }
@@ -2802,7 +2804,7 @@ let zonesDirty = true;
 function updWind(dt) { for (const b of blds) { const r = b.obj.userData.rotor; if (r) r.rotation.x += dt * (b.obj.userData.rs || (1.5 + WF.cloud * 2.5)) * (G.speed ? 1 : .15); } }
 
 // ---------- поезд, корабли
-const RAILZ = zF + 2.4;
+let RAILZ = zF + 2.4;
 const railKit = (() => { const k = new Kit(); k.box(TL * 2, .06, .5, MAT.granite, 0, 0, RAILZ); k.box(TL * 2, .03, .03, MAT.metal, 0, .06, RAILZ - .1); k.box(TL * 2, .03, .03, MAT.metal, 0, .06, RAILZ + .1); for (let x = -TL; x < TL; x += .35) k.box(.06, .02, .34, MAT.trunk, x, .05, RAILZ); const g = k.build(false); scene.add(g); return g; })();
 const train = (() => {
   const g = new THREE.Group(), k = new Kit();
@@ -3014,7 +3016,7 @@ function checkGoals() {
 const questHint = () => { const q = QUESTS[G.quest ?? 0]; return q && !G.sandbox ? `Задание: ${q[0]}. ${q[1]}` : null; };
 // катастрофы
 const DIS = { flood: 'Наводнение', tornado: 'Смерч', quake: 'Землетрясение', heat: 'Жара', bliz: 'Метель' };
-const floodMesh = new THREE.Mesh(new THREE.PlaneGeometry(N, 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4a7a90, transparent: true, opacity: 0, roughness: .2 }));
+let floodMesh = new THREE.Mesh(new THREE.PlaneGeometry(N, 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4a7a90, transparent: true, opacity: 0, roughness: .2 }));
 floodMesh.position.set(0, .07, wx(RIVER - 2)); floodMesh.visible = false; scene.add(floodMesh);
 const tornado = (() => { const g = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: 0x7a7570, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide }); for (let q = 0; q < 6; q++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.18 + q * .22, .1 + q * .2, .9, 12, 1, true), m); c.position.y = .45 + q * .85; g.add(c); } g.visible = false; scene.add(g); return g; })();
 let disFx = null, shakeT = 0;
@@ -3137,8 +3139,8 @@ const IBIO = { mid: 0, taiga: 0, steppe: 300, lakes: 500, tropic: 1500 };
 const IEXT = [['beach', 'Песчаные пляжи', 700, 'туристов +15%'], ['bay', 'Бухта для порта', 900, 'порт везде на берегу, экспорт +15%'], ['ore', 'Залежи руды', 1200, 'рудник без гор, руда +60%'], ['islets', 'Островки рядом', 600, 'красиво, туристов +5%']];
 const isleCost = o => ISZ[o.sz].c + IREL[o.rel].c + IFOR[o.f].c + IBIO[o.bio] + IEXT.reduce((s, [k, , c]) => s + (o[k] ? c : 0), 0);
 var ENTRY_I = 0, lastTreeD = -1;
-const SEAD = new Int16Array(N * N); // расстояние клетки до моря (в клетках)
-const DF = new Float32Array((TL * 2 + 1) * (TL * 2 + 1)); // расстояние вершины до суши
+let SEAD = new Int16Array(N * N); // расстояние клетки до моря (в клетках)
+let DF = new Float32Array((TL * 2 + 1) * (TL * 2 + 1)); // расстояние вершины до суши
 const isSea = (i, j) => { const c = cell(i, j); return !c || !!c.sea; };
 function islandMask() {
   const I = G.isl, R0 = ISZ[I.sz].r, cx = HALF + (hash2(3, 7) - .5) * 2, cz = 14.2 + (hash2(5, 1) - .5) * 1.5;
@@ -3197,18 +3199,18 @@ function shoreK(x, z) { // 0..1 насколько вершина — пляж
 const CR2 = { sand: new THREE.Color('#e3d3a2'), wsand: new THREE.Color('#f1e7c8'), deep: new THREE.Color('#5c7f7a') };
 
 // океан: шейдер с волнами, глубиной, пеной и отражением неба
-const HTS = TL * 2 + 1, htData = new Uint8Array(HTS * HTS * 4);
-const htTex = new THREE.DataTexture(htData, HTS, HTS, THREE.RGBAFormat); htTex.magFilter = THREE.LinearFilter; htTex.minFilter = THREE.LinearFilter; htTex.needsUpdate = true;
+let HTS = TL * 2 + 1, htData = new Uint8Array(HTS * HTS * 4);
+let htTex = new THREE.DataTexture(htData, HTS, HTS, THREE.RGBAFormat); htTex.magFilter = THREE.LinearFilter; htTex.minFilter = THREE.LinearFilter; htTex.needsUpdate = true;
 function oceanHeights() {
   for (let x = -TL; x <= TL; x++) for (let z = -TL; z <= TL; z++) { const h = vertH(x, z), v = clamp((h + 2.6) / 3.2, 0, 1) * 255, k = ((z + TL) * HTS + (x + TL)) * 4; htData[k] = v; htData[k + 1] = v; htData[k + 2] = v; htData[k + 3] = 255; }
   htTex.needsUpdate = true;
 }
-const OU = { uT: { value: 0 }, uH: { value: htTex }, uN: { value: waterNorm }, uSunDir: skyU.sunDir, uSunCol: skyU.sunCol, uTop: skyU.top, uHor: skyU.hor, uLight: { value: 1 }, uRain: { value: 0 }, uIce: { value: 0 },
+const OU = { uT: { value: 0 }, uTL: { value: 70 }, uH: { value: htTex }, uN: { value: waterNorm }, uSunDir: skyU.sunDir, uSunCol: skyU.sunCol, uTop: skyU.top, uHor: skyU.hor, uLight: { value: 1 }, uRain: { value: 0 }, uIce: { value: 0 },
   uDeep: { value: new THREE.Color('#0f4a63') }, uShal: { value: new THREE.Color('#4fa9a6') }, uFogC: { value: new THREE.Color() }, uFogN: { value: 50 }, uFogF: { value: 150 }, uQ: { value: 2 } };
 const oceanVS = `uniform float uT; varying vec3 vW; varying float vFD;
   void main(){ vec4 w = modelMatrix * vec4(position, 1.); w.y += (sin(w.x * .55 + uT * 1.1) + sin(w.z * .47 - uT * .9)) * .01;
     vW = w.xyz; vec4 mv = viewMatrix * w; vFD = -mv.z; gl_Position = projectionMatrix * mv; }`;
-const oceanFS = `uniform float uT, uLight, uRain, uIce, uFogN, uFogF, uLevel, uQ, uMinD; uniform vec3 uSunDir, uSunCol, uTop, uHor, uDeep, uShal, uFogC; uniform sampler2D uH, uN;
+const oceanFS = `uniform float uT, uTL, uLight, uRain, uIce, uFogN, uFogF, uLevel, uQ, uMinD; uniform vec3 uSunDir, uSunCol, uTop, uHor, uDeep, uShal, uFogC; uniform sampler2D uH, uN;
   varying vec3 vW; varying float vFD;
   vec2 wv(vec2 p, vec2 d, float f, float a, float s){ return d * (a * f * cos(dot(p, d) * f + uT * s)); }
   void main(){
@@ -3219,7 +3221,7 @@ const oceanFS = `uniform float uT, uLight, uRain, uIce, uFogN, uFogF, uLevel, uQ
     vec3 n2 = texture2D(uN, p * .21 - vec2(uT * .017, -uT * .021)).xyz * 2. - 1.;
     float rough = .05 * (1. + uRain * 1.5);
     vec3 N = normalize(vec3(-g.x - (n1.x + n2.x) * rough, 1., -g.y - (n1.y + n2.y) * rough));
-    float h = texture2D(uH, (p + 70.5) / 141.).r * 3.2 - 2.6; float depth = max(uLevel - h, uMinD);
+    float h = texture2D(uH, (p + uTL + .5) / (2. * uTL + 1.)).r * 3.2 - 2.6; float depth = max(uLevel - h, uMinD);
     vec3 V = normalize(cameraPosition - vW);
     float fr = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.);
     vec3 Rf = reflect(-V, N); Rf.y = abs(Rf.y);
@@ -3761,12 +3763,53 @@ function reclaimCells(list) {
   for (const [i, j] of list) { const c = cell(i, j); c.t = 0; c.sea = 0; c.wat = 0; c.tree = false; c.lake = 0;
     for (const [a, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) if (HV[a * (N + 1) + q] < 0 && ![[a - 1, q - 1], [a, q - 1], [a - 1, q], [a, q]].some(([x, y]) => cell(x, y)?.lake)) HV[a * (N + 1) + q] = 0; }
   seaFields(); updTerrain(); afterWorldChange(); coastPoints(); zonesDirty = true;
+  autoGrow();
+}
+// ---------- карта растёт вместе с островом
+const MAXN = 192, GROW = 8;
+function setMapSize(n) {
+  N = n; RIVER = N - 3; HALF = N / 2; zR = RIVER - HALF; zF = N + 3 - HALF;
+  HV = new Float32Array((N + 1) * (N + 1)); SEAD = new Int16Array(N * N);
+  const tl = Math.max(70, HALF + 16);
+  if (tl !== TL) {
+    TL = tl; const g = new THREE.PlaneGeometry(TL * 2, TL * 2, TL * 2, TL * 2); g.rotateX(-Math.PI / 2);
+    g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+    terrain.geometry.dispose(); terrain.geometry = terrGeo = g;
+    DF = new Float32Array((TL * 2 + 1) * (TL * 2 + 1)); HTS = TL * 2 + 1; htData = new Uint8Array(HTS * HTS * 4);
+    htTex.dispose(); htTex = new THREE.DataTexture(htData, HTS, HTS, THREE.RGBAFormat); htTex.magFilter = THREE.LinearFilter; htTex.minFilter = THREE.LinearFilter; htTex.needsUpdate = true;
+    OU.uH.value = htTex; OU.uTL.value = TL;
+  }
+  const dz = zF + 2.4 - RAILZ; RAILZ += dz; railKit.position.z += dz; train.position.z = RAILZ;
+  ships.forEach((s, k) => s.position.z = (zR + zF) / 2 + (k ? -1 : 1));
+  gridLines.geometry.dispose(); gridLines.geometry = gridGeo();
+  floodMesh.geometry.dispose(); floodMesh.geometry = new THREE.PlaneGeometry(N, 4).rotateX(-Math.PI / 2); floodMesh.position.z = wx(RIVER - 2);
+  controls.maxDistance = Math.max(80, N * 1.7); camera.far = Math.max(450, N * 4); camera.updateProjectionMatrix();
+}
+function expandMap(add = GROW) {
+  if (!G.isl || N + add * 2 > MAXN) return false;
+  const oN = N, oG = grid.slice(), oHV = HV;
+  setMapSize(N + add * 2);
+  grid.length = 0;
+  for (let k = 0; k < N * N; k++) grid.push({ t: 2, sea: 1, wat: 1, b: null, tree: false, ph: 0, lake: 0 });
+  for (let i = 0; i < oN; i++) for (let j = 0; j < oN; j++) grid[(i + add) * N + j + add] = oG[i * oN + j];
+  for (let a = 0; a <= oN; a++) for (let c = 0; c <= oN; c++) HV[(a + add) * (N + 1) + c + add] = oHV[a * (oN + 1) + c];
+  for (const b of blds) { b.i += add; b.j += add; }
+  undoStack.length = 0; redoStack.length = 0; updUndoUI(); anchor = null; pend = null; cars.length = 0; peds.length = 0;
+  seaFields(); updTerrain(); afterWorldChange(); coastPoints(); zonesDirty = true;
+  return true;
+}
+function autoGrow() { // земля подошла к краю карты — карта раздвигается сама
+  const m = 5; let near = false;
+  for (let i = 0; i < N && !near; i++) for (let j = 0; j < RIVER; j++) { if (i >= m && j >= m && i < N - m && j < RIVER - m) continue; const c = cell(i, j); if (c && !c.sea) { near = true; break; } }
+  if (near && expandMap()) { toast(`Карта раздвинулась: теперь ${N}×${N} клеток`, 'gold'); news(`Морские границы раздвинуты — карта ${N}×${N}`); }
+  else if (near && N + GROW * 2 > MAXN) toast('Достигнут предел карты ' + N + '×' + N);
 }
 function reclaimAt(i, j) {
   if (!G.isl) { toast('Насыпать землю можно только на острове'); return; }
   if (!canReclaim(i, j)) { toast('Насыпать можно только море рядом с берегом'); return; }
-  const c = RECL();
-  ask(`Насыпать землю в море: 1 клетка за ${fmt(c)} ₽?`, 'Насыпать', () => { if (!pay(c)) return; reclaimCells([[i, j]]); puff(wx(i), 0, wx(j), .8, 6); floatText(wx(i), .4, wx(j), '+1 клетка суши', '#ffd34d'); sfx(); });
+  const list = [[i, j]]; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ii = i + a, jj = j + b, q = cell(ii, jj); if ((a || b) && q && q.sea && q.t === 2 && ii > 0 && jj > 0 && ii < N - 1 && jj < RIVER - 1) list.push([ii, jj]); }
+  const c = Math.round(list.length * RECL() * (list.length > 1 ? .9 : 1) / 10) * 10;
+  ask(`Насыпать землю в море: ${list.length} клеток за ${fmt(c)} ₽?`, 'Насыпать', () => { if (!pay(c)) return; reclaimCells(list); puff(wx(i), 0, wx(j), 1.4, 10); floatText(wx(i), .4, wx(j), `+${list.length} клеток суши`, '#ffd34d'); sfx(); });
 }
 function expandAll() {
   const list = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (canReclaim(i, j)) list.push([i, j]);
