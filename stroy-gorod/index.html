@@ -144,7 +144,7 @@ body.photo #top,body.photo #bar,body.photo .sheet,body.photo #toasts,body.photo 
   <div id="confirm" hidden><span id="cText"></span><button id="cOk">Построить</button><button id="cNo" aria-label="Отмена">✕</button></div>
   <div id="panel">
     <nav id="tabs">
-      <button data-c="res" class="on">Жильё</button><button data-c="job">Работа</button><button data-c="svc">Город</button><button data-c="road">Дороги</button><button data-c="tool">Снос и ямы</button>
+      <button data-c="res" class="on">Жильё</button><button data-c="job">Работа</button><button data-c="svc">Город</button><button data-c="road">Дороги</button><button data-c="util">Коммуналка</button><button data-c="zone">Зоны</button><button data-c="tool">Снос и ямы</button>
     </nav>
     <div id="cards"></div>
   </div>
@@ -229,6 +229,17 @@ const T = {
   kinder: { cat:'svc', name:'Детский сад', cost:700, up:6, s:1, r:4, unlock:100, svc:'kinder' },
   fire:   { cat:'svc', name:'Пожарная часть', cost:1300, up:12, s:1, r:7, unlock:200, svc:'fire' },
   police: { cat:'svc', name:'Полиция', cost:1200, up:12, s:1, r:6, unlock:250, svc:'police' },
+  power:  { cat:'svc', tab:'util', name:'ТЭЦ', cost:1800, up:12, s:2, unlock:0, util:'power', cap:3000, dirty:1 },
+  wind:   { cat:'svc', tab:'util', name:'Ветряк', cost:700, up:3, s:1, unlock:0, util:'power', cap:450 },
+  solar:  { cat:'svc', tab:'util', name:'Солнечная станция', cost:2600, up:5, s:2, unlock:400, util:'power', cap:1800 },
+  pump:   { cat:'svc', tab:'util', name:'Водозабор', cost:700, up:5, s:1, unlock:0, util:'water', cap:2500 },
+  sewer:  { cat:'svc', tab:'util', name:'Очистные сооружения', cost:1300, up:8, s:2, unlock:0, util:'sewer', cap:3000 },
+  dump:   { cat:'svc', tab:'util', name:'Мусорный полигон', cost:500, up:4, s:2, unlock:0, util:'trash', cap:1500, dirty:1 },
+  recycle:{ cat:'svc', tab:'util', name:'Сортировка мусора', cost:1600, up:9, s:1, unlock:500, util:'trash', cap:1800 },
+  zres:   { cat:'zone', name:'Жилая зона', cost:2 },
+  zcom:   { cat:'zone', name:'Торговая зона', cost:2 },
+  zind:   { cat:'zone', name:'Промышленная зона', cost:2 },
+  zclear: { cat:'zone', name:'Убрать зону', cost:0 },
   beach:  { cat:'svc', name:'Пляж', cost:250, up:2, s:1, r:4, unlock:60, svc:'beach', bank:1 },
   embank: { cat:'svc', name:'Набережная', cost:400, up:3, s:1, r:4.5, unlock:200, svc:'embank', bank:1 },
   parkade:{ cat:'svc', tab:'road', name:'Парковка', cost:600, up:3, s:1, r:4, unlock:300, svc:'parking' },
@@ -239,9 +250,9 @@ const T = {
   fix:    { cat:'tool', name:'Залатать яму', cost:20 },
   fixall: { cat:'tool', name:'Залатать все ямы', cost:20 },
 };
-const CLEARC = 15, BRIDGEC = 110;
+const CLEARC = 15, BRIDGEC = 110, UTIL_MIN = 200;
 const HINT = {
-  road:'Нажмите начало дороги', bull:'Нажмите на здание, дорогу, деревья или холм', fix:'Нажмите на яму на дороге', move:'Нажмите на здание, которое нужно перенести',
+  road:'Нажмите начало дороги', zres:'Нажмите первый угол жилой зоны', zcom:'Нажмите первый угол торговой зоны', zind:'Нажмите первый угол промышленной зоны', zclear:'Нажмите первый угол, где убрать зону', bull:'Нажмите на здание, дорогу, деревья или холм', fix:'Нажмите на яму на дороге', move:'Нажмите на здание, которое нужно перенести',
 };
 
 // ---------- рендер
@@ -527,6 +538,46 @@ const B = {
     k.box(1.6, .015, .6, MAT.grass, 0, 0, .55); k.box(.16, .02, .6, MAT.sand, 0, 0, .55);
     k.tree(-.6, .55, .9); k.tree(.6, .55, .9); k.tree(-.85, -.95, .8); k.tree(.85, -.95, .8);
   },
+  power(k, v) {
+    k.box(1.1, .8, .8, MAT.factF, -.3, 0, .3);
+    k.box(1.14, .05, .84, MAT.roof, -.3, .8, .3);
+    for (const [x, z] of [[.45, .45], [.45, -.15]]) { k.add(new THREE.CylinderGeometry(.24, .34, 1.1, 14, 1, true), MAT.white, x, .55, z); k.add(new THREE.CylinderGeometry(.24, .24, .02, 14), MAT.dark, x, 1.1, z); }
+    k.cyl(.06, .09, 2.2, MAT.white, .72, 0, -.6, 8); k.cyl(.065, .065, .2, MAT.redS, .72, 1.6, -.6, 8); k.cyl(.065, .065, .2, MAT.redS, .72, 2, -.6, 8);
+    k.box(.6, .02, .4, MAT.asphalt, -.4, 0, -.55);
+    for (let q = 0; q < 3; q++) k.box(.04, .5, .04, MAT.metal, -.8 + q * .25, 0, -.85);
+  },
+  solar(k, v) {
+    k.box(1.94, .02, 1.94, MAT.walk, 0, 0, 0);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { k.box(.02, .1, .02, MAT.metal, -.6 + c * .6, 0, -.7 + r * .45); k.add(new THREE.BoxGeometry(.52, .02, .3), MAT.solar, -.6 + c * .6, .14, -.7 + r * .45, 0, -.45); }
+    k.box(.2, .25, .15, MAT.white, .8, 0, .85);
+  },
+  wind(k, v) {
+    k.box(.98, .02, .98, MAT.grass, 0, 0, 0);
+    k.cyl(.035, .06, 2.3, MAT.white, 0, 0, 0, 10); k.box(.16, .1, .1, MAT.white, -.03, 2.3, 0);
+    k.box(.25, .15, .2, MAT.white, .3, 0, .3);
+  },
+  pump(k, v) {
+    k.box(.5, .45, .45, MAT.factF, -.2, 0, -.1); k.box(.54, .04, .49, MAT.roof, -.2, .45, -.1);
+    k.cyl(.2, .2, .55, MAT.metal, .25, 0, .2, 14); k.cyl(.21, .21, .03, MAT.roofL, .25, .55, .2, 14);
+    k.box(.04, .04, .5, MAT.water, .05, .05, .2); k.box(.3, .04, .04, MAT.metal, .05, .2, -.1);
+  },
+  sewer(k, v) {
+    k.box(1.94, .02, 1.94, MAT.walk, 0, 0, 0);
+    for (const [x, z] of [[.45, .45], [-.45, .45], [.45, -.4]]) { k.cyl(.36, .36, .14, MAT.white, x, 0, z, 20); k.add(new THREE.CylinderGeometry(.33, .33, .01, 20), MAT.puddle, x, .145, z); k.box(.66, .01, .03, MAT.metal, x, .16, z); }
+    k.box(.5, .5, .4, MAT.white, -.55, 0, -.55); k.box(.54, .04, .44, MAT.roof, -.55, .5, -.55);
+  },
+  dump(k, v) {
+    k.box(1.94, .02, 1.94, MAT.sand, 0, 0, 0);
+    for (const [x, z, s] of [[-.4, -.3, 1], [.35, .2, .8], [-.2, .5, .7], [.5, -.5, .6]]) { k.add(new THREE.IcosahedronGeometry(.4 * s, 0), MAT.trash, x, .05, z, s * 3, 0, 0, 1, .45, 1); }
+    for (let q = 0; q < 14; q++) k.box(.05, .03, .04, MAT.sign[q % 4], -.8 + hsh(q, v, 1) * 1.6, .12 + hsh(v, q, 2) * .08, -.8 + hsh(q, 3, v) * 1.6);
+    for (const s of [-.96, .96]) { k.box(1.94, .25, .02, MAT.metal, 0, 0, s); k.box(.02, .25, 1.94, MAT.metal, s, 0, 0); }
+    k.box(.22, .12, .14, MAT.crane, .7, 0, .7); k.box(.08, .08, .12, MAT.dark, .62, .12, .7);
+  },
+  recycle(k, v) {
+    k.box(.84, .5, .64, MAT.metal, 0, 0, -.1); k.add(new THREE.CylinderGeometry(.32, .32, .84, 12, 1, false, 0, Math.PI), MAT.roofL, 0, .5, -.1, 0, 0, Math.PI / 2);
+    k.box(.3, .12, .01, MAT.sign[2], 0, .35, .225);
+    ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].forEach((c, q) => k.box(.08, .1, .08, MAT.bins[q], -.3 + q * .2, 0, .38));
+  },
   beach(k, v) {
     k.box(.98, .025, .98, MAT.sand, 0, 0, 0);
     k.box(.98, .02, .3, MAT.sand, 0, -.04, .5);
@@ -563,14 +614,14 @@ const B = {
     k.tree(-.8, .2, .9); k.tree(-.75, .8, .8);
   },
 };
-MAT.cloth = [M('#f0ece2'), M('#d85c5c'), M('#5c8cd8'), M('#e0c040')]; MAT.flowerR = M('#d8405a');
+MAT.cloth = [M('#f0ece2'), M('#d85c5c'), M('#5c8cd8'), M('#e0c040')]; MAT.flowerR = M('#d8405a'); MAT.trash = M('#7d6a50', { flatShading: true }); MAT.bins = ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].map(c => M(c));
 MAT.signP = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#2a62c8'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(4, 4, 56, 56); g.fillStyle = '#fff'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.fillText('P', 32, 50); }), emissive: 0x2a62c8, emissiveIntensity: .3, side: THREE.DoubleSide });
 const carMats = ['#c8371e', '#f2f0ea', '#1d2a3a', '#2f6fd0', '#8a8f96', '#e0a43a', '#2b2e33'].map(c => M(c, { roughness:.4, metalness:.2 }));
 
 // ---------- характеристики, улучшения, настройки
-const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0 };
-const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3] };
-const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0] };
+const FLOORS = { house:2, khr:5, dohod:5, panel:17, tower:28, shop:1, factory:2, mall:2, office:12, sky:62, park:0, school:3, hosp:4, kinder:2, police:3, fire:2, univ:4, parkade:3, beach:0, embank:0, power:2, wind:0, solar:0, pump:1, sewer:1, dump:0, recycle:1 };
+const ROOFA = { house:[.58,.26,.16,0,.12], khr:[1.35,.8,.48,0,0], dohod:[2.0,.36,.3,0,0], panel:[4.36,.7,.44,0,0], tower:[7.8,.5,.5,0,0], shop:[.46,.8,.6,0,-.05], factory:[.86,1.3,.9,-.1,-.25], mall:[.85,1.4,.9,0,-.3], office:[3.79,.3,.3,0,0], sky:[.53,.25,1.5,-.78,0], park:[.06,.3,.3,.3,.3], school:[.8,1.5,.4,0,-.6], hosp:[1.3,.8,.55,.35,-.5], kinder:[.46,.8,.5,0,-.12], police:[.74,.8,.6,0,-.1], fire:[.59,.6,.6,.1,-.1], univ:[1.0,1.6,.7,0,-.45], parkade:[.7,.8,.8,0,0], beach:[.06,.3,.3,.3,-.3], embank:[.06,.3,.3,.3,-.3], power:[.85,1,.8,-.3,.3], wind:[.04,.2,.2,.3,-.3], solar:[.04,.4,.4,.7,.7], pump:[.49,.4,.4,-.2,-.1], sewer:[.54,.4,.3,-.55,-.55], dump:[.04,.3,.3,.7,-.7], recycle:[.82,.6,.5,0,-.1] };
+const WALL = { house:[.6,.54,.42,0,0], khr:[.9,.56,1.3,0,0], dohod:[.98,.98,1.79,0,0], panel:[.86,.54,4.36,0,0], tower:[.7,.7,7.5,0,0], shop:[.94,.74,.46,0,-.05], factory:[1.55,1.1,.7,-.1,-.25], mall:[1.8,1.2,.85,0,-.3], office:[.84,.84,3.53,0,0], sky:[1.8,1.8,.45,0,0], park:[.98,.98,.05,0,0], school:[1.74,.54,.8,0,-.6], hosp:[1.64,.74,1.3,0,-.5], kinder:[.82,.5,.42,0,-.12], police:[.82,.6,.7,0,-.1], fire:[.88,.6,.55,0,-.1], univ:[1.7,.75,.95,0,-.45], parkade:[.92,.9,.7,0,0], beach:[.98,.98,.05,0,0], embank:[.98,.98,.05,0,0], power:[1.14,.84,.85,-.3,.3], wind:[.98,.98,.05,0,0], solar:[1.94,1.94,.05,0,0], pump:[.54,.49,.49,-.2,-.1], sewer:[.54,.44,.54,-.55,-.55], dump:[1.94,1.94,.05,0,0], recycle:[.84,.64,.82,0,-.1] };
 const U = (name, k, eff, vis) => ({ name, k, eff, vis });
 const UPG = {
   res: [
@@ -634,7 +685,7 @@ function renoOf(m) {
   if (!renoCache.has(m)) { const o = m.userData.o, w = new THREE.Color(o.wall).lerp(new THREE.Color('#ffffff'), .22).getStyle(); renoCache.set(m, facade({ ...o, graf: 0, wall: w, frame: '#ffffff', win: o.rough && o.rough < .5 ? o.win : '#3f74a0', shine: 1, noise: 40 })); }
   return renoCache.get(m);
 }
-const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk }[b.type]);
+const FACADE = b => ({ house: MAT.houseF[b.v % 5], khr: MAT.khrF[b.v % 3], dohod: MAT.dohodF[b.v % 5], panel: MAT.panelF[b.v % 3], tower: MAT.towerF[b.v % 2], shop: MAT.shopF, factory: MAT.factF, mall: MAT.mallF, office: MAT.officeF[b.v % 2], sky: MAT.skyF[b.v % 2], school: MAT.schoolF, hosp: MAT.hospF, park: MAT.grass, kinder: MAT.kinderF, police: MAT.policeF, fire: MAT.fireF, univ: MAT.univF, parkade: MAT.white, beach: MAT.sand, embank: MAT.walk, power: MAT.factF, wind: MAT.white, solar: MAT.walk, pump: MAT.factF, sewer: MAT.white, dump: MAT.sand, recycle: MAT.metal }[b.type]);
 const PITCHED = { house: 1, dohod: 1 };
 function addVis(k, b) {
   const t = b.type, s = T[t].s, e = s / 2 - .08;
@@ -969,6 +1020,7 @@ function makeObj(b) {
   const s = T[b.type].s;
   g.position.set(wx(b.i) + (s - 1) / 2, 0, wx(b.j) + (s - 1) / 2);
   g.rotation.y = b.rot * Math.PI / 2;
+  if (b.type === 'wind') { const r = new THREE.Mesh(rotorGeo, MAT.white); r.position.set(.1, 2.35, 0); r.castShadow = true; g.add(r); g.userData.rotor = r; }
   return g;
 }
 function addBuilding(type, i, j, opt = {}) {
@@ -980,7 +1032,8 @@ function addBuilding(type, i, j, opt = {}) {
   b.obj = makeObj(b); b.obj.userData.b = b;
   if (b.born !== -1) b.obj.scale.y = .03;
   bldLayer.add(b.obj); blds.push(b);
-  if (T[type].cat === 'job' && type === 'factory') addSmoke(b);
+  if (type === 'factory' || type === 'power') addSmoke(b);
+  zonesDirty = true;
   return b;
 }
 function frontRot(b) { // повернуть фасадом к дороге (+z локально)
@@ -995,7 +1048,7 @@ function removeBuilding(b) {
   if (b.smoke) b.smoke.forEach(s => fxLayer.remove(s));
   reqs.filter(r => r.b === b).forEach(dropReq);
   if (b.flames) stopFire(b);
-  endConstruction(b);
+  endConstruction(b); zonesDirty = true;
   blds.splice(blds.indexOf(b), 1);
 }
 function connAt(i, j, s) {
@@ -1189,7 +1242,7 @@ function serialize() {
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3)]), confirm: G.confirm,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
-      sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
+      z: grid.map(c => c.z || 0).join(''), sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) {} }
@@ -1205,7 +1258,7 @@ function loadData(d) {
   Object.assign(G, { money: d.money, day: d.day, hour: d.hour, sandbox: !!d.sandbox, alwaysDay: !!d.alwaysDay, shadows: d.shadows ?? G.shadows, unlocked: d.unlocked || {} });
   const list = d.b.map(([type, i, j, pop, rot, v, u, set, day, angry, boost, burnt, prog]) => T[type] ? addBuilding(type, i, j, { pop, rot, v, u, set, day, angry, boost, burnt, prog: prog ?? 1 }) : null);
   worldVisuals();
-  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
+  G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
   return true;
 }
@@ -1335,35 +1388,59 @@ function simHour(quiet) {
   const holeTerm = -Math.min(22, holes * .7);
   const shopTerm = pop < 60 ? 0 : G.shopR >= 1 ? 3 : -14 * (1 - G.shopR);
   const lawHap = (law('smoke') ? 2 : 0) + (law('quiet') ? 2 : 0) + (law('transport') ? 3 : 0) + (law('speed') ? 1 : 0) + (law('mortgage') ? 2 : 0) + (law('green') ? 2 : 0);
+  // коммунальные службы, экология, пробки
+  const usersL = blds.filter(b => (T[b.type].pop || T[b.type].jobs) && live(b)).sort((a, b) => a.id - b.id);
+  const ud = pop + jobs * .4, sup = { power: 0, water: 0, sewer: 0, trash: 0 };
+  for (const b of blds) { const t = T[b.type]; if (t.util && live(b)) sup[t.util] += t.cap * (b.set === 1 ? 1.25 : 1); }
+  const uon = pop >= UTIL_MIN; G.util = { dem: Math.round(ud), sup, on: uon };
+  if (uon && !quiet && !G.utilWarn && (sup.power < ud || sup.water < ud)) { G.utilWarn = 1; toast(`В городе больше ${UTIL_MIN} жителей: нужны электричество, вода, канализация и вывоз мусора. Вкладка «Коммуналка»`, 'gold'); }
+  const accU = { power: 0, water: 0, sewer: 0, trash: 0 };
+  for (const b of blds) b.lack = [];
+  if (uon) for (const b of usersL) { const d = T[b.type].pop ? Math.max(b.pop, 1) : b.jcap * .4; for (const k in accU) { accU[k] += d; if (accU[k] > sup[k]) b.lack.push(k); } }
+  const facN = dirty.filter(f => f.type === 'factory').length;
+  G.wpol = clamp((uon ? (1 - sup.sewer / Math.max(ud, 1)) * .8 : 0) + facN * .04, 0, 1);
+  const trips = workers + pop * .15, rcap = Math.max(1, roads) * 22 * (1 + blds.filter(b => b.type === 'parkade' && live(b)).length * .04);
+  G.cong = pop > 150 ? clamp(trips / rcap - .5, 0, 1) : 0;
+  let hlS = 0, nzS = 0, lvS = 0, apS = 0;
   let hs = 0, ws = 0, income = 0, cs = 0, incR = 0, incB = 0;
   for (const b of blds) {
     const t = T[b.type]; if (!t.pop) continue;
     const cx = b.i + .5, cz = b.j + .5;
     b.dirty = dirty.some(f => Math.hypot(f.i + 1 - cx, f.j + 1 - cz) < dirtR);
     b.crime = clamp(4 + 45 * G.unemp + Math.max(0, 55 - (b.hap ?? 60)) * .35 + (pop > 800 ? 4 : 0), 0, 70) * (b.cov.police ? .35 : 1) * (law('patrol') ? .75 : 1);
-    b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
+    const lk = b.lack || (b.lack = []);
+    let rn = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if (isRoad(b.i + a, b.j + c)) rn += tlSet.has((b.i + a) * N + b.j + c) ? 3 : 1;
+    b.noise = clamp((rn * 1.1 * clamp(pop / 1500, .3, 1.5) + (dirty.some(f => Math.hypot(f.i + 1 - cx, f.j + 1 - cz) < 3.5) ? 5 : 0)) * (law('quiet') ? .6 : 1), 0, 15);
+    b.health = clamp(82 - (b.dirty ? 22 : 0) - G.wpol * 25 - (lk.includes('water') ? 20 : 0) - (lk.includes('sewer') ? 12 : 0) - (lk.includes('trash') ? 8 : 0) + (b.cov.hosp ? 14 : 0) + (b.cov.park ? 4 : 0), 0, 100);
+    if (b.health < 50) lk.push('sick');
+    b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 && (G.wpol || 0) < .4 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
       ['Работа', jobTerm], ['Магазины', shopTerm], ['Преступность', -b.crime * .4], ['Ямы на дорогах', holeTerm], ['Дым завода', b.dirty ? -16 : 0], ['Красивый дом', t.hap ? 4 : 0], ['Улучшения', b.e.hap],
-      ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0]];
+      ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0], ['Электричество', lk.includes('power') ? -14 : 0], ['Водопровод', lk.includes('water') ? -14 : 0], ['Канализация', lk.includes('sewer') ? -6 : 0], ['Вывоз мусора', lk.includes('trash') ? -8 : 0], ['Здоровье', (b.health - 70) * .2], ['Шум', -b.noise * .6], ['Пробки', -G.cong * 10]];
     b.hap = clamp(b.parts.reduce((s, p) => s + p[1], 0), 0, 100);
     const w = Math.max(b.pop, 1); hs += b.hap * w; ws += w; cs += b.crime * w;
+    b.lv = clamp(25 + b.hap * .45 + (nearWater(b.i, b.j, 1) ? 10 : 0) + (b.cov.park ? 6 : 0) - (b.dirty ? 12 : 0) - b.noise * .6 + (b.cov.univ ? 4 : 0), 5, 100);
+    hlS += b.health * w; nzS += b.noise * w; lvS += b.lv * w; apS += (b.dirty ? 1 : 0) * w;
   }
   const hap = ws ? hs / ws : clamp(54 + holeTerm, 0, 100);
   G.hap += (hap - G.hap) * (quiet ? 1 : .25);
-  G.crime = ws ? cs / ws : 0;
+  G.crime = ws ? cs / ws : 0; G.health = ws ? hlS / ws : 80; G.noise = ws ? nzS / ws : 0; G.lvAvg = ws ? lvS / ws : 40; G.apol = ws ? apS / ws : 0;
   const growK = law('mortgage') ? .24 : .12;
   for (const b of blds) {
     const t = T[b.type];
     if (t.pop) {
       const cp = capOf(b); let target = 0;
       if (live(b)) target = Math.min(cp, cp * clamp(.3 + b.hap / 100 * .75, 0, 1) * (pop < 80 ? 1 : clamp(.5 + (1 - G.unemp) * .55, 0, 1)));
+      if (b.lack?.includes('power') || b.lack?.includes('water')) target *= .7;
       const d = target - b.pop; b.pop = clamp(b.pop + (d > 0 ? Math.max(1, d * growK) : d * .08), 0, cp);
       if (Math.abs(target - b.pop) < 1) b.pop = target;
-      b.inc = b.pop * 1.1 * (1 + b.e.inc) * RENT_I[b.set] * TAX.inc[G.tax] * (1 + (b.edu || 0) * .5); incR += b.inc;
+      b.inc = b.pop * 1.1 * (1 + b.e.inc) * RENT_I[b.set] * TAX.inc[G.tax] * (1 + (b.edu || 0) * .5) * (.8 + (b.lv || 50) / 250); incR += b.inc;
     } else if (t.jobs) {
       const cl = JOBC[b.type];
       let m = WAGEC[cl] * (1 + b.e.inc) * WAGE_I[b.set] * TAX.inc[G.tax];
       if (cl === 'com') m *= customers * (law('smallbiz') ? 1.15 : 1) * (law('smoke') ? .97 : 1) * (law('quiet') ? .95 : 1);
       if (cl === 'ind' && law('eco')) m *= .9;
+      if (cl === 'com') m *= 1 - G.cong * .15;
+      if (b.lack?.includes('power')) m *= .5; if (b.lack?.includes('water')) m *= .85;
       b.fill = fill[cl]; b.inc = b.jcap * b.fill * m; incB += b.inc;
     } else b.inc = 0;
     income += b.inc;
@@ -1375,7 +1452,7 @@ function simHour(quiet) {
   G.delta = G.income - G.upkeep;
   G.need = G.unemp > .1 && G.pop > 60 ? (cap.off > offF + 20 && G.edu < .6 ? 'edu' : 'job') : jobs > G.pop * .6 * 1.3 ? 'res' : G.shopR < .8 && pop > 100 ? 'shop' : '';
   checkUnlocks(quiet);
-  if (!quiet) { checkReqs(false); if (R() < 1 / 14) genRequest(); fireStep(); weatherHour(); }
+  if (!quiet) { checkReqs(false); if (R() < 1 / 14) genRequest(); fireStep(); weatherHour(); if (R() < .35) zoneGrow(); }
 }
 // ---------- пожары
 const fireMat = new THREE.SpriteMaterial({ map: GLOW, color: 0xff7a1a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -1428,6 +1505,10 @@ function advice() {
   if (holes > 6) a.push('Много ям: залатайте их или примите программу «Ровные дороги».');
   if (G.delta < 0) a.push('Бюджет в минусе: поднимите налоги или отмените дорогие законы.');
   if (!blds.some(b => b.type === 'fire') && G.pop > 200) a.push('В городе нет пожарной части.');
+  const u = G.util; if (u?.on) for (const [k, n, w] of [['power', 'электричества', 'ТЭЦ, ветряки или солнечную станцию'], ['water', 'воды', 'водозабор'], ['sewer', 'канализации', 'очистные сооружения'], ['trash', 'вывоза мусора', 'мусорный полигон или сортировку']]) if (u.sup[k] < u.dem) a.push(`Не хватает ${n}: постройте ${w} (вкладка «Коммуналка»).`);
+  if ((G.wpol || 0) > .4) a.push('Река грязная: нужны очистные сооружения.');
+  if ((G.cong || 0) > .3) a.push('Пробки: проложите больше дорог и постройте парковки.');
+  if ((G.noise || 0) > 8) a.push('В домах шумно: не стройте жильё вплотную к перекрёсткам и заводам.');
   return a.length ? a : ['Город в порядке. Продолжайте строить!'];
 }
 function renderCity() {
@@ -1442,6 +1523,7 @@ function renderCity() {
     <p class="cap">Безработица ${pct(G.unemp || 0)}</p>${bar(G.unemp || 0, false)}
     <p class="cap">Преступность ${Math.round(G.crime || 0)}%</p>${bar((G.crime || 0) / 70, false)}
     <p class="cap">Обеспеченность магазинами ${pct(Math.min(G.shopR ?? 1, 2))}</p>${bar(Math.min(G.shopR ?? 1, 1))}
+    ${utilRows()}
     <p class="cap">Рабочие места (занято / всего)</p>
     <dl class="kv"><dt>Заводы</dt><dd>${fmt(c.ind * f.ind)} / ${fmt(c.ind)}</dd><dt>Магазины и ТЦ</dt><dd>${fmt(c.com * f.com)} / ${fmt(c.com)}</dd><dt>Офисы (нужно образование)</dt><dd>${fmt(c.off * f.off)} / ${fmt(c.off)}</dd></dl>
     <p class="cap">Бюджет в день</p>
@@ -1553,6 +1635,15 @@ function tileAction(i, j) {
     if (!G.confirm) { anchor = null; setHint(HINT.road); }
     return;
   }
+  if (T[tool].cat === 'zone') {
+    const z = { zres: 1, zcom: 2, zind: 3, zclear: 0 }[tool];
+    if (!anchor) { anchor = [i, j]; setPend(null); setHint('Теперь нажмите противоположный угол'); updGhost(i, j); return; }
+    const tiles = rectTiles(anchor, [i, j]), n = tiles.filter(([a, q]) => { const c = cell(a, q); return z ? c.t === 0 && !c.b : c.z; }).length, tl = tool;
+    if (G.confirm) pendGhost(i, j);
+    act({ ok: n > 0, text: n ? (z ? `${T[tl].name}: ${n} кл. · ${fmt(n * T[tl].cost)} ₽` : `Убрать зону с ${n} кл.?`) : 'Здесь нечего размечать', btn: z ? 'Разметить' : 'Убрать', run: () => { doZone(tiles, z); anchor = null; setHint(HINT[tl]); ghostPath.clear(); } });
+    if (!G.confirm) { anchor = null; setHint(HINT[tool]); }
+    return;
+  }
   if (tool === 'move') {
     if (!moving) { if (c?.b) { moving = c.b; setHint(`Куда перенести «${T[moving.type].name}»? Стоимость ${fmt(moveCost(moving))} ₽`); updGhost(i, j); } else toast('Нажмите на здание, которое нужно перенести'); return; }
     const b = moving, s = T[b.type].s, ok = canPlace(b.type, i, j, b) && !(i === b.i && j === b.j);
@@ -1580,7 +1671,7 @@ function tileAction(i, j) {
   if (G.confirm) pendGhost(i, j);
   const road = connAt(i, j, t.s);
   const cc = ok ? clearCost(type, i, j) : 0, fp = footprint(i, j, t.s);
-  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : 'радиус ' + Math.round(t.r)}${road ? '' : ' · рядом нет дороги!'}` : (t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
+  act({ ok, text: ok ? `${t.name} · ${fmt(t.cost + cc)} ₽${cc ? ` (вырубка ${fmt(cc)} ₽)` : ''} · ${t.pop ? '+' + t.pop + ' жит.' : t.jobs ? '+' + t.jobs + ' мест' : (t.util ? 'мощность ' + fmt(t.cap) : 'радиус ' + Math.round(t.r))}${road ? '' : ' · рядом нет дороги!'}` : (t.bank && !nearWater(i, j, t.s) ? 'Строится только на берегу, рядом с водой' : fp.some(([a, q]) => cell(a, q)?.t === 2) ? 'Здесь вода, строить нельзя' : fp.some(([a, q]) => cell(a, q) && !flat(a, q)) ? 'Здесь склон. Срыть холм можно во вкладке «Снос и ямы»' : 'Место занято'), btn: 'Построить', run: () => doBuild(type, i, j) });
 }
 function reorientNear(path) {
   const set = new Set();
@@ -1619,11 +1710,12 @@ const gridLines = (() => {
   return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16 }));
 })();
 gridLines.visible = false; scene.add(gridLines);
-const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5 };
+const GH = { house:.7, khr:1.4, dohod:1.9, panel:4.4, tower:7.6, shop:.5, factory:.9, mall:.9, office:3.6, sky:13, park:.15, school:.8, hosp:1.3, kinder:.5, police:.8, fire:1.3, univ:1.4, parkade:.8, beach:.4, embank:.5, power:2.2, wind:2.9, solar:.3, pump:.6, sewer:.6, dump:.4, recycle:.8 };
 function updGhost(i, j) {
   if (ghostLock) return;
   ghostPath.clear(); ghost.visible = false;
   if (!tool || i == null || !cell(i, j)) return;
+  if (T[tool].cat === 'zone') { gpMat2.color.set(ZC[{ zres: 1, zcom: 2, zind: 3 }[tool]] || '#ff5040'); for (const [a, b] of anchor ? rectTiles(anchor, [i, j]) : [[i, j]]) { const m = new THREE.Mesh(gpGeo, gpMat2); m.position.set(wx(a), .05, wx(b)); ghostPath.add(m); } return; }
   if (tool === 'road') {
     const path = anchor ? lPath(anchor, [i, j]) : (cell(i, j).t === 0 && !cell(i, j).b ? [[i, j]] : []);
     for (const [a, b] of path) { const m = new THREE.Mesh(gpGeo, gpMat); m.position.set(wx(a), .04, wx(b)); ghostPath.add(m); }
@@ -1691,15 +1783,15 @@ function setTool(t, mv) {
   if (!t) setHint('Выберите, что строить. Нажмите на здание, чтобы узнать о нём');
   else if (t === 'move' && moving) setHint(`Куда перенести «${T[moving.type].name}»? Стоимость ${fmt(moveCost(moving))} ₽`);
   else if (HINT[t]) setHint(HINT[t]);
-  else { const d = T[t]; setHint(`${d.name}: ${fmt(d.cost)} ₽ · ${d.pop ? '+' + d.pop + ' жит.' : d.jobs ? '+' + d.jobs + ' раб. мест' : 'радиус ' + Math.round(d.r)}${d.s > 1 ? ' · 2×2' : ''}. Нажмите на участок`); }
+  else { const d = T[t]; setHint(`${d.name}: ${fmt(d.cost)} ₽ · ${d.pop ? '+' + d.pop + ' жит.' : d.jobs ? '+' + d.jobs + ' раб. мест' : (d.util ? 'мощность ' + fmt(d.cap) : 'радиус ' + Math.round(d.r))}${d.s > 1 ? ' · 2×2' : ''}. Нажмите на участок`); }
   document.querySelectorAll('.card').forEach(c => c.classList.toggle('on', c.dataset.t === t));
 }
 function renderCards() {
   const list = Object.entries(T).filter(([, t]) => (t.tab || t.cat) === cat);
   $('#cards').innerHTML = list.map(([k, t]) => {
     const ok = avail(k);
-    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', bull: '✕', fix: '●', fixall: '●●', move: '⇄' }[k] || ''}</div>`;
-    const price = k === 'fixall' ? `${fmt(holes * t.cost)} ₽` : k === 'move' ? '25% цены' : k === 'bull' ? 'от 5 ₽' : `${fmt(t.cost)} ₽`;
+    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○' }[k] || ''}</div>`;
+    const price = T[k].cat === 'zone' ? (t.cost ? t.cost + ' ₽ за клетку' : 'бесплатно') : k === 'fixall' ? `${fmt(holes * t.cost)} ₽` : k === 'move' ? '25% цены' : k === 'bull' ? 'от 5 ₽' : `${fmt(t.cost)} ₽`;
     const no = !G.sandbox && G.money < (k === 'fixall' ? holes * t.cost : t.cost);
     return `<button class="card${tool === k ? ' on' : ''}" data-t="${k}" ${ok ? '' : 'disabled'}>${img}<span>${t.name}</span><small class="${no ? 'no' : ''}">${ok ? price : 'с ' + fmt(t.unlock) + ' жит.'}</small></button>`;
   }).join('');
@@ -1742,6 +1834,9 @@ function statsHTML(b) {
   if (fl) rows.push(['Этажей', fl]);
   if (t.pop) { rows.push(['Квартир', fmt(capOf(b) / 2.6)]); rows.push(['Жители', `${fmt(b.pop)} из ${fmt(capOf(b))}`]); rows.push(['Довольство дома', Math.round(b.hap ?? 50) + '%']); }
   if (t.jobs) rows.push(['Рабочие места', con ? fmt(b.jcap || 0) : '0, нет дороги']);
+  if (t.util) rows.push(['Мощность', `${fmt(t.cap * (b.set === 1 ? 1.25 : 1))} (${{ power: 'электричество', water: 'вода', sewer: 'стоки', trash: 'мусор' }[t.util]})`]);
+  if (t.pop && b.health != null) rows.push(['Здоровье', Math.round(b.health) + '%'], ['Шум', Math.round(b.noise / 15 * 100) + '%'], ['Стоимость земли', Math.round(b.lv) + ' из 100']);
+  if (b.lack?.length) rows.push(['Не хватает', b.lack.map(k => ({ power: 'электричества', water: 'воды', sewer: 'канализации', trash: 'вывоза мусора', sick: 'здоровья' })[k]).join(', ')]);
   if (t.svc) rows.push(['Радиус действия', `${(t.r + (b.e?.r || 0) + (b.set === 1 ? 1.5 : 0)).toFixed(1)} кл.`]);
   if (t.cat !== 'svc') rows.push(['Доход в казну', `${fmt(b.inc || 0)} ₽ в день`]);
   rows.push(['Содержание', `${(b.upk ?? t.up ?? 0).toFixed(1)} ₽ в день`]);
@@ -1802,7 +1897,7 @@ function updStats() {
   $('#clock').textContent = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
   { const sp = seasonPos(); $('#dayl').textContent = `день ${G.day} · ${G.weatherOn === false ? '' : (WXK[G.wx?.k] || '') + ' '}${G.seasons === false ? '' : SEAS[sp.idx]}`; }
   const key = Math.floor(G.money / 50) + '|' + holes + '|' + G.sandbox;
-  if (key !== lastStat) { lastStat = key; document.querySelectorAll('.card').forEach(c => { const k = c.dataset.t; if (c.disabled || k === 'move' || k === 'bull') return; const cost = k === 'fixall' ? holes * T[k].cost : T[k].cost; const s = c.querySelector('small'); s.textContent = fmt(cost) + ' ₽'; s.classList.toggle('no', !G.sandbox && G.money < cost); }); }
+  if (key !== lastStat) { lastStat = key; document.querySelectorAll('.card').forEach(c => { const k = c.dataset.t; if (c.disabled || k === 'move' || k === 'bull' || T[k].cat === 'zone') return; const cost = k === 'fixall' ? holes * T[k].cost : T[k].cost; const s = c.querySelector('small'); s.textContent = fmt(cost) + ' ₽'; s.classList.toggle('no', !G.sandbox && G.money < cost); }); }
   if (!tool && G.need && performance.now() - hintT > 9000) { hintT = performance.now(); setHint({ job:'Жителям не хватает работы: постройте магазин, завод или офис', edu:'Офисам нужны образованные люди: стройте школы и университет', res:'Работы больше, чем людей: стройте жильё', shop:'Не хватает магазинов: постройте магазин или ТЦ' }[G.need]); }
 }
 let hintT = 0;
@@ -1956,7 +2051,7 @@ selBox.visible = false; selBox.renderOrder = 20; scene.add(selBox);
 const _bx = new THREE.Box3();
 function updSel(now) { if (!infoB || !blds.includes(infoB) || document.body.classList.contains('photo')) { selBox.visible = false; return; } _bx.setFromObject(infoB.obj); _bx.getSize(selBox.scale).addScalar(.08); _bx.getCenter(selBox.position); selBox.visible = true; selBox.material.opacity = .55 + Math.sin(now / 200) * .35; }
 // значки над зданиями
-const ICONS = {}; const iconMat = k => ICONS[k] || (ICONS[k] = new THREE.SpriteMaterial({ depthTest: false, transparent: true, map: canvasTex(64, 64, g => { const [bg, ch] = { noroad: ['#e5484d', '⛔'], power: ['#f5a524', '⚡'], water: ['#2f8fe0', '💧'], trash: ['#7a5a3a', '🗑'], sick: ['#c0392b', '✚'], burnt: ['#333', '✕'] }[k]; g.fillStyle = bg; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 32, 34); }) }));
+const ICONS = {}; const iconMat = k => ICONS[k] || (ICONS[k] = new THREE.SpriteMaterial({ depthTest: false, transparent: true, map: canvasTex(64, 64, g => { const [bg, ch] = { noroad: ['#e5484d', '⛔'], power: ['#f5a524', '⚡'], sewer: ['#6a5a3a', '🚽'], water: ['#2f8fe0', '💧'], trash: ['#7a5a3a', '🗑'], sick: ['#c0392b', '✚'], burnt: ['#333', '✕'] }[k]; g.fillStyle = bg; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 32, 34); }) }));
 function bIcons(b) { const r = []; if (b.burnt) r.push('burnt'); else if (b.born === -1 && !connected(b) && T[b.type].cat !== 'svc') r.push('noroad'); for (const k of (b.lack || [])) r.push(k); return r; }
 function updIcons(now) {
   for (const b of blds) {
@@ -2217,7 +2312,7 @@ function updWeather(dt, now) {
   const wet = Math.max(WF.wet, sn * .3);
   MAT.asphalt.roughness = .95 - .65 * wet; MAT.asphalt.color.copy(asphC).multiplyScalar(1 - .35 * wet);
   MAT.walk.roughness = .85 - .4 * wet; MAT.walk.color.copy(walkC).multiplyScalar(1 - .2 * wet);
-  MAT.water.color.copy(waterC).lerp(iceC, sn * .85); MAT.water.roughness = .2 + .5 * sn;
+  MAT.water.color.copy(waterC).lerp(dirtyWaterC, (G.wpol || 0) * .6).lerp(iceC, sn * .85); MAT.water.roughness = .2 + .5 * sn;
   // осадки вокруг камеры
   const t = controls.target, show = GX.q > 0 || true;
   rain.material.opacity = WF.rain * .45; rain.visible = WF.rain > .02 && show;
@@ -2326,6 +2421,56 @@ function updHoliday(dt, now, sp) {
   updFireworks(dt, ny ? .15 : even ? 1.4 : 0);
 }
 
+// ---------- зонирование
+const ZC = [null, '#3ee08f', '#3fa1ff', '#f5a524'], ZN = [null, 'жилая', 'торговая', 'промышленная'];
+const zoneLayer = new THREE.Group(); scene.add(zoneLayer);
+const zoneMats = ZC.map(c => c && new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .28, depthWrite: false }));
+function buildZones() {
+  zoneLayer.clear(); const k = new Kit();
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = cell(i, j); if (c.z && c.t === 0 && !c.b) k.add(new THREE.PlaneGeometry(.9, .9), zoneMats[c.z], wx(i), lotH(wx(i), wx(j)) + .03, wx(j), 0, -Math.PI / 2); }
+  if (k.p.length) zoneLayer.add(k.build(false));
+}
+const rectTiles = (a, b) => { const r = []; for (let i = Math.min(a[0], b[0]); i <= Math.max(a[0], b[0]); i++) for (let j = Math.min(a[1], b[1]); j <= Math.max(a[1], b[1]); j++) if (cell(i, j)) r.push([i, j]); return r; };
+function doZone(tiles, z) {
+  const ok = tiles.filter(([i, j]) => { const c = cell(i, j); return z ? c.t === 0 && !c.b : c.z; });
+  if (!pay(ok.length * T[tool].cost)) return;
+  ok.forEach(([i, j]) => cell(i, j).z = z); buildZones(); sfx();
+  toast(z ? `Размечено ${ok.length} кл.: ${ZN[z]} зона. Застройщики построят здания сами, если есть спрос и дорога` : `Зона снята с ${ok.length} кл.`);
+}
+function zoneGrow() {
+  if (G.pop < 0 && !blds.length) return;
+  const dem = { 1: G.need === 'res' || G.unemp < .04 || G.pop < 80 ? 1 : (G.hap > 55 ? .5 : 0), 2: G.shopR < 1.1 ? 1 : .2, 3: G.unemp > .05 ? 1 : .15 };
+  for (const z of [1, 2, 3]) {
+    if (R() > dem[z] * .6) continue;
+    const cand = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = cell(i, j); if (c.z === z && c.t === 0 && !c.b && flat(i, j) && connAt(i, j, 1)) cand.push([i, j]); }
+    if (!cand.length) continue;
+    const [i, j] = pick(cand); let type;
+    if (z === 1) { const lv = G.lvAvg || 40; type = pick(lv > 60 && avail('panel') ? ['panel', 'khr', 'dohod'] : lv > 45 && avail('dohod') ? ['khr', 'dohod', 'house'] : ['house', 'house', 'khr']); }
+    else if (z === 2) type = avail('office') && G.edu > .45 && R() < .4 ? 'office' : 'shop';
+    else { const sq = [[i, j], [i - 1, j], [i, j - 1], [i - 1, j - 1]].find(([a, b]) => footprint(a, b, 2).every(([x, y]) => cell(x, y)?.z === 3) && canPlace('factory', a, b)); if (!sq) continue; type = 'factory'; addBuilding(type, sq[0], sq[1], {}); buildZones(); if (treesDirty) { buildTrees(); treesDirty = false; } continue; }
+    if (!canPlace(type, i, j)) continue;
+    addBuilding(type, i, j, {}); buildZones(); if (treesDirty) { buildTrees(); treesDirty = false; }
+  }
+}
+// ---------- коммунальные службы: сводка для мэрии
+function utilRows() {
+  const u = G.util; if (!u) return '';
+  const row = (n, k) => { const r = u.dem ? u.sup[k] / u.dem : 1; return `<p class="cap">${n}: ${fmt(u.sup[k])} / ${fmt(u.dem)} ${u.on ? '' : '(пока хватает своих колодцев и генераторов)'}</p>${bar(u.on ? Math.min(r, 1) : 1)}`; };
+  return `<p class="cap"><b>Коммунальные службы</b>${u.on ? '' : ` · нужны с ${UTIL_MIN} жителей`}</p>${row('Электричество', 'power')}${row('Водопровод', 'water')}${row('Канализация', 'sewer')}${row('Вывоз мусора', 'trash')}
+    <p class="cap">Загрязнение воздуха ${pct(G.apol || 0)}</p>${bar(G.apol || 0, false)}
+    <p class="cap">Загрязнение реки ${pct(G.wpol || 0)}</p>${bar(G.wpol || 0, false)}
+    <p class="cap">Здоровье жителей ${Math.round(G.health ?? 80)}%</p>${bar((G.health ?? 80) / 100)}
+    <p class="cap">Шум ${Math.round((G.noise || 0) / 15 * 100)}%</p>${bar((G.noise || 0) / 15, false)}
+    <p class="cap">Пробки ${pct(G.cong || 0)}</p>${bar(G.cong || 0, false)}
+    <dl class="kv"><dt>Средняя стоимость земли</dt><dd>${Math.round(G.lvAvg || 0)} из 100</dd></dl>`;
+}
+
+const gpMat2 = new THREE.MeshBasicMaterial({ color: 0x3ee08f, transparent: true, opacity: .45, depthWrite: false });
+const rotorGeo = mergeGeometries([0, 1, 2].map(q => new THREE.BoxGeometry(.015, .6, .05).translate(0, .3, 0).rotateX(q * Math.PI * 2 / 3)));
+const dirtyWaterC = new THREE.Color('#6b7a4a');
+let zonesDirty = true;
+function updWind(dt) { for (const b of blds) { const r = b.obj.userData.rotor; if (r) r.rotation.x += dt * (1.5 + WF.cloud * 2.5) * (G.speed ? 1 : .15); } }
+
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
@@ -2340,10 +2485,10 @@ function frame() {
   }
   updBuild(dt, now); windU.value = now / 1000;
   setLight(G.alwaysDay ? 13 : G.hour);
-  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updBirds(now); updPlane(dt, now); updHeli(dt, now);
+  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now);
   const t = controls.target; t.x = clamp(t.x, -HALF - 4, HALF + 4); t.z = clamp(t.z, -HALF - 4, HALF + 4);
   controls.update();
-  if (now - uiT > 400) { uiT = now; updStats(); if (G.speed) refreshInfo(); updIcons(now); if (now - miniT > 1000) { miniT = now; drawMini(); } }
+  if (now - uiT > 400) { uiT = now; if (zonesDirty) { zonesDirty = false; buildZones(); } updStats(); if (G.speed) refreshInfo(); updIcons(now); if (now - miniT > 1000) { miniT = now; drawMini(); } }
   for (const b of blds) if (b.icon) b.icon.position.y = (GH[b.type] || 1) + .5 + Math.sin(now / 350 + b.id) * .06;
   updMarks(now);
   renderFrame(dt, now);
