@@ -122,6 +122,16 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
 .wgrid button{aspect-ratio:1;background:#f4f5f7;border-radius:7px;padding:2px;min-height:0}.wgrid button svg{width:100%;height:100%;display:block}
 .card.shop .ic{font-size:34px}.card.got{background:#f3faf5;border-color:#cde9d6}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}.reqbox.wire{background:#eef1fb;border-color:#c9d3f5}
+#hintrow button.mini{width:32px;min-width:32px;height:32px;padding:0;font-size:17px;font-weight:700;opacity:.8;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#hintrow button.mini.dim{opacity:.3}
+#ask{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(8,12,20,.35);padding:16px}#ask[hidden]{display:none}
+.askc{background:var(--pan);border-radius:16px;padding:18px;display:grid;gap:10px;width:min(360px,100%);box-shadow:0 10px 40px rgba(0,0,0,.4)}.askc p{margin:0;font-size:15px}.askc .row{display:flex;gap:8px;justify-content:flex-end}
+.btn.red.pri,#askOk.red{background:var(--bad);color:#fff}
+#stLang{background:rgba(255,255,255,.85);width:auto}#stLang button{min-width:52px}
+.rate{display:flex;justify-content:space-between;align-items:center;background:#f6f7f9;border-radius:12px;padding:10px 12px}.rate b{font-size:17px}.rate span{color:#e0a43a;font-weight:800}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.rgrid small{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+#top,#bar,.sheet,#toasts,#mini{zoom:var(--ui,1)}
+#gset{z-index:8}
 #ffB sup{font-size:10px;margin-left:1px}
 @media(max-width:640px){
  #isle{max-height:60vh}
@@ -159,7 +169,7 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
 <canvas id="mini" width="160" height="160" aria-label="Миникарта"></canvas>
 <button id="photoExit" hidden>Выйти из фоторежима</button><button id="rideExit" hidden>Выйти</button><button id="hmExit" hidden>Скрыть тепловую карту</button>
 <div id="bar">
-  <div id="hintrow"><span id="hint">Выберите, что строить</span><button id="undo">Отменить</button><button id="cancel" aria-label="Снять выбор">✕</button></div>
+  <div id="hintrow"><span id="hint">Выберите, что строить</span><button id="undo" class="mini" title="Шаг назад" aria-label="Шаг назад">↶</button><button id="redo" class="mini" title="Шаг вперёд" aria-label="Шаг вперёд">↷</button><button id="cancel" aria-label="Снять выбор">✕</button></div>
   <div id="confirm" hidden><span id="cText"></span><button id="cOk">Построить</button><button id="cNo" aria-label="Отмена">✕</button></div>
   <div id="panel">
     <nav id="tabs">
@@ -174,7 +184,9 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
 <div id="saves" class="sheet" hidden></div>
 <div id="isle" class="sheet" hidden></div>
 <div id="wire" class="sheet" hidden></div>
-<div id="start" hidden><div class="stc"><h1>Строй город</h1><p>Создайте свой остров и постройте на нём город</p><div class="stb"><button class="btn pri" id="stCont">Продолжить</button><button class="btn pri" id="stNew">Новый остров</button><button class="btn" id="stLoad">Загрузить</button></div></div></div>
+<div id="gset" class="sheet" hidden></div>
+<div id="ask" hidden><div class="askc"><b>Подтвердите</b><p></p><div class="row"><button class="btn" id="askNo">Отмена</button><button class="btn pri" id="askOk">Да</button></div></div></div>
+<div id="start" hidden><div class="stc"><h1>Строй город</h1><p>Создайте свой остров и постройте на нём город</p><div class="seg" id="stLang"><button data-lang="ru">RU</button><button data-lang="uk">UA</button><button data-lang="en">EN</button><button data-lang="cs">CZ</button></div><div class="stb"><button class="btn pri" id="stCont">Продолжить</button><button class="btn pri" id="stNew">Новый остров</button><button class="btn" id="stLoad">Загрузить</button></div></div></div>
 <div id="menu" class="sheet" hidden>
   <h2>Строй город</h2>
   <div class="mrow"><button class="btn" id="mNew">Начать заново</button><button class="btn" id="mSave">Сохранить</button><button class="btn" id="mLoad">Загрузить</button></div>
@@ -214,6 +226,7 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
   <p id="qNote"></p>
   <label class="ck"><input type="checkbox" id="optTilt"> Эффект макета (размытие краёв)</label>
   <label class="ck"><input type="checkbox" id="optMini"> Миникарта</label>
+  <div class="row"><button class="btn pri" id="gsetB">Настройки игры</button></div>
   <div class="row"><button class="btn" id="photoB">Фоторежим</button><button class="btn" id="rideB">Прокатиться на машине</button></div>
   <label class="ck"><input type="checkbox" id="optSnd"> Звуки города</label>
   <label class="ck"><input type="checkbox" id="optMus"> Музыка</label>
@@ -306,6 +319,7 @@ const T = {
   move:   { cat:'tool', name:'Перенести здание', cost:0 },
   fix:    { cat:'tool', name:'Залатать яму', cost:20 },
   fixall: { cat:'tool', name:'Залатать все ямы', cost:20 },
+  reclaim:{ cat:'tool', name:'Насыпать землю', cost:300 },
 };
 const CLEARC = 15, BRIDGEC = 110, UTIL_MIN = 200;
 const HINT = {
@@ -1377,7 +1391,7 @@ function updCars(dt, night) {
   if (!fleetW || (fleetT -= dt) < 0) { fleetT = 1; fleetW = fleetWant(); }
   for (const k in VK) {
     let have = 0; for (const c of cars) if (c.k === k) have++;
-    while (have < fleetW[k] && roadsCache.length > 1) { spawnCar(k); have++; }
+    while (have < Math.round(fleetW[k] * gx('traf', 1)) && roadsCache.length > 1) { spawnCar(k); have++; }
     for (let q = cars.length - 1; q >= 0 && have > fleetW[k]; q--) if (cars[q].k === k) { cars.splice(q, 1); have--; }
   }
   updLights(dt);
@@ -1420,7 +1434,7 @@ for (const m of [pedBody, pedRest]) { m.count = 0; m.frustumCulled = false; m.ca
 for (let q = 0; q < PED; q++) pedBody.setColorAt(q, _c.set('#fff'));
 const peds = [];
 function updPeds(dt) {
-  const want = Math.floor(Math.min(PED, G.pop / 16 + roadsCache.length / 3) * (nightF > .6 ? .3 : 1) * (1 - WF.rain * .65));
+  const want = Math.floor(Math.min(PED, (G.pop / 16 + roadsCache.length / 3) * gx('peds', 1)) * (nightF > .6 ? .3 : 1) * (1 - WF.rain * .65));
   while (peds.length < want && roadsCache.length > 1) { const [i, j] = pick(roadsCache); peds.push({ i, j, ni: i, nj: j, t: 1, sp: .22 + R() * .15, side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6 }); }
   if (peds.length > want) peds.length = want;
   let n = 0;
@@ -1460,7 +1474,7 @@ function serialize() {
   return {
       v: 1, biome: G.biome, relief: G.relief, ns: NS, hv: Array.from(HV, v => Math.round(v * 100)).join(','), laws: G.laws, tax: G.tax, money: G.money, day: G.day, hour: G.hour, sandbox: G.sandbox, alwaysDay: G.alwaysDay, shadows: G.shadows, unlocked: G.unlocked,
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
-      b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0)]), confirm: G.confirm, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, food: { stock: Math.round(G.food?.stock || 0) }, foodSet: G.foodSet || null, aid: G.aid || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
+      b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0)]), confirm: G.confirm, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, food: { stock: Math.round(G.food?.stock || 0) }, foodSet: G.foodSet || null, aid: G.aid || {}, cu: G.cu || {}, ev: G.ev || {}, evCd: G.evCd || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
       z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
@@ -1477,7 +1491,7 @@ function loadData(d) {
   grid.forEach((c, n) => { const v = g[n] || 0; if (c.t === 2) { if (v % 10 === 1) { c.t = 1; c.ph = Math.floor(v / 10); } return; } c.t = v % 10 === 1 ? 1 : 0; c.ph = c.t === 1 ? Math.floor(v / 10) : 0; c.tree = v === 3; });
   Object.assign(G, { money: d.money, day: d.day, hour: d.hour, sandbox: !!d.sandbox, alwaysDay: !!d.alwaysDay, shadows: d.shadows ?? G.shadows, unlocked: d.unlocked || {} });
   const list = d.b.map(([type, i, j, pop, rot, v, u, set, day, angry, boost, burnt, prog, el, elAt]) => T[type] ? addBuilding(type, i, j, { pop, rot, v, u, set, day, angry, boost, burnt, prog: prog ?? 1, el: el ?? 1, elAt }) : null);
-  G.own = d.own || {}; G.buff = d.buff || {}; G.food = { stock: d.food?.stock ?? 300 }; G.foodSet = d.foodSet || null; G.aid = d.aid || {}; G.autoEl = !!d.autoEl; G.wireTip = d.wireTip || 0;
+  G.own = d.own || {}; G.buff = d.buff || {}; G.food = { stock: d.food?.stock ?? 300 }; G.foodSet = d.foodSet || null; G.aid = d.aid || {}; G.cu = d.cu || {}; G.ev = d.ev || {}; G.evCd = d.evCd || {}; G.autoEl = !!d.autoEl; G.wireTip = d.wireTip || 0;
   worldVisuals();
   G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.taxB = d.taxB ?? 1; G.quest = d.quest ?? (d.b.length > 8 ? 4 : 0); G.ach = d.ach || {}; G.news = d.news || []; G.hist = d.hist || { p: [], m: [], h: [] }; G.scen = d.scen || null; G.disasters = d.dis ?? true; G.wonElect = !!d.won; G.survived = !!d.surv; G.loans = d.loans || []; G.bonds = d.bonds || []; G.corr = d.corr ?? .03; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
@@ -1523,11 +1537,11 @@ function renderSaves() {
   el.querySelectorAll('[data-m]').forEach(x => x.onclick = () => openSaves(x.dataset.m));
   $('#savesClose').onclick = () => { el.hidden = true; };
   el.querySelectorAll('[data-save]').forEach(x => x.onclick = () => {
-    const n = +x.dataset.save, d = serialize(); d.name = ($('#saveName').value.trim() || `Мой город, день ${G.day}`).slice(0, 40);
+    const n = +x.dataset.save; if (readSlot(n) && !x.dataset.ok) { ask('Перезаписать это сохранение?', 'Перезаписать', () => { x.dataset.ok = 1; x.click(); }); return; } const d = serialize(); d.name = ($('#saveName').value.trim() || `Мой город, день ${G.day}`).slice(0, 40);
     try { localStorage.setItem(slotKey(n), JSON.stringify(d)); save(); toast(`Сохранено: ${d.name}`, 'gold'); sfx(); } catch (e) { toast('Не хватает места в памяти браузера: удалите старое сохранение'); }
     renderSaves();
   });
-  el.querySelectorAll('[data-load]').forEach(x => x.onclick = () => { const k = x.dataset.load, d = readSlot(k === 'auto' ? 'auto' : +k); if (!d) return; el.hidden = true; switchTo(d, d.name || 'автосохранение'); });
+  el.querySelectorAll('[data-load]').forEach(x => x.onclick = () => { const k = x.dataset.load, d = readSlot(k === 'auto' ? 'auto' : +k); if (!d) return; ask('Загрузить это сохранение? Несохранённый прогресс пропадёт.', 'Загрузить', () => { el.hidden = true; switchTo(d, d.name || 'автосохранение'); }); });
   el.querySelectorAll('[data-del]').forEach(x => x.onclick = () => { const n = +x.dataset.del; if (armDel !== n) { armDel = n; renderSaves(); return; } localStorage.removeItem(slotKey(n)); armDel = null; toast('Сохранение удалено'); renderSaves(); });
   if ($('#codeCopy')) $('#codeCopy').onclick = async () => {
     const code = 'SG1:' + btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
@@ -1559,7 +1573,7 @@ function newGame(biome, relief) {
   G.biome = biome && BIOMES[biome] ? biome : pick(Object.keys(BIOMES)); G.relief = relief && RELIEF[relief] ? relief : pick(['flat', 'hills', 'hills', 'mount']);
   NS = Math.floor(R() * 9999) + 1;
   freshWorld(); worldVisuals();
-  Object.assign(G, { money: 5000, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, food: { stock: 300 }, foodSet: null, aid: {} });
+  Object.assign(G, { money: 5000, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, food: { stock: 300 }, foodSet: null, aid: {}, cu: {}, ev: {}, evCd: {} });
   undoStack.length = 0;
   afterWorldChange(); simHour(true); renderCards(); save();
   toast(`Новая карта: ${BIOMES[G.biome].name}, ${RELIEF[G.relief].name.toLowerCase()}. Проложите дорогу от шоссе слева${G.biome === 'steppe' ? '' : ' и расчистите лес под дома'}.`);
@@ -1591,7 +1605,7 @@ const SHOPCAP = { shop:220, mall:1800 };
 
 // ---------- симуляция
 function simHour(quiet) {
-  SKc = shopK(); AIDc = aidK(); elTick();
+  SKc = cityMerge(shopK()); AIDc = aidK(); elTick();
   let up = 0, pop = 0, wh = 0, roads = 0; const upCat = {};
   const cap = { com:0, ind:0, off:0 };
   for (const c of grid) if (c.t === 1) roads++;
@@ -1617,7 +1631,7 @@ function simHour(quiet) {
     b.edu = clamp((b.cov.school ? .55 : .15) + (b.cov.univ ? .3 : 0) + (b.cov.kinder ? .05 : 0) + (law('edu') ? .07 : 0), 0, 1);
     const w = Math.max(b.pop, 1); eduS += b.edu * w; ws0 += w;
   }
-  G.edu = ws0 ? eduS / ws0 : 0;
+  G.edu = clamp((ws0 ? eduS / ws0 : 0) + (SKc.edu || 0), 0, 1);
   const force = pop * .6, educated = force * G.edu;
   const offF = Math.min(cap.off, educated), rest = Math.min(cap.com + cap.ind, force - offF);
   const fill = { off: cap.off ? offF / cap.off : 0, com: cap.com + cap.ind ? rest / (cap.com + cap.ind) : 0 }; fill.ind = fill.com;
@@ -1771,6 +1785,7 @@ function renderCity() {
   let body = '';
   if (cityTab === 'stat') body = `
     <p>${BIOMES[G.biome].name}, ${RELIEF[G.relief].name.toLowerCase()} · день ${G.day}</p>
+    ${ratingsHTML()}
     <div class="adv">${advice().map(x => `<span>${x}</span>`).join('')}</div>
     <dl class="kv"><dt>Население</dt><dd>${fmt(G.pop)}</dd><dt>Довольство</dt><dd>${Math.round(G.hap)}%</dd></dl>
     <p class="cap">Образование ${pct(G.edu || 0)}</p>${bar(G.edu || 0)}
@@ -1786,6 +1801,7 @@ function renderCity() {
   else if (cityTab === 'fin') body = finHTML();
   else if (cityTab === 'food') body = foodHTML();
   else if (cityTab === 'aid') body = aidHTML();
+  else if (cityTab === 'dev') body = devHTML();
   else if (cityTab === 'goals') { const q = QUESTS[G.quest ?? 0], sc = G.scen && SCEN[G.scen.id]; body = `${sc ? `<p class="cap">Сценарий «${sc.n}»</p><p>${sc.d}. ${G.scen.done === 1 ? 'Пройден!' : G.scen.done === -1 ? 'Провален.' : `Осталось ${Math.max(0, G.scen.d0 + sc.days - G.day)} дн.`}</p>` : ''}
     <p class="cap">Кампания: задание ${Math.min((G.quest ?? 0) + 1, QUESTS.length)} из ${QUESTS.length}</p><p>${q ? `<b>${q[0]}</b><br>${q[1]}. Награда ${fmt(q[3])} ₽` : 'Кампания пройдена!'}</p>
     <p class="cap">Достижения ${Object.keys(G.ach || {}).length} из ${ACH.length}</p><div class="ups">${ACH.map(([id, n, d]) => `<div class="up${G.ach?.[id] ? ' got' : ''}"><div><b>${G.ach?.[id] ? '🏆' : '🔒'} ${n}</b><small>${d}${G.ach?.[id] ? ` · день ${G.ach[id]}` : ''}</small></div></div>`).join('')}</div>`; }
@@ -1796,17 +1812,17 @@ function renderCity() {
     <p class="cap">Налоги с жителей</p><div class="seg" id="taxSeg">${TAX.opts.map((o, n) => `<button class="${G.tax === n ? 'on' : ''}" data-x="${n}">${o}</button>`).join('')}</div><p>${TAX.note[G.tax]}</p>
     <div class="ups">${LAWS.map(l => { const on = law(l.id), c = l.cost(G.pop); return `<div class="up${on ? ' got' : ''}"><div><b>${l.name}</b><small>${l.desc}${c ? ` · ${fmt(c)} ₽ в день` : ' · бесплатно'}</small></div><button class="btn${on ? ' off' : ''}" data-l="${l.id}">${on ? 'Отменить' : 'Принять'}</button></div>`; }).join('')}</div>`;
   el.innerHTML = `<div class="ihead"><h2>Мэрия</h2><button class="btn" id="cityClose" aria-label="Закрыть">✕</button></div>
-    <div class="seg itabs wrap"><button data-t="stat" class="${cityTab === 'stat' ? 'on' : ''}">Статистика</button><button data-t="fin" class="${cityTab === 'fin' ? 'on' : ''}">Финансы</button><button data-t="food" class="${cityTab === 'food' ? 'on' : ''}">Еда</button><button data-t="aid" class="${cityTab === 'aid' ? 'on' : ''}">Помощь</button><button data-t="goals" class="${cityTab === 'goals' ? 'on' : ''}">Цели</button><button data-t="news" class="${cityTab === 'news' ? 'on' : ''}">Новости</button><button data-t="charts" class="${cityTab === 'charts' ? 'on' : ''}">Графики</button><button data-t="laws" class="${cityTab === 'laws' ? 'on' : ''}">Законы ${Object.values(G.laws).filter(Boolean).length}</button></div>${body}`;
+    <div class="seg itabs wrap"><button data-t="stat" class="${cityTab === 'stat' ? 'on' : ''}">Статистика</button><button data-t="fin" class="${cityTab === 'fin' ? 'on' : ''}">Финансы</button><button data-t="food" class="${cityTab === 'food' ? 'on' : ''}">Еда</button><button data-t="aid" class="${cityTab === 'aid' ? 'on' : ''}">Помощь</button><button data-t="dev" class="${cityTab === 'dev' ? 'on' : ''}">Развитие</button><button data-t="goals" class="${cityTab === 'goals' ? 'on' : ''}">Цели</button><button data-t="news" class="${cityTab === 'news' ? 'on' : ''}">Новости</button><button data-t="charts" class="${cityTab === 'charts' ? 'on' : ''}">Графики</button><button data-t="laws" class="${cityTab === 'laws' ? 'on' : ''}">Законы ${Object.values(G.laws).filter(Boolean).length}</button></div>${body}`;
   el.querySelectorAll('.itabs button').forEach(x => x.onclick = () => { cityTab = x.dataset.t; renderCity(); });
-  el.querySelectorAll('[data-l]').forEach(x => x.onclick = () => { const id = x.dataset.l; G.laws[id] = !G.laws[id]; const l = LAWS.find(q => q.id === id); toast(`${G.laws[id] ? 'Закон принят' : 'Закон отменён'}: ${l.name}`); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
+  el.querySelectorAll('[data-l]').forEach(x => x.onclick = () => ask(`${law(x.dataset.l) ? 'Отменить' : 'Принять'} закон «${LAWS.find(q => q.id === x.dataset.l).name}»?`, law(x.dataset.l) ? 'Отменить' : 'Принять', () => { const id = x.dataset.l; G.laws[id] = !G.laws[id]; const l = LAWS.find(q => q.id === id); toast(`${G.laws[id] ? 'Закон принят' : 'Закон отменён'}: ${l.name}`); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); }));
   el.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { G.tax = +x.dataset.x; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
   el.querySelectorAll('[data-xb]').forEach(x => x.onclick = () => { G.taxB = +x.dataset.xb; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
-  el.querySelectorAll('[data-loan]').forEach(x => x.onclick = () => { takeLoan(+x.dataset.loan); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); updStats(); save(); });
-  el.querySelectorAll('[data-bond]').forEach(x => x.onclick = () => { issueBonds(+x.dataset.bond); renderCity(); updStats(); save(); });
+  el.querySelectorAll('[data-loan]').forEach(x => x.onclick = () => ask('Взять кредит? Платить придётся каждый день.', 'Взять', () => { takeLoan(+x.dataset.loan); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); updStats(); save(); }));
+  el.querySelectorAll('[data-bond]').forEach(x => x.onclick = () => ask('Выпустить облигации? Потом их нужно будет выплатить с процентами.', 'Выпустить', () => { issueBonds(+x.dataset.bond); renderCity(); updStats(); save(); }));
   el.querySelectorAll('canvas.chart').forEach(cv => drawChart(cv, G.hist?.[cv.dataset.k], { p: '#3fa1ff', m: '#2fbf6f', h: '#f5a524' }[cv.dataset.k], { p: ' жит.', m: ' ₽', h: '%' }[cv.dataset.k]));
   el.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { hmMode = x.dataset.h; buildHeat(); $('#hmExit').hidden = !hmMode; if (hmMode) { el.hidden = true; toast(`Тепловая карта: ${HM[hmMode]}`); } else renderCity(); });
   $('#cityClose').onclick = () => { el.hidden = true; };
-  bindCityExtra();
+  bindCityExtra(); bindDev();
 }
 function newDay() {
   G.day++;
@@ -1852,7 +1868,7 @@ function doRoad(path) {
   if (!pay(cost)) return;
   levelCells(path);
   path.forEach(([a, b]) => { const ce = cell(a, b); ce.t = 1; if (ce.tree) ce.tree = false; });
-  undoStack.push({ k: 'road', path, cost });
+  undoStack.push({ k: 'road', path, cost }); if (!redoing) redoStack.length = 0; updUndoUI();
   afterWorldChange(); reorientNear(path); sfx();
 }
 const hillCost = cells => cells.filter(([a, b]) => cell(a, b)?.t === 0 && !flat(a, b)).reduce((s, [a, b]) => s + flatCost(a, b), 0);
@@ -1870,7 +1886,7 @@ function doBuild(type, i, j) {
     if (G.autoEl && G.money >= elHire(b)) { G.money -= elHire(b); toast(`Электрик нанят сразу: −${fmt(elHire(b))} ₽`); }
     else { b.el = 0; if (!G.wireTip) { G.wireTip = 1; setTimeout(() => toast('Новому зданию нужна электропроводка: откройте его карточку и наймите электрика или проведите сами', 'gold'), 400); } }
   }
-  undoStack.push({ k: 'b', b, cost });
+  undoStack.push({ k: 'b', b, cost }); if (!redoing) redoStack.length = 0; updUndoUI();
   if (treesDirty) { buildTrees(); treesDirty = false; }
   if (!connected(b)) toast('Рядом нет дороги: без неё здание не заработает');
   sfx();
@@ -1903,6 +1919,7 @@ function act(p) { if (G.confirm) setPend(p); else if (p.ok) p.run(); else toast(
 function tileAction(i, j) {
   const c = cell(i, j);
   if (!tool) { if (c?.b) showInfo(c.b); else hideInfo(); return; }
+  if (tool === 'reclaim') { reclaimAt(i, j); return; }
   if (tool === 'road') {
     if (!c) { toast('Здесь дорогу не проложить'); return; }
     if (!anchor) { anchor = [i, j]; setPend(null); setHint('Теперь нажмите конец дороги'); updGhost(i, j); return; }
@@ -1974,7 +1991,8 @@ function undo() {
   if (u.k === 'b') { if (blds.includes(u.b)) removeBuilding(u.b); }
   else { u.path.forEach(([a, b]) => { const c = cell(a, b); if (c.t === 1) { c.t = c.wat ? 2 : 0; c.ph = 0; } }); afterWorldChange(); }
   if (!G.sandbox) G.money += u.cost;
-  toast('Отменено, деньги вернулись'); updStats();
+  redoStack.push(u.k === 'b' ? { k: 'b', type: u.b.type, i: u.b.i, j: u.b.j } : { k: 'road', path: u.path });
+  toast('Шаг назад: деньги вернулись'); updStats(); updUndoUI();
 }
 function fixAll() {
   if (!holes) { toast('Ям нет, дороги как новые'); return; }
@@ -2078,7 +2096,7 @@ function renderCards() {
   const list = Object.entries(T).filter(([, t]) => (t.tab || t.cat) === cat);
   $('#cards').innerHTML = list.map(([k, t]) => {
     const ok = avail(k);
-    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○' }[k] || ''}</div>`;
+    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○', reclaim: '⛰' }[k] || ''}</div>`;
     const price = T[k].cat === 'zone' ? (t.cost ? t.cost + ' ₽ за клетку' : 'бесплатно') : k === 'fixall' ? `${fmt(holes * t.cost)} ₽` : k === 'move' ? '25% цены' : k === 'bull' ? 'от 5 ₽' : `${fmt(t.cost)} ₽`;
     const no = !G.sandbox && G.money < (k === 'fixall' ? holes * t.cost : t.cost);
     return `<button class="card${tool === k ? ' on' : ''}" data-t="${k}" ${ok ? '' : 'disabled'}>${img}<span>${t.name}</span><small class="${no ? 'no' : ''}">${ok ? price : 'с ' + fmt(t.unlock) + ' жит.'}</small></button>`;
@@ -2087,7 +2105,7 @@ function renderCards() {
 $('#cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c || c.disabled) return; if (c.dataset.shop) { buyShop(c.dataset.shop); return; } const t = c.dataset.t; setTool(tool === t ? null : t); });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); renderCards(); });
 $('#cancel').onclick = () => setTool(null);
-$('#undo').onclick = undo;
+$('#undo').onclick = undo; $('#redo').onclick = () => redo();
 $('#speed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; G.speed = +b.dataset.v; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b)); });
 $('#menuB').onclick = () => { const m = $('#menu'); m.hidden = !m.hidden; $('#reqs').hidden = true; $('#menuB').setAttribute('aria-expanded', !m.hidden); hideInfo(); $('#city').hidden = true; $('#saves').hidden = true; $('#ngOpts').hidden = true; };
 $('#menuClose').onclick = () => { $('#menu').hidden = true; };
@@ -2173,15 +2191,18 @@ function renderInfo() {
   el.querySelectorAll('[data-u]').forEach(x => x.onclick = () => buyUpg(b, +x.dataset.u));
   el.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { b.set = +x.dataset.s; simHour(true); checkReqs(false); renderInfo(); sfx(); });
   $('#infoClose').onclick = hideInfo; wireBind(b);
-  if ($('#repair')) $('#repair').onclick = () => { if (!pay(Math.round(t.cost * .4 / 10) * 10)) return; b.burnt = false; rebuildObj(b); toast(`${t.name}: восстановлено`); sfx(); renderInfo(); };
+  if ($('#repair')) $('#repair').onclick = () => ask(`Восстановить за ${fmt(Math.round(t.cost * .4 / 10) * 10)} ₽?`, 'Восстановить', () => { if (!pay(Math.round(t.cost * .4 / 10) * 10)) return; b.burnt = false; rebuildObj(b); toast(`${t.name}: восстановлено`); sfx(); renderInfo(); });
   if ($('#paint')) $('#paint').onclick = () => { b.v++; rebuildObj(b); sfx(); };
   if ($('#rot')) $('#rot').onclick = () => { b.rot = (b.rot + 1) % 4; b.obj.rotation.y = b.rot * Math.PI / 2; sfx(); };
   if ($('#demo')) $('#mv').onclick = () => { setTool('move', b); };
-  if ($('#demo')) $('#demo').onclick = () => { if (!pay(bullCost(b))) return; removeBuilding(b); dropUndo(b); hideInfo(); toast(`${t.name}: снесено`); updStats(); };
+  if ($('#demo')) $('#demo').onclick = () => ask(`Снести «${t.name}» за ${fmt(bullCost(b))} ₽? Жильцы и улучшения пропадут.`, 'Снести', () => { if (!pay(bullCost(b))) return; demolishFx(b); removeBuilding(b); dropUndo(b); hideInfo(); toast(`${t.name}: снесено`); updStats(); }, true);
 }
 function buyUpg(b, n) {
   if (has(b, n)) return;
   const u = upList(b)[n], c = upCost(b, n);
+  ask(`${u.name} за ${fmt(c)} ₽?`, 'Улучшить', () => doUpg(b, n, u, c));
+}
+function doUpg(b, n, u, c) {
   if (!pay(c)) return;
   b.u |= 1 << n; if (u.vis === 'paint') b.v++;
   if (u.vis) rebuildObj(b);
@@ -2360,7 +2381,7 @@ const ICONS = {}; const iconMat = k => ICONS[k] || (ICONS[k] = new THREE.SpriteM
 function bIcons(b) { const r = []; if (b.burnt) r.push('burnt'); else if (b.born === -1 && !connected(b) && T[b.type].cat !== 'svc') r.push('noroad'); for (const k of (b.lack || [])) r.push(k); if (b.strike > G.day) r.push('strike'); return r; }
 function updIcons(now) {
   for (const b of blds) {
-    const ic = reqs.some(r => r.b === b) || b.flames ? null : bIcons(b)[0];
+    const ic = !gx('icons', 1) || reqs.some(r => r.b === b) || b.flames ? null : bIcons(b)[0];
     if (!ic) { if (b.icon) { fxLayer.remove(b.icon); b.icon = null; } continue; }
     if (!b.icon || b.icon.userData.k !== ic) { if (b.icon) fxLayer.remove(b.icon); b.icon = new THREE.Sprite(iconMat(ic)); b.icon.userData.k = ic; b.icon.scale.set(.5, .5, .5); b.icon.renderOrder = 11; fxLayer.add(b.icon); }
     const s = T[b.type].s; b.icon.position.set(wx(b.i) + (s - 1) / 2, (GH[b.type] || 1) + .5 + Math.sin(now / 350 + b.id) * .06, wx(b.j) + (s - 1) / 2);
@@ -2369,6 +2390,7 @@ function updIcons(now) {
 // всплывающие цифры
 const floats = [];
 function floatText(x, y, z, text, color = '#3ee08f') {
+  if (!gx('floats', 1)) return;
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = 'bold 40px Onest, sans-serif'; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(text, 128, 46); g.fillStyle = color; g.fillText(text, 128, 46);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); sp.scale.set(2, .5, 1); sp.position.set(x, y, z); sp.renderOrder = 12; sp.userData = { t0: performance.now(), y }; fxLayer.add(sp); floats.push(sp);
@@ -2860,9 +2882,9 @@ function econHour(income, live, pop, cap, fill) {
   const tgt = clamp(.04 + pop / 20000 - (law('anticorr') ? .1 : 0) - k('police') * .01, 0, .3);
   G.corr = (G.corr ?? .03) + (tgt - (G.corr ?? .03)) * .05;
   G.corrLoss = Math.round(income * G.corr * .5);
-  G.income = Math.round((income + G.trade + (G.incB || 0) * AIDc.biz) * dk().inc);
+  G.income = Math.round((income + G.trade + (G.incB || 0) * (AIDc.biz + (SKc.biz || 0))) * dk().inc);
   G.upkeep = G.upB + G.upR + G.upL + G.pens + G.foodImp + G.corrLoss + G.loanPay + aidHour(pop);
-  G.upkeep = Math.round(G.upkeep * dk().up);
+  G.upkeep = Math.round(G.upkeep * dk().up * (1 - (SKc.upk || 0)));
   G.delta = G.income - G.upkeep;
   G.price = Math.round((G.lvAvg || 40) * 1200);
   G.rate = clamp(G.hap * .75 + (G.delta >= 0 ? 10 : -10) - G.corr * 80 + (G.unemp < .05 ? 6 : -G.unemp * 40) - (G.cong || 0) * 10, 0, 100);
@@ -3335,7 +3357,7 @@ function renderIsle() {
   $('#isRnd').onclick = () => { ISO.ns = 1 + Math.floor(R() * 9000); renderIsle(); previewIsle(); };
   if ($('#isleX')) $('#isleX').onclick = cancelIsle;
   if ($('#isleBack')) $('#isleBack').onclick = () => { $('#isle').hidden = true; $('#start').hidden = false; };
-  $('#isleGo').onclick = () => { if (isleCost(ISO) > DIFF[ISO.diff].budget - 3000) return; createIsle(); };
+  $('#isleGo').onclick = () => { if (isleCost(ISO) > DIFF[ISO.diff].budget - 3000) return; if (isleFromGame) ask('Создать новый остров? Текущий город пропадёт, если его не сохранить.', 'Создать', createIsle, true); else createIsle(); };
 }
 function cancelIsle() {
   clearTimeout(isleTimer); clearAll();
@@ -3346,8 +3368,8 @@ function createIsle() {
   clearTimeout(isleTimer);
   clearAll(); G.isl = { sz: ISO.sz, f: ISO.f, beach: ISO.beach, bay: ISO.bay, ore: ISO.ore, islets: ISO.islets }; G.biome = ISO.bio; G.relief = ISO.rel; NS = ISO.ns;
   freshWorld(); worldVisuals();
-  Object.assign(G, { money: DIFF[ISO.diff].budget - isleCost(ISO), diff: ISO.diff, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, wireTip: 0, food: { stock: 300 }, foodSet: null, aid: {} });
-  undoStack.length = 0; setTool(null);
+  Object.assign(G, { money: DIFF[ISO.diff].budget - isleCost(ISO), diff: ISO.diff, day: 1, hour: 8, unlocked: {}, laws: {}, tax: 1, taxB: 1, loans: [], bonds: [], corr: .03, pop0: 0, wx: null, utilWarn: 0, quest: 0, ach: {}, news: [], hist: { p: [], m: [], h: [] }, scen: null, heat: 0, bliz: 0, wonElect: false, survived: false, own: {}, buff: {}, wireTip: 0, food: { stock: 300 }, foodSet: null, aid: {}, cu: {}, ev: {}, evCd: {} });
+  undoStack.length = 0; redoStack.length = 0; setTool(null);
   afterWorldChange(); coastPoints(); simHour(true); renderCards(); save();
   hideFront(); G.speed = 1; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x.dataset.v === '1'));
   startScen(ISO.scen); updStats();
@@ -3369,7 +3391,8 @@ const needsWire = t => !!(t.pop || t.jobs) && !t.util;
 const elHire = b => Math.max(60, Math.round(T[b.type].cost * .12 / 10) * 10);
 const elDIY = b => Math.max(20, Math.round(elHire(b) * .3 / 10) * 10);
 const hourNow = () => G.day * 24 + G.hour;
-function hireEl(b) {
+function hireEl(b) { ask(`Нанять электрика за ${fmt(elHire(b))} ₽?`, 'Нанять', () => doHireEl(b)); }
+function doHireEl(b) {
   if (!pay(elHire(b))) return; b.elAt = hourNow() + 6; sfx();
   toast(`Электрик приедет и проведёт свет за 6 часов игры (${T[b.type].name})`); floatAt(b, 'Электрик в пути', '#ffd34d'); renderInfo();
 }
@@ -3453,12 +3476,12 @@ function renderShop() {
 }
 function buyShop(id) {
   const s = SHOP.find(x => x.id === id); if (!s || (!s.days && own(id))) return;
-  act({ ok: true, btn: 'Купить', text: `${s.n} · ${fmt(s.c)} ₽ · ${s.d}`, run: () => {
+  ask(`Купить «${s.n}» за ${fmt(s.c)} ₽? ${s.d}`, 'Купить', () => {
     if (!pay(s.c)) return; G.own = G.own || {}; G.buff = G.buff || {};
     if (s.days) G.buff[id] = Math.max(G.buff[id] || 0, G.day) + s.days - (buffOn(id) ? 0 : 1); else G.own[id] = G.day;
     if (id === 'fwk') { for (let q = 0; q < 6; q++) setTimeout(() => burst((R() - .5) * 20, 6 + R() * 4, (R() - .5) * 20), q * 350); }
     toast(`Куплено: ${s.n}`, 'gold'); news(`Мэрия купила: ${s.n.toLowerCase()}`); beep('coin'); simHour(true); renderCards(); updStats();
-  } });
+  });
 }
 // яхта и вертолёт мэра
 const yacht = (() => { const k = new Kit(); k.box(.7, .1, .22, MAT.white, 0, -.06, 0); k.add(new THREE.ConeGeometry(.11, .2, 4), MAT.white, .42, -.01, 0, 0, 0, -Math.PI / 2, 1, 1, .9); k.box(.3, .08, .16, MAT.glass, -.05, .04, 0); k.box(.22, .05, .14, MAT.white, -.07, .12, 0); k.box(.4, .012, .2, MAT.trunk, -.1, .04, 0); const g = k.build(false); g.visible = false; scene.add(g); return g; })();
@@ -3697,9 +3720,217 @@ function aidHTML() {
 }
 function bindCityExtra() {
   const el = $('#city');
-  el.querySelectorAll('[data-aid] button').forEach(x => x.onclick = () => { G.aid = G.aid || {}; G.aid[x.parentElement.dataset.aid] = +x.dataset.v; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); });
+  el.querySelectorAll('[data-aid] button').forEach(x => x.onclick = () => ask(`Изменить господдержку: ${AID.find(a => a[0] === x.parentElement.dataset.aid)[1]} → ${+x.dataset.v ? x.textContent : 'нет'}?`, 'Изменить', () => { G.aid = G.aid || {}; G.aid[x.parentElement.dataset.aid] = +x.dataset.v; const hp = G.hap; simHour(true); G.hap = hp; renderCity(); sfx(); save(); }));
   el.querySelectorAll('#fImp button').forEach(x => x.onclick = () => { G.foodSet = { ...FOOD_SET(), imp: x.dataset.v === '1' }; simHour(true); renderCity(); sfx(); save(); });
   el.querySelectorAll('#fPrice button').forEach(x => x.onclick = () => { G.foodSet = { ...FOOD_SET(), price: +x.dataset.v }; simHour(true); renderCity(); sfx(); save(); });
+}
+
+// ---------- подтверждения, шаг назад / вперёд
+const redoStack = []; let redoing = false;
+function ask(text, okLabel, fn, danger) {
+  if (G.confirm === false) { fn(); return; }
+  const el = $('#ask'); el.querySelector('p').textContent = text; const ok = el.querySelector('#askOk'); ok.textContent = okLabel || 'Да'; ok.classList.toggle('red', !!danger);
+  el.hidden = false; ok.onclick = () => { el.hidden = true; fn(); }; el.querySelector('#askNo').onclick = () => { el.hidden = true; };
+}
+function redo() {
+  setPend(null); const r = redoStack.pop(); if (!r) { toast('Нечего повторять'); return; }
+  redoing = true;
+  if (r.k === 'b') { if (canPlace(r.type, r.i, r.j)) doBuild(r.type, r.i, r.j); else toast('Место уже занято'); }
+  else { const p = r.path.filter(([a, b]) => cell(a, b)?.t !== 1); if (p.length) doRoad(p); }
+  redoing = false; updUndoUI();
+}
+function updUndoUI() { $('#undo').classList.toggle('dim', !undoStack.length); $('#redo').classList.toggle('dim', !redoStack.length); }
+
+// ---------- расширение острова
+HINT.reclaim = 'Нажмите на море рядом с берегом, чтобы насыпать землю';
+const RECL = () => Math.round(300 * dk().up / 10) * 10;
+const canReclaim = (i, j) => { const c = cell(i, j); return !!(G.isl && c && c.sea && c.t === 2 && i > 0 && j > 0 && i < N - 1 && j < RIVER - 1 && DIRS.some(([a, b]) => { const q = cell(i + a, j + b); return q && !q.sea; })); };
+function seaFields() {
+  const q = []; SEAD.fill(999);
+  for (let k = 0; k < N * N; k++) if (grid[k].sea) { SEAD[k] = 0; q.push(k); }
+  for (let h = 0; h < q.length; h++) { const k = q[h], i = Math.floor(k / N), j = k % N; for (const [a, b] of DIRS) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue; const kk = ii * N + jj; if (SEAD[kk] > SEAD[k] + 1) { SEAD[kk] = SEAD[k] + 1; q.push(kk); } } }
+  const L = TL * 2 + 1; DF.fill(1e4);
+  for (let a = 0; a <= N; a++) for (let c = 0; c <= N; c++) if (landAdj(a, c)) DF[(a - HALF + TL) * L + (c - HALF + TL)] = 0;
+  for (let p = 0; p < 2; p++) {
+    for (let x = 0; x < L; x++) for (let z = 0; z < L; z++) { let v = DF[x * L + z]; if (x) v = Math.min(v, DF[(x - 1) * L + z] + 1); if (z) v = Math.min(v, DF[x * L + z - 1] + 1); if (x && z) v = Math.min(v, DF[(x - 1) * L + z - 1] + 1.414); if (x && z < L - 1) v = Math.min(v, DF[(x - 1) * L + z + 1] + 1.414); DF[x * L + z] = v; }
+    for (let x = L - 1; x >= 0; x--) for (let z = L - 1; z >= 0; z--) { let v = DF[x * L + z]; if (x < L - 1) v = Math.min(v, DF[(x + 1) * L + z] + 1); if (z < L - 1) v = Math.min(v, DF[x * L + z + 1] + 1); if (x < L - 1 && z < L - 1) v = Math.min(v, DF[(x + 1) * L + z + 1] + 1.414); if (x < L - 1 && z) v = Math.min(v, DF[(x + 1) * L + z - 1] + 1.414); DF[x * L + z] = v; }
+  }
+  for (let a = 0; a <= N; a++) for (let c = 0; c <= RIVER; c++) if (!landAdj(a, c)) HV[a * (N + 1) + c] = seaDepth(a - HALF, c - HALF);
+}
+function reclaimCells(list) {
+  for (const [i, j] of list) { const c = cell(i, j); c.t = 0; c.sea = 0; c.wat = 0; c.tree = false; c.lake = 0;
+    for (const [a, q] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) if (HV[a * (N + 1) + q] < 0 && ![[a - 1, q - 1], [a, q - 1], [a - 1, q], [a, q]].some(([x, y]) => cell(x, y)?.lake)) HV[a * (N + 1) + q] = 0; }
+  seaFields(); updTerrain(); afterWorldChange(); coastPoints(); zonesDirty = true;
+}
+function reclaimAt(i, j) {
+  if (!G.isl) { toast('Насыпать землю можно только на острове'); return; }
+  if (!canReclaim(i, j)) { toast('Насыпать можно только море рядом с берегом'); return; }
+  const c = RECL();
+  ask(`Насыпать землю в море: 1 клетка за ${fmt(c)} ₽?`, 'Насыпать', () => { if (!pay(c)) return; reclaimCells([[i, j]]); puff(wx(i), 0, wx(j), .8, 6); floatText(wx(i), .4, wx(j), '+1 клетка суши', '#ffd34d'); sfx(); });
+}
+function expandAll() {
+  const list = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (canReclaim(i, j)) list.push([i, j]);
+  if (!list.length) { toast('Остров уже занимает всё доступное место'); return; }
+  const c = Math.round(list.length * RECL() * .8 / 10) * 10;
+  ask(`Расширить остров на ${list.length} клеток по всему берегу за ${fmt(c)} ₽ (скидка 20%)?`, 'Расширить', () => { if (!pay(c)) return; reclaimCells(list); toast(`Остров вырос на ${list.length} клеток`, 'gold'); news(`Остров расширили на ${list.length} клеток`); renderCity(); updStats(); });
+}
+
+// ---------- развитие города: улучшения и мероприятия
+const CITYUP = [
+  ['led', 'Светодиодное освещение', 900, 'Содержание −3%, преступность −4% за уровень'],
+  ['fiber', 'Оптоволокно по городу', 1400, 'Доход бизнеса +4% за уровень'],
+  ['green', 'Озеленение улиц', 800, 'Довольство +1, загрязнение −5% за уровень'],
+  ['bike', 'Велодорожки', 1000, 'Пробки −6%, здоровье +1 за уровень'],
+  ['smart', 'Умные светофоры', 1600, 'Пробки −8% за уровень'],
+  ['storm', 'Ливневая канализация', 1200, 'Ям −10% за уровень'],
+  ['cams', 'Видеонаблюдение', 1300, 'Преступность −8% за уровень'],
+  ['brand', 'Бренд и реклама города', 1100, 'Туристов +8% за уровень'],
+  ['dschool', 'Цифровые школы', 1500, 'Образование +4% за уровень'],
+  ['tmed', 'Телемедицина', 1400, 'Здоровье +2 за уровень'],
+  ['tech', 'Технопарк для стартапов', 2500, 'Доход бизнеса +5% за уровень'],
+  ['waste', 'Раздельный сбор мусора', 1000, 'Загрязнение −8% за уровень'],
+  ['tour', 'Туристический центр', 1200, 'Туристов +6%, довольство +0,5 за уровень'],
+  ['civic', 'Портал «Мой город»', 900, 'Довольство +1, коррупция ниже за уровень'],
+];
+const CU_MAX = 3, cuLvl = id => G.cu?.[id] || 0, cuCost = (base, l) => Math.round(base * [1, 2.3, 4.5][l] / 10) * 10;
+const EVENTS = [
+  ['music', 'Музыкальный фестиваль', 2000, 3, 'Довольство +4, туристов +30%', 1],
+  ['cityday', 'День города', 1500, 1, 'Довольство +6, салют вечером', 1],
+  ['craft', 'Ярмарка ремёсел', 700, 2, 'Доход магазинов +15%, довольство +2', 0],
+  ['marathon', 'Городской марафон', 600, 1, 'Здоровье +4, довольство +2', 0],
+  ['film', 'Кинофестиваль', 2500, 3, 'Туристов +40%, довольство +2', 0],
+  ['expo', 'Выставка технологий', 1800, 2, 'Доход бизнеса +10%', 0],
+  ['gastro', 'Гастрофестиваль', 1200, 2, 'Туристов +25%, довольство +3', 0],
+  ['sport', 'Спортивный турнир', 1600, 2, 'Довольство +3, туристов +20%', 0],
+  ['museum', 'Ночь музеев', 500, 1, 'Туристов +25%, образование +2%', 0],
+  ['clean', 'Субботник', 200, 1, 'Загрязнение −20%, довольство +1', 0],
+  ['charity', 'Благотворительный концерт', 900, 1, 'Довольство +3, преступность −10%', 1],
+  ['newyear', 'Новогодний бал', 1500, 2, 'Довольство +5, салют', 1],
+];
+const evOn = id => (G.ev?.[id] || 0) >= G.day, evCd = id => (G.evCd?.[id] || 0) > G.day;
+function cityMerge(S) {
+  const l = cuLvl, e = evOn;
+  S.upk = l('led') * .03;
+  S.crime *= (1 - l('led') * .04) * (1 - l('cams') * .08) * (e('charity') ? .9 : 1);
+  S.biz = l('fiber') * .04 + l('tech') * .05 + (e('expo') ? .1 : 0) + (e('craft') ? .05 : 0);
+  S.hap += l('green') + l('tour') * .5 + l('civic') + (e('music') ? 4 : 0) + (e('cityday') ? 6 : 0) + (e('craft') ? 2 : 0) + (e('marathon') ? 2 : 0) + (e('film') ? 2 : 0) + (e('gastro') ? 3 : 0) + (e('sport') ? 3 : 0) + (e('clean') ? 1 : 0) + (e('charity') ? 3 : 0) + (e('newyear') ? 5 : 0);
+  S.pol *= (1 - l('green') * .05) * (1 - l('waste') * .08) * (e('clean') ? .8 : 1);
+  S.cong *= (1 - l('bike') * .06) * (1 - l('smart') * .08);
+  S.health += l('bike') + l('tmed') * 2 + (e('marathon') ? 4 : 0);
+  S.holes *= 1 - l('storm') * .1;
+  S.tour *= (1 + l('brand') * .08) * (1 + l('tour') * .06) * (e('music') ? 1.3 : 1) * (e('film') ? 1.4 : 1) * (e('gastro') ? 1.25 : 1) * (e('sport') ? 1.2 : 1) * (e('museum') ? 1.25 : 1);
+  S.edu = l('dschool') * .04 + (e('museum') ? .02 : 0);
+  return S;
+}
+function devHTML() {
+  const exp = []; if (G.isl) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (canReclaim(i, j)) exp.push(1);
+  return `${G.isl ? `<p class="cap">Расширить остров</p><p>Насыпьте землю в море и стройте больше. Одна клетка ${fmt(RECL())} ₽ (вкладка «Снос и ямы» → «Насыпать землю»), или всё побережье сразу со скидкой 20%.</p><div class="row"><button class="btn pri" id="expAll" ${exp.length ? '' : 'disabled'}>Расширить остров на ${exp.length} кл. · ${fmt(Math.round(exp.length * RECL() * .8 / 10) * 10)} ₽</button></div>` : ''}
+    <p class="cap">Улучшения города</p><div class="ups">${CITYUP.map(([id, n, base, d]) => { const lv = cuLvl(id), c = lv < CU_MAX ? cuCost(base, lv) : 0; return `<div class="up${lv ? ' got' : ''}"><div><b>${n} ${'★'.repeat(lv)}${'☆'.repeat(CU_MAX - lv)}</b><small>${d}</small></div>${lv < CU_MAX ? `<button class="btn${!G.sandbox && G.money < c ? ' dis' : ''}" data-cu="${id}">${fmt(c)} ₽</button>` : '<span class="ok">Максимум</span>'}</div>`; }).join('')}</div>
+    <p class="cap">Мероприятия</p><div class="ups">${EVENTS.map(([id, n, c, days, d]) => { const on = evOn(id), cd = evCd(id) && !on; return `<div class="up${on ? ' got' : ''}"><div><b>${n}</b><small>${d} · ${days} ${days === 1 ? 'день' : days < 5 ? 'дня' : 'дней'}${on ? ` · идёт до дня ${G.ev[id]}` : cd ? ` · снова можно с дня ${G.evCd[id]}` : ''}</small></div>${on ? '<span class="ok">Идёт</span>' : `<button class="btn${(!G.sandbox && G.money < c) || cd ? ' dis' : ''}" data-ev="${id}" ${cd ? 'disabled' : ''}>${fmt(c)} ₽</button>`}</div>`; }).join('')}</div>`;
+}
+function bindDev() {
+  const el = $('#city');
+  if ($('#expAll')) $('#expAll').onclick = expandAll;
+  el.querySelectorAll('[data-cu]').forEach(x => x.onclick = () => { const id = x.dataset.cu, u = CITYUP.find(q => q[0] === id), lv = cuLvl(id), c = cuCost(u[2], lv);
+    ask(`${u[1]}: уровень ${lv + 1} за ${fmt(c)} ₽?`, 'Улучшить', () => { if (!pay(c)) return; G.cu = G.cu || {}; G.cu[id] = lv + 1; toast(`${u[1]}: уровень ${lv + 1}`, 'gold'); news(`Город улучшен: ${u[1].toLowerCase()}, уровень ${lv + 1}`); beep('coin'); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); updStats(); save(); }); });
+  el.querySelectorAll('[data-ev]').forEach(x => x.onclick = () => { const id = x.dataset.ev, ev = EVENTS.find(q => q[0] === id);
+    ask(`Провести «${ev[1]}» за ${fmt(ev[2])} ₽? ${ev[4]}, ${ev[3]} дн.`, 'Провести', () => { if (!pay(ev[2])) return; G.ev = G.ev || {}; G.evCd = G.evCd || {}; G.ev[id] = G.day + ev[3] - 1; G.evCd[id] = G.day + ev[3] + 3; toast(`Начинается: ${ev[1]}!`, 'gold'); news(`В городе проходит: ${ev[1]}`); beep('ach'); if (ev[5]) for (let q = 0; q < 5; q++) setTimeout(() => burst((R() - .5) * 16, 6 + R() * 3, (R() - .5) * 16), q * 400); const hp = G.hap; simHour(true); G.hap = hp; renderCity(); updStats(); save(); }); });
+}
+let evFwT = 0;
+function updEvents(dt) { if (!G.ev || nightF < .5 || !G.speed) return; if (!EVENTS.some(e => e[5] && evOn(e[0]))) return; if ((evFwT -= dt) < 0) { evFwT = 1.2 + R() * 2; burst((R() - .5) * 18, 6 + R() * 3, (R() - .5) * 18); } }
+
+// ---------- рейтинги города
+const LEVELS = [[0, 'Хутор'], [50, 'Деревня'], [300, 'Посёлок'], [1000, 'Город'], [3000, 'Крупный город'], [10000, 'Мегаполис']];
+function cityRatings() {
+  const cult = blds.filter(b => ['culture', 'sport', 'faith'].includes(T[b.type].svc) || T[b.type].tour).length;
+  const r = [['Довольство', G.hap || 0], ['Безопасность', 100 - (G.crime || 0) * 1.4], ['Здоровье', G.health ?? 80], ['Образование', (G.edu || 0) * 100], ['Экология', 100 - ((G.wpol || 0) + (G.apol || 0)) * 60],
+    ['Экономика', 50 + clamp((G.delta || 0) / Math.max(200, G.income || 1) * 120, -40, 40) - (G.unemp || 0) * 80], ['Транспорт', 100 - (G.cong || 0) * 90 + (G.transit || 0) * 15], ['Культура', Math.min(100, cult * 12 + (G.tourists || 0) / 8)],
+    ['Еда', (G.food?.sat ?? 1) * 85 + (G.food?.var || 0) * 15], ['Товары', G.goods ? Object.values(G.goods).reduce((s, v) => s + v, 0) / 6 * 100 : 50]];
+  return r.map(([n, v]) => [n, clamp(Math.round(v), 0, 100)]);
+}
+function ratingsHTML() {
+  if (G.pop < 1) return '';
+  const r = cityRatings(), avg = r.reduce((s, [, v]) => s + v, 0) / r.length, st = clamp(Math.round(avg / 20), 1, 5), lv = [...LEVELS].reverse().find(([p]) => G.pop >= p)[1];
+  return `<p class="cap">Рейтинги города</p><div class="rate"><b>${lv}</b><span>${'★'.repeat(st)}${'☆'.repeat(5 - st)} ${Math.round(avg)}/100</span></div>
+    <div class="rgrid">${r.map(([n, v]) => `<div><small>${n} <b>${v}</b></small>${bar(v / 100)}</div>`).join('')}</div>`;
+}
+
+// ---------- настройки игры
+const GSET = [
+  ['dl', 'Длина суток', [[4, 'Быстрые'], [2.5, 'Обычные'], [1.5, 'Медленные'], [.8, 'Очень медленные']], 2.5, 'Сколько длится игровой час при обычной скорости'],
+  ['traf', 'Машины на дорогах', [[.3, 'Мало'], [.6, 'Средне'], [1, 'Много'], [1.4, 'Очень много']], 1, 'Меньше машин: игра быстрее на слабых телефонах'],
+  ['peds', 'Пешеходы', [[0, 'Нет'], [.5, 'Мало'], [1, 'Много']], 1, ''],
+  ['ui', 'Размер интерфейса', [[.85, 'Мелкий'], [1, 'Обычный'], [1.15, 'Крупный']], 1, ''],
+  ['icons', 'Значки над зданиями', [[1, 'Показывать'], [0, 'Скрыть']], 1, 'Молнии, капли и другие значки проблем'],
+  ['floats', 'Всплывающие цифры', [[1, 'Показывать'], [0, 'Скрыть']], 1, 'Доходы и расходы над зданиями'],
+  ['vib', 'Вибрация', [[1, 'Вкл.'], [0, 'Выкл.']], 1, 'Отклик на телефоне при постройке'],
+  ['rot', 'Скорость поворота камеры', [[.5, 'Медленно'], [1, 'Обычно'], [1.6, 'Быстро']], 1, ''],
+  ['as', 'Автосохранение', [[15, 'Каждые 15 с'], [60, 'Каждую минуту'], [0, 'Выкл.']], 15, 'Выключенное: сохраняйте вручную через «Сохранить»'],
+];
+const gx = (k, d) => GX[k] ?? d;
+function applyGSet() {
+  document.documentElement.style.setProperty('--ui', gx('ui', 1));
+  controls.rotateSpeed = gx('rot', 1);
+}
+function renderGSet() {
+  const el = $('#gset');
+  el.innerHTML = `<div class="ihead"><h2>Настройки игры</h2><button class="btn" id="gsetX" aria-label="Закрыть">✕</button></div>
+    <p class="cap">Язык</p><div class="seg" id="langSeg">${LANGS.map(([k, n]) => `<button data-lang="${k}" class="${(GX.lang || 'ru') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${GSET.map(([k, n, opts, d, note]) => `<p class="cap">${n}</p><div class="seg wrap" data-gs="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${gx(k, d) === v ? 'on' : ''}">${l}</button>`).join('')}</div>${note ? `<p>${note}</p>` : ''}`).join('')}
+    <label class="ck"><input type="checkbox" id="gsConfirm" ${G.confirm !== false ? 'checked' : ''}> Спрашивать подтверждение перед стройкой, сносом и тратами</label>
+    <div class="row"><button class="btn" id="gsReset">Сбросить настройки</button></div>`;
+  $('#gsetX').onclick = () => { el.hidden = true; };
+  el.querySelectorAll('[data-gs] button').forEach(b => b.onclick = () => { GX[b.parentElement.dataset.gs] = +b.dataset.v; saveGfx(); applyGSet(); renderGSet(); });
+  el.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  $('#gsConfirm').onchange = e => { G.confirm = e.target.checked; $('#optConfirm').checked = G.confirm; save(); };
+  $('#gsReset').onclick = () => { for (const [k] of GSET) delete GX[k]; saveGfx(); applyGSet(); renderGSet(); };
+}
+function openGSet() { $('#menu').hidden = true; hideInfo(); $('#city').hidden = true; $('#saves').hidden = true; renderGSet(); $('#gset').hidden = false; }
+let asC = 0;
+
+// ---------- языки
+const LANGS = [['ru', 'Русский'], ['uk', 'Українська'], ['en', 'English'], ['cs', 'Čeština']];
+const I18 = new Map();
+for (const [ru, uk, en, cs] of [["Частный дом", "Приватний будинок", "Private house", "Rodinný dům"], ["Пятиэтажка", "П'ятиповерхівка", "5-storey block", "Pětipatrový dům"], ["Доходный дом", "Прибутковий будинок", "Apartment house", "Činžovní dům"], ["Панельная высотка", "Панельна висотка", "Panel tower", "Panelák"], ["Жилая башня", "Житлова вежа", "Residential tower", "Obytná věž"], ["Магазин", "Магазин", "Shop", "Obchod"], ["Завод", "Завод", "Factory", "Továrna"], ["Торговый центр", "Торговий центр", "Shopping mall", "Obchodní centrum"], ["Бизнес-центр", "Бізнес-центр", "Office center", "Kancelářské centrum"], ["Небоскрёб Сити", "Хмарочос Сіті", "City skyscraper", "Mrakodrap City"], ["Сквер", "Сквер", "Square", "Park"], ["Школа", "Школа", "School", "Škola"], ["Поликлиника", "Поліклініка", "Clinic", "Poliklinika"], ["Детский сад", "Дитячий садок", "Kindergarten", "Školka"], ["Пожарная часть", "Пожежна частина", "Fire station", "Hasičská stanice"], ["Полиция", "Поліція", "Police", "Policie"], ["ТЭЦ", "ТЕЦ", "Power plant", "Elektrárna"], ["Ветряк", "Вітряк", "Wind turbine", "Větrná elektrárna"], ["Солнечная станция", "Сонячна станція", "Solar plant", "Solární elektrárna"], ["Водозабор", "Водозабір", "Water pump", "Úpravna vody"], ["Очистные сооружения", "Очисні споруди", "Sewage plant", "Čistírna odpadních vod"], ["Мусорный полигон", "Сміттєвий полігон", "Landfill", "Skládka"], ["Сортировка мусора", "Сортування сміття", "Recycling", "Třídění odpadu"], ["Гостиница", "Готель", "Hotel", "Hotel"], ["Ночной клуб", "Нічний клуб", "Night club", "Noční klub"], ["Кинотеатр", "Кінотеатр", "Cinema", "Kino"], ["Театр", "Театр", "Theatre", "Divadlo"], ["Музей", "Музей", "Museum", "Muzeum"], ["Стадион", "Стадіон", "Stadium", "Stadion"], ["Храм", "Храм", "Church", "Kostel"], ["Почта", "Пошта", "Post office", "Pošta"], ["Вышка связи", "Вежа зв'язку", "Cell tower", "Vysílač"], ["Городской парк", "Міський парк", "City park", "Městský park"], ["Площадь с фонтаном", "Площа з фонтаном", "Fountain square", "Náměstí s fontánou"], ["Памятник основателю", "Пам'ятник засновнику", "Founder's monument", "Pomník zakladatele"], ["Колесо обозрения", "Колесо огляду", "Ferris wheel", "Ruské kolo"], ["Телебашня", "Телевежа", "TV tower", "Televizní věž"], ["Ферма", "Ферма", "Farm", "Farma"], ["Ферма: поле", "Ферма: поле", "Farm: fields", "Farma: pole"], ["Лесопилка", "Лісопилка", "Sawmill", "Pila"], ["Рудник", "Рудник", "Mine", "Důl"], ["Банк", "Банк", "Bank", "Banka"], ["Биржа труда", "Біржа праці", "Job center", "Úřad práce"], ["Остановка", "Зупинка", "Bus stop", "Zastávka"], ["Автобусный парк", "Автобусний парк", "Bus depot", "Autobusové depo"], ["Трамвайное депо", "Трамвайне депо", "Tram depot", "Tramvajové depo"], ["Станция метро", "Станція метро", "Metro station", "Stanice metra"], ["Ж/д вокзал", "Залізничний вокзал", "Train station", "Nádraží"], ["Речной порт", "Річковий порт", "River port", "Říční přístav"], ["Порт", "Порт", "Port", "Přístav"], ["Аэропорт", "Аеропорт", "Airport", "Letiště"], ["Сделать проспектом", "Зробити проспектом", "Make avenue", "Udělat třídu"], ["Жилая зона", "Житлова зона", "Residential zone", "Obytná zóna"], ["Торговая зона", "Торгова зона", "Commercial zone", "Obchodní zóna"], ["Промышленная зона", "Промислова зона", "Industrial zone", "Průmyslová zóna"], ["Убрать зону", "Прибрати зону", "Clear zone", "Zrušit zónu"], ["Пляж", "Пляж", "Beach", "Pláž"], ["Набережная", "Набережна", "Embankment", "Nábřeží"], ["Парковка", "Парковка", "Car park", "Parkoviště"], ["Университет", "Університет", "University", "Univerzita"], ["Дорога", "Дорога", "Road", "Silnice"], ["Снос", "Знесення", "Demolish", "Demolice"], ["Перенести здание", "Перенести будівлю", "Move building", "Přesunout budovu"], ["Залатать яму", "Залатати яму", "Patch pothole", "Opravit výtluk"], ["Залатать все ямы", "Залатати всі ями", "Patch all potholes", "Opravit všechny výtluky"], ["Насыпать землю", "Насипати землю", "Reclaim land", "Navézt zeminu"], ["Продукты", "Продукти", "Groceries", "Potraviny"], ["Магазин техники", "Магазин техніки", "Electronics store", "Elektro"], ["Салон связи", "Салон зв'язку", "Phone & router shop", "Prodejna mobilů"], ["Одежда и обувь", "Одяг і взуття", "Clothes & shoes", "Oblečení a obuv"], ["Аптека", "Аптека", "Pharmacy", "Lékárna"], ["Стройматериалы", "Будматеріали", "Building supplies", "Stavebniny"], ["Мебель", "Меблі", "Furniture", "Nábytek"], ["Теплица: овощи", "Теплиця: овочі", "Greenhouse", "Skleník"], ["Молочная ферма", "Молочна ферма", "Dairy farm", "Mléčná farma"], ["Птицефабрика", "Птахофабрика", "Poultry farm", "Drůbežárna"], ["Рыбный причал", "Рибний причал", "Fishing pier", "Rybářské molo"], ["Фруктовый сад", "Фруктовий сад", "Orchard", "Ovocný sad"], ["Продуктовый склад", "Продуктовий склад", "Food warehouse", "Sklad potravin"], ["Рынок", "Ринок", "Market", "Tržiště"], ["Жильё", "Житло", "Housing", "Bydlení"], ["Работа", "Робота", "Jobs", "Práce"], ["Магазины", "Магазини", "Shops", "Obchody"], ["Еда", "Їжа", "Food", "Jídlo"], ["Город", "Місто", "City", "Město"], ["Дороги", "Дороги", "Roads", "Silnice"], ["Покупки", "Покупки", "Purchases", "Nákupy"], ["Культура", "Культура", "Culture", "Kultura"], ["Транспорт", "Транспорт", "Transport", "Doprava"], ["Коммуналка", "Комунальні", "Utilities", "Služby"], ["Зоны", "Зони", "Zones", "Zóny"], ["Снос и ямы", "Знесення і ями", "Demolish & repair", "Demolice a opravy"], ["Мэрия", "Мерія", "City hall", "Radnice"], ["Меню", "Меню", "Menu", "Menu"], ["Просьбы", "Прохання", "Requests", "Žádosti"], ["жителей", "мешканців", "residents", "obyvatel"], ["довольны", "задоволені", "happy", "spokojeno"], ["работают / мест", "працюють / місць", "working / jobs", "pracuje / míst"], ["Выберите, что строить", "Оберіть, що будувати", "Choose what to build", "Vyberte, co stavět"], ["Построить", "Побудувати", "Build", "Postavit"], ["Купить", "Купити", "Buy", "Koupit"], ["Строй город", "Будуй місто", "Build a City", "Postav město"], ["Создайте свой остров и постройте на нём город", "Створіть свій острів і збудуйте на ньому місто", "Create your island and build a city on it", "Vytvořte si ostrov a postavte na něm město"], ["Продолжить", "Продовжити", "Continue", "Pokračovat"], ["Новый остров", "Новий острів", "New island", "Nový ostrov"], ["Загрузить", "Завантажити", "Load", "Načíst"], ["Сохранить", "Зберегти", "Save", "Uložit"], ["Начать заново", "Почати заново", "New game", "Nová hra"], ["Сложность", "Складність", "Difficulty", "Obtížnost"], ["Лёгкая", "Легка", "Easy", "Lehká"], ["Средняя", "Середня", "Medium", "Střední"], ["Сложная", "Складна", "Hard", "Těžká"], ["Форма острова", "Форма острова", "Island shape", "Tvar ostrova"], ["Случайный", "Випадковий", "Random", "Náhodný"], ["Размер", "Розмір", "Size", "Velikost"], ["Малый", "Малий", "Small", "Malý"], ["Средний", "Середній", "Medium", "Střední"], ["Большой", "Великий", "Large", "Velký"], ["Рельеф", "Рельєф", "Terrain", "Terén"], ["Равнина", "Рівнина", "Plains", "Rovina"], ["Холмы", "Пагорби", "Hills", "Kopce"], ["Горы", "Гори", "Mountains", "Hory"], ["Лес", "Ліс", "Forest", "Les"], ["Густой лес", "Густий ліс", "Dense forest", "Hustý les"], ["Редкий лес", "Рідкий ліс", "Sparse forest", "Řídký les"], ["Без леса", "Без лісу", "No forest", "Bez lesa"], ["Климат", "Клімат", "Climate", "Podnebí"], ["Средняя полоса", "Помірний пояс", "Temperate", "Mírné pásmo"], ["Тайга", "Тайга", "Taiga", "Tajga"], ["Степь", "Степ", "Steppe", "Step"], ["Озёрный край", "Озерний край", "Lake land", "Jezerní kraj"], ["Тропики", "Тропіки", "Tropics", "Tropy"], ["Дополнительно", "Додатково", "Extras", "Navíc"], ["Сценарий", "Сценарій", "Scenario", "Scénář"], ["Свободная игра", "Вільна гра", "Free play", "Volná hra"], ["Экогород", "Екомісто", "Eco city", "Ekoměsto"], ["Быстрый рост", "Швидке зростання", "Fast growth", "Rychlý růst"], ["Город в долгах", "Місто в боргах", "City in debt", "Město v dluzích"], ["Курорт", "Курорт", "Resort", "Letovisko"], ["Создать остров", "Створити острів", "Create island", "Vytvořit ostrov"], ["бесплатно", "безкоштовно", "free", "zdarma"], ["Назад", "Назад", "Back", "Zpět"], ["Закрыть", "Закрити", "Close", "Zavřít"], ["Обзор", "Огляд", "Overview", "Přehled"], ["Жильцы", "Мешканці", "Residents", "Obyvatelé"], ["Настройки", "Налаштування", "Settings", "Nastavení"], ["Статистика", "Статистика", "Statistics", "Statistiky"], ["Финансы", "Фінанси", "Finance", "Finance"], ["Помощь", "Допомога", "Aid", "Podpora"], ["Развитие", "Розвиток", "Development", "Rozvoj"], ["Цели", "Цілі", "Goals", "Cíle"], ["Новости", "Новини", "News", "Zprávy"], ["Графики", "Графіки", "Charts", "Grafy"], ["Население", "Населення", "Population", "Obyvatelstvo"], ["Довольство", "Задоволення", "Happiness", "Spokojenost"], ["Есть", "Є", "Owned", "Máte"], ["куплено", "куплено", "owned", "koupeno"], ["действует", "діє", "active", "aktivní"], ["Как играть", "Як грати", "How to play", "Jak hrát"], ["Подтверждать постройку и снос", "Підтверджувати будівництво і знесення", "Confirm building and demolition", "Potvrzovat stavbu a demolici"], ["Сразу нанимать электрика для новых зданий", "Одразу наймати електрика для нових будівель", "Hire an electrician for new buildings automatically", "Automaticky najmout elektrikáře"], ["Песочница: бесконечные деньги, всё открыто", "Пісочниця: безкінечні гроші, все відкрито", "Sandbox: unlimited money, all unlocked", "Sandbox: neomezené peníze, vše odemčeno"], ["Всегда день", "Завжди день", "Always day", "Vždy den"], ["Смена времён года", "Зміна пір року", "Seasons", "Roční období"], ["Погода: дождь, снег, гроза", "Погода: дощ, сніг, гроза", "Weather: rain, snow, storms", "Počasí: déšť, sníh, bouřky"], ["Скорость перемотки ▶▶", "Швидкість перемотки ▶▶", "Fast-forward speed ▶▶", "Rychlost přetáčení ▶▶"], ["Графика", "Графіка", "Graphics", "Grafika"], ["Слабая", "Слабка", "Low", "Nízká"], ["Высокая", "Висока", "High", "Vysoká"], ["Ультра", "Ультра", "Ultra", "Ultra"], ["Эффект макета (размытие краёв)", "Ефект макета (розмиття країв)", "Tilt-shift effect", "Efekt makety"], ["Миникарта", "Мінікарта", "Minimap", "Minimapa"], ["Фоторежим", "Фоторежим", "Photo mode", "Foto režim"], ["Прокатиться на машине", "Покататися на машині", "Drive a car", "Projet se autem"], ["Звуки города", "Звуки міста", "City sounds", "Zvuky města"], ["Музыка", "Музика", "Music", "Hudba"], ["Случайные катастрофы", "Випадкові катастрофи", "Random disasters", "Náhodné katastrofy"], ["Вызвать катастрофу", "Викликати катастрофу", "Trigger a disaster", "Vyvolat katastrofu"], ["Наводнение", "Повінь", "Flood", "Povodeň"], ["Смерч", "Смерч", "Tornado", "Tornádo"], ["Землетрясение", "Землетрус", "Earthquake", "Zemětřesení"], ["Жара", "Спека", "Heatwave", "Vedro"], ["Метель", "Хуртовина", "Blizzard", "Vánice"], ["Игра сохраняется сама в этом браузере.", "Гра зберігається сама в цьому браузері.", "The game saves itself in this browser.", "Hra se ukládá sama v tomto prohlížeči."], ["Настройки игры", "Налаштування гри", "Game settings", "Nastavení hry"], ["Язык", "Мова", "Language", "Jazyk"], ["Сохранить игру", "Зберегти гру", "Save game", "Uložit hru"], ["Загрузить игру", "Завантажити гру", "Load game", "Načíst hru"], ["Автосохранение", "Автозбереження", "Autosave", "Automatické uložení"], ["Пусто", "Порожньо", "Empty", "Prázdné"], ["Перезаписать", "Перезаписати", "Overwrite", "Přepsat"], ["Файл сохранения", "Файл збереження", "Save file", "Soubor uložení"], ["Скачать файл", "Завантажити файл", "Download file", "Stáhnout soubor"], ["Открыть файл", "Відкрити файл", "Open file", "Otevřít soubor"], ["Перенос кодом", "Перенесення кодом", "Transfer by code", "Přenos kódem"], ["Google Диск", "Google Диск", "Google Drive", "Google Disk"], ["Подключить Google Диск", "Підключити Google Диск", "Connect Google Drive", "Připojit Google Disk"], ["Отключить Диск", "Відключити Диск", "Disconnect Drive", "Odpojit Disk"], ["Шаг назад", "Крок назад", "Undo", "Zpět"], ["Шаг вперёд", "Крок вперед", "Redo", "Znovu"], ["Да", "Так", "Yes", "Ano"], ["Нет", "Ні", "No", "Ne"], ["Отмена", "Скасувати", "Cancel", "Zrušit"], ["Подтвердите", "Підтвердіть", "Please confirm", "Potvrďte"], ["Снести", "Знести", "Demolish", "Zbourat"], ["Улучшить", "Покращити", "Upgrade", "Vylepšit"], ["Насыпать", "Насипати", "Reclaim", "Navézt"], ["Провести", "Провести", "Run", "Spustit"], ["Принять", "Прийняти", "Pass", "Schválit"], ["Отменить", "Скасувати", "Repeal", "Zrušit"], ["Внешний вид", "Зовнішній вигляд", "Appearance", "Vzhled"], ["Сменить цвет", "Змінити колір", "Change color", "Změnit barvu"], ["Повернуть", "Повернути", "Rotate", "Otočit"], ["Снос и перенос", "Знесення і перенесення", "Demolish & move", "Demolice a přesun"], ["Насыщенность едой", "Насиченість їжею", "Food supply", "Zásobení jídlem"], ["Рейтинги города", "Рейтинги міста", "City ratings", "Hodnocení města"], ["Безопасность", "Безпека", "Safety", "Bezpečnost"], ["Здоровье", "Здоров'я", "Health", "Zdraví"], ["Образование", "Освіта", "Education", "Vzdělání"], ["Экология", "Екологія", "Ecology", "Ekologie"], ["Экономика", "Економіка", "Economy", "Ekonomika"], ["Товары", "Товари", "Goods", "Zboží"], ["Улучшения города", "Покращення міста", "City upgrades", "Vylepšení města"], ["Мероприятия", "Заходи", "Events", "Akce"], ["Расширить остров", "Розширити острів", "Expand island", "Rozšířit ostrov"], ["Длина суток", "Тривалість доби", "Day length", "Délka dne"], ["Машины на дорогах", "Машини на дорогах", "Traffic", "Doprava"], ["Пешеходы", "Пішоходи", "Pedestrians", "Chodci"], ["Размер интерфейса", "Розмір інтерфейсу", "Interface size", "Velikost rozhraní"], ["Значки над зданиями", "Значки над будівлями", "Icons above buildings", "Ikony nad budovami"], ["Всплывающие цифры", "Спливаючі цифри", "Floating numbers", "Plovoucí čísla"], ["Вибрация", "Вібрація", "Vibration", "Vibrace"], ["Скорость поворота камеры", "Швидкість повороту камери", "Camera rotation speed", "Rychlost otáčení kamery"], ["Хутор", "Хутір", "Hamlet", "Samota"], ["Деревня", "Село", "Village", "Vesnice"], ["Посёлок", "Селище", "Settlement", "Městys"], ["Крупный город", "Велике місто", "Big city", "Velkoměsto"], ["Мегаполис", "Мегаполіс", "Metropolis", "Metropole"]]) I18.set(ru, [uk, en, cs]);
+const LI = { uk: 0, en: 1, cs: 2 };
+const RX = [
+  [/^день (\d+)(.*)$/, { uk: 'день $1$2', en: 'day $1$2', cs: 'den $1$2' }],
+  [/^([+−-]?[\d\s\u00a0\u202f]+) ₽ в день$/, { uk: '$1 ₽ на день', en: '$1 ₽ a day', cs: '$1 ₽ za den' }],
+  [/^с ([\d\s\u00a0\u202f]+) жит\.$/, { uk: 'з $1 мешк.', en: 'from $1 pop.', cs: 'od $1 obyv.' }],
+  [/^Вариант (\d+)$/, { uk: 'Варіант $1', en: 'Variant $1', cs: 'Varianta $1' }],
+  [/^Улучшения (\d+)\/20$/, { uk: 'Покращення $1/20', en: 'Upgrades $1/20', cs: 'Vylepšení $1/20' }],
+  [/^Законы (\d+)$/, { uk: 'Закони $1', en: 'Laws $1', cs: 'Zákony $1' }],
+  [/^(.+) ₽ за клетку$/, { uk: '$1 ₽ за клітинку', en: '$1 ₽ per tile', cs: '$1 ₽ za pole' }],
+];
+const SEASONS = { 'лето': ['літо', 'summer', 'léto'], 'осень': ['осінь', 'autumn', 'podzim'], 'зима': ['зима', 'winter', 'zima'], 'весна': ['весна', 'spring', 'jaro'] };
+function trText(s) {
+  const L = GX.lang || 'ru'; if (L === 'ru') return s;
+  const t = s.trim(); if (!t) return s; const li = LI[L];
+  const h = I18.get(t); if (h) return s.replace(t, h[li]);
+  for (const [re, m] of RX) if (re.test(t)) { let o = t.replace(re, m[L]); for (const [ru, tt] of Object.entries(SEASONS)) o = o.replace(ru, tt[li]); return s.replace(t, o); }
+  return s;
+}
+const trSkip = n => { const p = n.parentElement; return !p || p.closest('script,style,textarea'); };
+function trNode(n) {
+  if (n.nodeType === 3) { if (trSkip(n)) return; const cur = n.nodeValue; if (n.__tr === cur) return; n.__ru = cur; const o = trText(cur); n.__tr = o; if (o !== cur) n.nodeValue = o; return; }
+  if (n.nodeType !== 1) return;
+  for (const a of ['placeholder', 'aria-label', 'title']) { const v = n.getAttribute?.(a); if (v) { const k = '__a' + a; if (n[k + 't'] !== v) { n[k] = v; const o = trText(v); n[k + 't'] = o; if (o !== v) n.setAttribute(a, o); } } }
+  for (const c of n.childNodes) trNode(c);
+}
+function retranslate(n) { // смена языка: вернуть исходный русский и перевести заново
+  if (n.nodeType === 3) { if (n.__ru !== undefined && n.__tr === n.nodeValue) n.nodeValue = n.__ru; n.__tr = undefined; return trNode(n); }
+  if (n.nodeType !== 1) return;
+  for (const a of ['placeholder', 'aria-label', 'title']) { const k = '__a' + a; if (n[k] !== undefined && n[k + 't'] === n.getAttribute(a)) n.setAttribute(a, n[k]); n[k + 't'] = undefined; }
+  for (const c of n.childNodes) retranslate(c);
+}
+const trObs = new MutationObserver(ms => { if ((GX.lang || 'ru') === 'ru') return; for (const m of ms) { if (m.type === 'characterData') trNode(m.target); else m.addedNodes.forEach(trNode); } });
+trObs.observe(document.body, { subtree: true, childList: true, characterData: true });
+function setLang(l) {
+  GX.lang = l; saveGfx(); document.documentElement.lang = l;
+  const li = LI[l];
+  for (const k in T) { if (T[k].ru === undefined) T[k].ru = T[k].name; const h = I18.get(T[k].ru); T[k].name = l === 'ru' || !h ? T[k].ru : h[li]; }
+  retranslate(document.body); renderCards(); makeThumbs && 0;
+  if (!$('#gset').hidden) renderGSet(); if (!$('#city').hidden) renderCity(); updStats();
 }
 
 // ---------- цикл
@@ -3709,14 +3940,14 @@ function frame() {
   const dt = Math.min(clock.getDelta(), .1);
   const now = performance.now();
   if (G.speed) {
-    G.hour += dt * G.speed / 2.5;
-    acc += dt * G.speed / 2.5;
+    G.hour += dt * G.speed / gx('dl', 2.5);
+    acc += dt * G.speed / gx('dl', 2.5);
     while (acc >= 1) { acc -= 1; simHour(); }
     if (G.hour >= 24) { G.hour -= 24; newDay(); }
   }
   updBuild(dt, now); windU.value = now / 1000;
   setLight(G.alwaysDay ? 13 : G.hour);
-  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updTrain(dt); updShips(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now); updIsle(dt, now);
+  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updTrain(dt); updShips(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now); updIsle(dt, now); updEvents(dt);
   const t = controls.target; t.x = clamp(t.x, -HALF - 4, HALF + 4); t.z = clamp(t.z, -HALF - 4, HALF + 4);
   if (ride) updRide(); else if (!orbit) controls.update();
   updDisaster(dt); updSound(dt);
@@ -3730,18 +3961,22 @@ function frame() {
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.fov = coarse && innerWidth < innerHeight ? 50 : 38; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); buildComposer(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 addEventListener('pagehide', save);
-function sfx() { beep(); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} }
+function sfx() { beep(); if (gx('vib', 1) && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} }
 
 // ---------- старт
 makeThumbs();
 if (!load()) { G.isl = { sz: 1, f: 0, beach: 1, bay: 0, ore: 0, islets: 1 }; G.biome = 'mid'; G.relief = 'hills'; NS = ISO.ns; freshWorld(); worldVisuals(); afterWorldChange(); coastPoints(); simHour(true); showStart(false); }
 else { afterWorldChange(); coastPoints(); simHour(true); G.hap = clamp(G.hap, 0, 100); showStart(true); }
-updFF(); $('#optAutoEl').checked = !!G.autoEl;
+updFF(); $('#optAutoEl').checked = !!G.autoEl; applyGSet(); updUndoUI();
+$('#gsetB').onclick = openGSet;
+document.querySelectorAll('#stLang button').forEach(b => b.onclick = () => { setLang(b.dataset.lang); document.querySelectorAll('#stLang button').forEach(x => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('#stLang button').forEach(x => x.classList.toggle('on', x.dataset.lang === (GX.lang || 'ru')));
+if ((GX.lang || 'ru') !== 'ru') setLang(GX.lang);
 applyQuality(); updQUI();
 $('#optSand').checked = G.sandbox; $('#optDay').checked = G.alwaysDay; $('#optSnd').checked = GX.snd !== false; $('#optMus').checked = !!GX.mus; $('#optDis').checked = G.disasters !== false; $('#optSeason').checked = G.seasons !== false; $('#optWeather').checked = G.weatherOn !== false; $('#optConfirm').checked = G.confirm; updReqUI();
 renderCards(); setTool(null); updStats();
 $('#loading').remove();
-setInterval(save, 15000);
+setInterval(() => { const a = gx('as', 15); if (!a) return; asC += 15; if (asC >= a) { asC = 0; save(); } }, 15000);
 frame();
 }
 </script>
