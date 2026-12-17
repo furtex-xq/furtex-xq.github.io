@@ -2455,7 +2455,7 @@ function updSky(a, el, day, high, col) {
   const md = new THREE.Vector3(-Math.cos(a), Math.max(-el, -.2) + .25, -.45).normalize();
   moon.position.copy(camera.position).addScaledVector(md, 280); moon.material.opacity = THREE.MathUtils.smoothstep(nightF, .3, .8);
   cloudMat.color.copy(col).lerp(new THREE.Color('#ffffff'), .3 + .6 * high); cloudMat.opacity = .45 + .4 * day;
-  const fk = Math.max(1, N / 40); scene.fog.near = (50 + 20 * day) * fk; scene.fog.far = (140 + 60 * day) * fk;
+  const fk = Math.max(1, N / 40); scene.fog.near = (50 + 20 * day) * fk; scene.fog.far = (140 + 60 * day) * fk; applyFog();
   if (bloom) bloom.strength = .18 + nightF * .75;
   if (grade) { grade.uniforms.tint.value.setRGB(1 + .06 * (1 - high) * day, 1, 1 + .1 * nightF); grade.uniforms.sat.value = 1.06 + .06 * high; grade.uniforms.tilt.value = GX.tilt ? 1 : 0; }
 }
@@ -2463,6 +2463,7 @@ function renderFrame(dt, now) {
   waterU.value += dt * (1 - SU.uSnow.value * .9); waterNorm.offset.x += dt * .02; waterNorm.offset.y += dt * .007;
   for (const c of clouds.children) { c.position.x += dt * 1.2; if (c.position.x > 120) c.position.x = -120; }
   updCam(now); updSel(now); updFloats(now);
+  renderRefl();
   if (composer) {
     if (aoPass && depthRT) { scene.overrideMaterial = basicOverride; sky.visible = false; stars.visible = false; renderer.setRenderTarget(depthRT); renderer.render(scene, camera); renderer.setRenderTarget(null); scene.overrideMaterial = null; sky.visible = true; stars.visible = true;
       aoPass.uniforms.res.value.set(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()); aoPass.uniforms.ps.value = innerHeight * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)); }
@@ -3084,7 +3085,7 @@ function updDisaster(dt) {
 function histDay() { G.hist = G.hist || { p: [], m: [], h: [] }; const H = G.hist; H.p.push(Math.round(G.pop)); H.m.push(Math.round(G.money)); H.h.push(Math.round(G.hap)); for (const k in H) if (H[k].length > 120) H[k].shift(); }
 function drawChart(cv, a, col, unit) {
   const g = cv.getContext('2d'), w = cv.width = cv.clientWidth * 2, h = cv.height = 140; g.clearRect(0, 0, w, h);
-  if (!a || a.length < 2) { g.fillStyle = '#888'; g.font = '24px sans-serif'; g.fillText('Данные появятся через пару дней', 10, 70); return; }
+  if (!a || a.length < 2) { g.fillStyle = '#888'; g.font = '24px sans-serif'; g.fillText(trText('Данные появятся через пару дней'), 10, 70); return; }
   const mn = Math.min(...a, 0), mx = Math.max(...a, 1), y = v => h - 18 - (v - mn) / (mx - mn || 1) * (h - 36);
   g.strokeStyle = 'rgba(128,128,128,.3)'; g.beginPath(); g.moveTo(0, y(0)); g.lineTo(w, y(0)); g.stroke();
   g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); a.forEach((v, n) => { const x = n / (a.length - 1) * (w - 8) + 4; n ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); }); g.stroke();
@@ -3237,11 +3238,11 @@ function oceanHeights() {
 }
 const OU = { uT: { value: 0 }, uTL: { value: 70 }, uH: { value: htTex }, uN: { value: waterNorm }, uSunDir: skyU.sunDir, uSunCol: skyU.sunCol, uTop: skyU.top, uHor: skyU.hor, uLight: { value: 1 }, uRain: { value: 0 }, uIce: { value: 0 },
   uDeep: { value: new THREE.Color('#0f4a63') }, uShal: { value: new THREE.Color('#4fa9a6') }, uFogC: { value: new THREE.Color() }, uFogN: { value: 50 }, uFogF: { value: 150 }, uQ: { value: 2 } };
-const oceanVS = `uniform float uT; varying vec3 vW; varying float vFD;
+const oceanVS = `uniform float uT; uniform mat4 uTM; varying vec3 vW; varying float vFD; varying vec4 vRef;
   void main(){ vec4 w = modelMatrix * vec4(position, 1.); w.y += (sin(w.x * .55 + uT * 1.1) + sin(w.z * .47 - uT * .9)) * .01;
-    vW = w.xyz; vec4 mv = viewMatrix * w; vFD = -mv.z; gl_Position = projectionMatrix * mv; }`;
-const oceanFS = `uniform float uT, uTL, uLight, uRain, uIce, uFogN, uFogF, uLevel, uQ, uMinD; uniform vec3 uSunDir, uSunCol, uTop, uHor, uDeep, uShal, uFogC; uniform sampler2D uH, uN;
-  varying vec3 vW; varying float vFD;
+    vW = w.xyz; vRef = uTM * vec4(w.xyz, 1.); vec4 mv = viewMatrix * w; vFD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const oceanFS = `uniform float uT, uTL, uLight, uRain, uIce, uFogN, uFogF, uLevel, uQ, uMinD; uniform vec3 uSunDir, uSunCol, uTop, uHor, uDeep, uShal, uFogC; uniform sampler2D uH, uN, uRef; uniform float uRefOn;
+  varying vec3 vW; varying float vFD; varying vec4 vRef;
   vec2 wv(vec2 p, vec2 d, float f, float a, float s){ return d * (a * f * cos(dot(p, d) * f + uT * s)); }
   void main(){
     vec2 p = vW.xz;
@@ -3256,6 +3257,7 @@ const oceanFS = `uniform float uT, uTL, uLight, uRain, uIce, uFogN, uFogF, uLeve
     float fr = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.);
     vec3 Rf = reflect(-V, N); Rf.y = abs(Rf.y);
     vec3 skyc = mix(uHor, uTop, smoothstep(0., .5, Rf.y));
+    if (uRefOn > 0.) { vec2 ruv = vRef.xy / vRef.w + N.xz * .035; vec3 rc = texture2D(uRef, clamp(ruv, .001, .999)).rgb; skyc = mix(skyc, rc, uRefOn); }
     vec3 wc = mix(uShal, uDeep, smoothstep(.04, 1.5, depth));
     wc *= .75 + .25 * max(dot(N, normalize(uSunDir)), 0.);
     wc *= uLight;
@@ -3598,7 +3600,7 @@ function gdBind() {
 }
 
 // ---------- еда, товары, господдержка
-const signMat = (txt, bg, fg = '#fff') => new THREE.MeshStandardMaterial({ roughness: .5, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .25, map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = '800 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 2); }) });
+const SIGNS = []; const signMat = (txt, bg, fg = '#fff') => signReg(new THREE.MeshStandardMaterial({ roughness: .5, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .25, map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = '800 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 2); }) }), txt, bg, fg);
 const STORES = {
   shop: { sign: 'ПРОДУКТЫ', bg: '#2e8b57' }, electro: { sign: 'ТЕХНИКА', bg: '#1f5fd0' }, netshop: { sign: 'СВЯЗЬ · Wi‑Fi', bg: '#7a3ad6' },
   clothes: { sign: 'ОДЕЖДА', bg: '#d6337a' }, pharmacy: { sign: '✚ АПТЕКА', bg: '#1f9d55' }, hardware: { sign: 'СТРОЙМАТЕРИАЛЫ', bg: '#e07b16' }, furniture: { sign: 'МЕБЕЛЬ', bg: '#8a5a3a' },
@@ -3991,6 +3993,7 @@ I18F.push(...[["Кафе", "Кафе", "Café", "Kavárna"], ["Пекарня", 
 I18F.push(...[["Камера видеонаблюдения", "Камера відеоспостереження", "CCTV camera", "Bezpečnostní kamera"], ["Нажмите на дорогу, чтобы поставить или убрать камеру. Камера ловит нарушителей ПДД и снижает преступность рядом", "Натисніть на дорогу, щоб поставити або прибрати камеру. Камера ловить порушників ПДР і знижує злочинність поруч", "Tap a road to place or remove a camera. It catches traffic offenders and lowers crime nearby", "Klepněte na silnici a umístěte nebo odstraňte kameru. Kamera chytá přestupce a snižuje kriminalitu v okolí"], ["Камера ставится на дорогу", "Камера ставиться на дорогу", "A camera goes on a road", "Kamera se umisťuje na silnici"], ["Убрать камеру видеонаблюдения?", "Прибрати камеру відеоспостереження?", "Remove the CCTV camera?", "Odstranit bezpečnostní kameru?"], ["Поставить камеру за", "Поставити камеру за", "Place a camera for", "Umístit kameru za"], ["Она штрафует нарушителей и снижает преступность в радиусе 3 клеток.", "Вона штрафує порушників і знижує злочинність у радіусі 3 клітинок.", "It fines offenders and lowers crime within 3 tiles.", "Pokutuje přestupce a snižuje kriminalitu v okruhu 3 polí."], ["Поставить", "Поставити", "Place", "Umístit"], ["Убрать", "Прибрати", "Remove", "Odstranit"], ["Камера", "Камера", "Camera", "Kamera"], ["Штраф 60 ₰ · камера", "Штраф 60 ₰ · камера", "Fine 60 ₰ · camera", "Pokuta 60 ₰ · kamera"], ["ДТП!", "ДТП!", "Crash!", "Nehoda!"], ["ДТП на перекрёстке: водитель проехал на красный", "ДТП на перехресті: водій проїхав на червоне", "Crash at a junction: a driver ran a red light", "Nehoda na křižovatce: řidič projel na červenou"], ["Дороги и ПДД", "Дороги й ПДР", "Roads and traffic rules", "Silnice a pravidla provozu"], ["Камер видеонаблюдения", "Камер відеоспостереження", "CCTV cameras", "Bezpečnostních kamer"], ["Светофоров", "Світлофорів", "Traffic lights", "Semaforů"], ["Нарушений вчера (не поймали)", "Порушень учора (не спіймали)", "Offences yesterday (not caught)", "Přestupků včera (nepolapeno)"], ["Поймано камерами вчера", "Спіймано камерами вчора", "Caught by cameras yesterday", "Zachyceno kamerami včera"], ["Штрафы вчера", "Штрафи вчора", "Fines yesterday", "Pokuty včera"], ["ДТП вчера / всего", "ДТП вчора / усього", "Crashes yesterday / total", "Nehody včera / celkem"], ["Машины выезжают из домов, стоянок и депо и заезжают в здания, куда едут. На перекрёстках без светофора они пропускают тех, кто уже на перекрёстке, на красный стоят. Около 6% водителей лихачат: камеры их штрафуют, а без камер они устраивают ДТП.", "Машини виїжджають з будинків, стоянок і депо та заїжджають у будівлі, куди їдуть. На перехрестях без світлофора вони пропускають тих, хто вже на перехресті, на червоне стоять. Близько 6% водіїв лихачать: камери їх штрафують, а без камер вони влаштовують ДТП.", "Cars leave homes, car parks and depots and drive into the buildings they're heading for. At junctions without lights they let through whoever is already in the junction, and they stop at red. About 6% of drivers speed: cameras fine them, and without cameras they cause crashes.", "Auta vyjíždějí z domů, parkovišť a dep a vjíždějí do budov, kam jedou. Na křižovatkách bez semaforu dávají přednost těm, kdo už jsou na křižovatce, na červenou stojí. Asi 6 % řidičů jezdí bezohledně: kamery je pokutují, bez kamer způsobují nehody."]]);
 I18F.push(...[["Современный небоскрёб", "Сучасний хмарочос", "Modern skyscraper", "Moderní mrakodrap"], ["Улучшений не меньше", "Покращень не менше", "Upgrades at least", "Vylepšení alespoň"], ["Жителей в городе не меньше", "Мешканців у місті не менше", "City population at least", "Obyvatel ve městě alespoň"], ["Есть свет и вода", "Є світло й вода", "Has power and water", "Má elektřinu a vodu"], ["Дом заселён на 85%", "Будинок заселений на 85%", "Home is 85% occupied", "Dům je obsazen z 85 %"], ["Довольство дома не ниже", "Задоволення будинку не нижче", "Home happiness at least", "Spokojenost domu alespoň"], ["Цена земли не ниже", "Ціна землі не нижче", "Land value at least", "Cena pozemku alespoň"], ["Новый уровень:", "Новий рівень:", "New level:", "Nová úroveň:"], ["перестроен по решению мэрии: теперь", "перебудований за рішенням мерії: тепер", "rebuilt by the city: now", "přestavěn radnicí: nyní"], ["вырос сам: теперь", "виріс сам: тепер", "grew by itself: now", "vyrostl sám: nyní"], ["Уровень здания", "Рівень будівлі", "Building level", "Úroveň budovy"], ["Уровень", "Рівень", "Level", "Úroveň"], ["Это высший уровень.", "Це найвищий рівень.", "This is the top level.", "Toto je nejvyšší úroveň."], ["Следующий уровень:", "Наступний рівень:", "Next level:", "Další úroveň:"], ["для роста без мэрии", "для росту без мерії", "for growth without the city", "pro růst bez radnice"], ["Все условия выполнены: инвесторы сами перестроят дом в ближайшие дни.", "Усі умови виконано: інвестори самі перебудують будинок найближчими днями.", "All conditions met: investors will rebuild the home within days.", "Všechny podmínky splněny: investoři dům v nejbližších dnech přestaví sami."], ["Когда выполнены все условия, дом вырастет сам бесплатно. Мэрия может перестроить его раньше за деньги, если выполнены главные условия.", "Коли виконано всі умови, будинок виросте сам безкоштовно. Мерія може перебудувати його раніше за гроші, якщо виконано головні умови.", "When all conditions are met, the home grows by itself for free. The city can rebuild it earlier for money if the main conditions are met.", "Když jsou splněny všechny podmínky, dům vyroste sám zdarma. Radnice ho může přestavět dříve za peníze, pokud jsou splněny hlavní podmínky."], ["Перестроить за", "Перебудувати за", "Rebuild for", "Přestavět za"], ["Рост без мэрии", "Ріст без мерії", "Growth without the city", "Růst bez radnice"], ["Разрешён", "Дозволено", "Allowed", "Povolen"], ["Запрещён", "Заборонено", "Forbidden", "Zakázán"], ["Сначала выполните главные условия", "Спершу виконайте головні умови", "Meet the main conditions first", "Nejprve splňte hlavní podmínky"], ["Перестроить", "Перебудувати", "Rebuild", "Přestavět"], ["Жильцы и улучшения сохранятся.", "Мешканці й покращення збережуться.", "Residents and upgrades are kept.", "Obyvatelé a vylepšení zůstanou."], ["жит.)", "мешк.)", "pop.)", "obyv.)"]]);
 I18F.push(...[["Еда", "Їжа", "Food", "Jídlo"], ["Древесина", "Деревина", "Timber", "Dřevo"], ["Руда и камень", "Руда й камінь", "Ore and stone", "Ruda a kámen"], ["Промтовары", "Промтовари", "Manufactured goods", "Průmyslové zboží"], ["Техника", "Техніка", "Electronics", "Elektronika"], ["Топливо", "Пальне", "Fuel", "Palivo"], ["Северный остров", "Північний острів", "North Island", "Severní ostrov"], ["Рыбаки и лесорубы", "Рибалки й лісоруби", "Fishers and loggers", "Rybáři a dřevorubci"], ["Вулканический остров", "Вулканічний острів", "Volcano Island", "Sopečný ostrov"], ["Шахты и карьеры", "Шахти й кар'єри", "Mines and quarries", "Doly a lomy"], ["Курортный остров", "Курортний острів", "Resort Island", "Rekreační ostrov"], ["Отели и пляжи, много туристов", "Готелі й пляжі, багато туристів", "Hotels and beaches, lots of tourists", "Hotely a pláže, spousta turistů"], ["Промышленный остров", "Промисловий острів", "Industrial Island", "Průmyslový ostrov"], ["Заводы и порт", "Заводи й порт", "Factories and a port", "Továrny a přístav"], ["Острова", "Острови", "Islands", "Ostrovy"], ["Вокруг четыре соседних острова. Корабли возят товары по контрактам: продавайте излишки и покупайте то, чего не хватает. Хорошие отношения дают цены лучше.", "Навколо чотири сусідні острови. Кораблі возять товари за контрактами: продавайте надлишки й купуйте те, чого бракує. Добрі стосунки дають кращі ціни.", "There are four neighbouring islands. Ships carry goods under contracts: sell your surplus and buy what you lack. Good relations give better prices.", "Kolem jsou čtyři sousední ostrovy. Lodě vozí zboží podle smluv: prodávejte přebytky a kupujte, co chybí. Dobré vztahy dávají lepší ceny."], ["Порт:", "Порт:", "Port:", "Přístav:"], ["порт, до 1 000 ед. в день", "порт, до 1 000 од. на день", "port, up to 1 000 units a day", "přístav, až 1 000 jednotek denně"], ["только рыбный причал, до 100 ед. в день", "лише рибний причал, до 100 од. на день", "fishing pier only, up to 100 units a day", "jen rybářské molo, až 100 jednotek denně"], ["нет причала", "немає причалу", "no pier", "žádné molo"], ["Постройте рыбный причал или порт, чтобы торговать.", "Збудуйте рибний причал або порт, щоб торгувати.", "Build a fishing pier or a port to trade.", "Postavte rybářské molo nebo přístav, abyste mohli obchodovat."], ["Выручка вчера", "Виручка вчора", "Revenue yesterday", "Tržby včera"], ["Закупки вчера", "Закупівлі вчора", "Purchases yesterday", "Nákupy včera"], ["Туристы с соседей", "Туристи від сусідів", "Tourists from neighbours", "Turisté od sousedů"], ["Срочные заказы", "Термінові замовлення", "Urgent orders", "Naléhavé objednávky"], ["ед.", "од.", "units", "jedn."], ["Платят", "Платять", "They pay", "Platí"], ["до дня", "до дня", "until day", "do dne"], ["у вас есть", "у вас є", "you have", "máte"], ["Отправить", "Надіслати", "Send", "Odeslat"], ["Контракты", "Контракти", "Contracts", "Smlouvy"], ["Продаём", "Продаємо", "Selling", "Prodáváme"], ["Покупаем", "Купуємо", "Buying", "Kupujeme"], ["ед. в день", "од. на день", "units a day", "jednotek denně"], ["за ед.", "за од.", "per unit", "za jednotku"], ["осталось", "залишилося", "left", "zbývá"], ["дн.", "дн.", "d", "d"], ["недопоставки:", "недопоставки:", "shortfalls:", "nedodávky:"], ["Разорвать", "Розірвати", "Cancel", "Zrušit"], ["Контрактов пока нет.", "Контрактів поки немає.", "No contracts yet.", "Zatím žádné smlouvy."], ["отношения", "стосунки", "relations", "vztahy"], ["Купят у нас", "Куплять у нас", "They buy from us", "Koupí od nás"], ["Продадут нам", "Продадуть нам", "They sell to us", "Prodají nám"], ["у нас есть", "у нас є", "we have", "máme"], ["в день", "на день", "a day", "denně"], ["/день", "/день", "/day", "/den"], ["Нужен рыбный причал или порт", "Потрібен рибний причал або порт", "A fishing pier or port is needed", "Je potřeba rybářské molo nebo přístav"], ["Продавать", "Продавати", "Sell", "Prodávat"], ["Покупать", "Купувати", "Buy", "Kupovat"], ["острову", "острову", "to the island", "ostrovu"], ["дней?", "днів?", "days?", "dní?"], ["Подписать", "Підписати", "Sign", "Podepsat"], ["Подписан контракт с островом", "Підписано контракт з островом", "Contract signed with", "Podepsána smlouva s ostrovem"], ["Разорвать контракт? Отношения с островом ухудшатся.", "Розірвати контракт? Стосунки з островом погіршаться.", "Cancel the contract? Relations with the island will suffer.", "Zrušit smlouvu? Vztahy s ostrovem se zhorší."], ["Не хватает товара", "Бракує товару", "Not enough goods", "Nedostatek zboží"], ["Заказ отправлен:", "Замовлення надіслано:", "Order sent:", "Objednávka odeslána:"], ["Контракт с", "Контракт з", "Contract with", "Smlouva s"], ["завершён", "завершено", "completed", "dokončena"], ["просит срочно", "просить терміново", "urgently asks for", "naléhavě žádá"], ["ед. товара", "од. товару", "units of", "jednotek zboží"], ["по двойной цене", "за подвійною ціною", "at double price", "za dvojnásobnou cenu"], ["Визит президента", "Візит президента", "President's visit", "Návštěva prezidenta"], ["Через пару дней город посетит президент страны. Как подготовиться?", "За кілька днів місто відвідає президент країни. Як підготуватися?", "In a couple of days the country's president will visit. How do we prepare?", "Za pár dní město navštíví prezident země. Jak se připravit?"], ["Навести порядок (2 000 ₰)", "Навести лад (2 000 ₰)", "Tidy up the city (2 000 ₰)", "Uklidit město (2 000 ₰)"], ["Встретить как обычно", "Зустріти як завжди", "Welcome as usual", "Přivítat jako obvykle"], ["Президент доволен городом и выделил грант 6 000 ₰", "Президент задоволений містом і виділив грант 6 000 ₰", "The president liked the city and gave a 6 000 ₰ grant", "Prezident je spokojen a udělil grant 6 000 ₰"], ["Президент раскритиковал город", "Президент розкритикував місто", "The president criticised the city", "Prezident město zkritizoval"], ["Визит прошёл спокойно", "Візит минув спокійно", "The visit went smoothly", "Návštěva proběhla klidně"], ["Экономический кризис", "Економічна криза", "Economic crisis", "Hospodářská krize"], ["На материке кризис: бизнес теряет заказы, люди боятся за работу.", "На материку криза: бізнес втрачає замовлення, люди бояться за роботу.", "Crisis on the mainland: businesses lose orders, people fear for their jobs.", "Na pevnině je krize: podniky ztrácejí zakázky, lidé se bojí o práci."], ["Экономить: урезать расходы", "Економити: урізати витрати", "Save: cut spending", "Šetřit: snížit výdaje"], ["Поддержать бизнес (3 000 ₰)", "Підтримати бізнес (3 000 ₰)", "Support businesses (3 000 ₰)", "Podpořit podniky (3 000 ₰)"], ["Ничего не делать", "Нічого не робити", "Do nothing", "Nic nedělat"], ["Мэрия урезала расходы на время кризиса", "Мерія урізала витрати на час кризи", "The city cut spending during the crisis", "Radnice během krize snížila výdaje"], ["Мэрия поддержала бизнес во время кризиса", "Мерія підтримала бізнес під час кризи", "The city supported businesses during the crisis", "Radnice během krize podpořila podniky"], ["Кризис ударил по малому бизнесу", "Криза вдарила по малому бізнесу", "The crisis hit small businesses", "Krize zasáhla malé podniky"], ["Эпидемия гриппа", "Епідемія грипу", "Flu epidemic", "Chřipková epidemie"], ["В городе вспышка гриппа, поликлиники переполнены.", "У місті спалах грипу, поліклініки переповнені.", "A flu outbreak has hit the city, clinics are overcrowded.", "Ve městě propukla chřipka, polikliniky jsou přeplněné."], ["Карантин на 3 дня", "Карантин на 3 дні", "3-day quarantine", "Karanténa na 3 dny"], ["Бесплатные прививки (1 500 ₰)", "Безкоштовні щеплення (1 500 ₰)", "Free vaccinations (1 500 ₰)", "Očkování zdarma (1 500 ₰)"], ["В городе карантин, эпидемия под контролем", "У місті карантин, епідемія під контролем", "Quarantine in the city, the epidemic is under control", "Ve městě je karanténa, epidemie je pod kontrolou"], ["Жителям сделали бесплатные прививки", "Мешканцям зробили безкоштовні щеплення", "Residents got free vaccinations", "Obyvatelé dostali očkování zdarma"], ["Эпидемия гриппа охватила город", "Епідемія грипу охопила місто", "The flu epidemic spread across the city", "Chřipková epidemie zasáhla město"], ["Предвыборные дебаты", "Передвиборчі дебати", "Election debate", "Předvolební debata"], ["Скоро выборы. На дебатах вас спрашивают, что главное для города.", "Незабаром вибори. На дебатах вас питають, що головне для міста.", "Elections are coming. At the debate you're asked what matters most for the city.", "Blíží se volby. V debatě se vás ptají, co je pro město nejdůležitější."], ["Снизить налоги", "Знизити податки", "Lower taxes", "Snížit daně"], ["Больше парков и школ", "Більше парків і шкіл", "More parks and schools", "Více parků a škol"], ["Новые рабочие места", "Нові робочі місця", "New jobs", "Nová pracovní místa"], ["Мэр пообещал снизить налоги", "Мер пообіцяв знизити податки", "The mayor promised lower taxes", "Starosta slíbil snížit daně"], ["Мэр пообещал больше парков и школ", "Мер пообіцяв більше парків і шкіл", "The mayor promised more parks and schools", "Starosta slíbil více parků a škol"], ["Мэр пообещал новые рабочие места", "Мер пообіцяв нові робочі місця", "The mayor promised new jobs", "Starosta slíbil nová pracovní místa"], ["Городской фестиваль", "Міський фестиваль", "City festival", "Městský festival"], ["Жители предлагают устроить фестиваль на выходных.", "Мешканці пропонують влаштувати фестиваль на вихідних.", "Residents suggest holding a festival at the weekend.", "Obyvatelé navrhují uspořádat o víkendu festival."], ["Устроить (1 200 ₰)", "Влаштувати (1 200 ₰)", "Hold it (1 200 ₰)", "Uspořádat (1 200 ₰)"], ["Не в этот раз", "Не цього разу", "Not this time", "Tentokrát ne"], ["Фестиваль удался, приехали туристы", "Фестиваль вдався, приїхали туристи", "The festival was a success, tourists came", "Festival se vydařil, přijeli turisté"], ["Инвестор хочет построить завод", "Інвестор хоче збудувати завод", "An investor wants to build a factory", "Investor chce postavit továrnu"], ["Крупная компания готова вложиться в город, но завод будет дымить.", "Велика компанія готова вкласти гроші в місто, але завод димітиме.", "A large company is ready to invest, but the factory will smoke.", "Velká firma chce investovat do města, ale továrna bude kouřit."], ["Согласиться", "Погодитися", "Agree", "Souhlasit"], ["Только экологичное производство", "Лише екологічне виробництво", "Clean production only", "Jen ekologická výroba"], ["Отказать", "Відмовити", "Refuse", "Odmítnout"], ["Инвестор вложил в город 4 000 ₰", "Інвестор вклав у місто 4 000 ₰", "The investor put 4 000 ₰ into the city", "Investor vložil do města 4 000 ₰"], ["Инвестор построит экологичный цех", "Інвестор збудує екологічний цех", "The investor will build a clean workshop", "Investor postaví ekologickou dílnu"], ["Надвигается шторм", "Насувається шторм", "A storm is coming", "Blíží se bouře"], ["Синоптики обещают сильный шторм через день.", "Синоптики обіцяють сильний шторм за день.", "Forecasters expect a strong storm tomorrow.", "Meteorologové hlásí silnou bouři za den."], ["Подготовиться (800 ₰)", "Підготуватися (800 ₰)", "Prepare (800 ₰)", "Připravit se (800 ₰)"], ["Рискнуть", "Ризикнути", "Take the risk", "Riskovat"], ["Город подготовился, шторм прошёл без последствий", "Місто підготувалося, шторм минув без наслідків", "The city was ready, the storm caused no damage", "Město bylo připraveno, bouře nenapáchala škody"], ["Шторм повредил дороги", "Шторм пошкодив дороги", "The storm damaged roads", "Bouře poškodila silnice"], ["Шторм прошёл стороной", "Шторм пройшов стороною", "The storm passed by", "Bouře se vyhnula"], ["Транспортники бастуют", "Транспортники страйкують", "Transport workers on strike", "Dopraváci stávkují"], ["Водители автобусов требуют прибавки.", "Водії автобусів вимагають підвищення.", "Bus drivers demand a raise.", "Řidiči autobusů žádají přidat."], ["Поднять зарплаты (1 000 ₰)", "Підняти зарплати (1 000 ₰)", "Raise wages (1 000 ₰)", "Zvýšit mzdy (1 000 ₰)"], ["Водителям подняли зарплаты", "Водіям підняли зарплати", "Drivers got a raise", "Řidičům zvýšili mzdy"], ["Автобусы не ходят, в городе пробки", "Автобуси не ходять, у місті затори", "Buses aren't running, the city is jammed", "Autobusy nejezdí, ve městě jsou zácpy"], ["Выбрать", "Вибрати", "Choose", "Vybrat"], ["1 000 жителей", "1 000 мешканців", "1 000 residents", "1 000 obyvatel"], ["Наберите 1 000 жителей как можно быстрее", "Наберіть 1 000 мешканців якнайшвидше", "Reach 1 000 residents as fast as possible", "Dosáhněte 1 000 obyvatel co nejrychleji"], ["Счастливый город", "Щасливе місто", "Happy city", "Šťastné město"], ["Довольство 80% при 300+ жителях", "Задоволення 80% при 300+ мешканцях", "80% happiness with 300+ residents", "Spokojenost 80 % při 300+ obyvatelích"], ["Богатая казна", "Багата скарбниця", "Rich treasury", "Bohatá pokladna"], ["Накопите 50 000 ₰ в казне", "Накопичте 50 000 ₰ у скарбниці", "Save 50 000 ₰ in the treasury", "Našetřete 50 000 ₰ v pokladně"], ["Город бизнеса", "Місто бізнесу", "Business city", "Město podnikání"], ["10 работающих бизнесов жителей", "10 працюючих бізнесів мешканців", "10 running resident businesses", "10 fungujících podniků obyvatel"], ["Первый небоскрёб", "Перший хмарочос", "First skyscraper", "První mrakodrap"], ["Вырастите дом до современного небоскрёба", "Виростіть будинок до сучасного хмарочоса", "Grow a home into a modern skyscraper", "Nechte dům vyrůst v moderní mrakodrap"], ["Торговая держава", "Торгова держава", "Trading power", "Obchodní velmoc"], ["3 контракта с островами одновременно", "3 контракти з островами одночасно", "3 island contracts at once", "3 smlouvy s ostrovy současně"], ["Испытания на время", "Випробування на час", "Timed challenges", "Výzvy na čas"], ["Выберите цель: время пойдёт с сегодняшнего дня. Лучшие результаты сохраняются в таблице рекордов на этом устройстве.", "Оберіть ціль: час піде від сьогоднішнього дня. Найкращі результати зберігаються в таблиці рекордів на цьому пристрої.", "Pick a goal: the clock starts today. Best results are kept in the records table on this device.", "Vyberte cíl: čas běží od dneška. Nejlepší výsledky se ukládají do tabulky rekordů na tomto zařízení."], ["рекорд:", "рекорд:", "record:", "rekord:"], ["нет", "немає", "none", "žádný"], ["Начать", "Почати", "Start", "Začít"], ["Пройдено за", "Пройдено за", "Completed in", "Splněno za"], ["Идёт день", "Триває день", "Day", "Den"], ["Начать испытание", "Почати випробування", "Start the challenge", "Začít výzvu"], ["Время пойдёт с сегодняшнего дня.", "Час піде від сьогоднішнього дня.", "The clock starts today.", "Čas běží od dneška."], ["Испытание", "Випробування", "Challenge", "Výzva"], ["пройдено за", "пройдено за", "completed in", "splněna za"], ["Новый рекорд!", "Новий рекорд!", "New record!", "Nový rekord!"], ["Рекорд:", "Рекорд:", "Record:", "Rekord:"]]);
+I18F.push(...[["Внутри", "Всередині", "Inside", "Uvnitř"], ["Как устроено здание внутри. Переключайте этажи стрелками.", "Як влаштована будівля всередині. Перемикайте поверхи стрілками.", "What the building looks like inside. Switch floors with the arrows.", "Jak budova vypadá uvnitř. Patra přepínejte šipkami."], ["Этаж", "Поверх", "Floor", "Patro"], ["свободно", "вільно", "vacant", "volno"], ["чел.", "осіб", "people", "lidí"], ["Данные появятся через пару дней", "Дані з'являться за кілька днів", "Data will appear in a couple of days", "Data se objeví za pár dní"]]);
 I18F.push(['Название сохранения', 'Назва збереження', 'Save name', 'Název uložení'], ['Мой город', 'Моє місто', 'My city', 'Moje město']);
 for (const [ru, uk, en, cs] of I18F) if (!I18.has(ru)) I18.set(ru, [uk, en, cs]);
 const lc1 = x => x.charAt(0).toLowerCase() + x.slice(1);
@@ -5125,6 +5128,135 @@ renderCity = function () {
     b.querySelectorAll('[data-tr]').forEach(x => x.onclick = () => ask(`Начать испытание «${TRIALS.find(q => q.id === x.dataset.tr).n}»? Время пойдёт с сегодняшнего дня.`, 'Начать', () => { G.trial = { id: x.dataset.tr, d0: G.day, done: 0 }; renderCity(); save(); }));
   }
 };
+
+// ---------- вывески на выбранном языке
+const SIGNTR = {
+  'ПРОДУКТЫ': ['ПРОДУКТИ', 'GROCERIES', 'POTRAVINY'], 'ТЕХНИКА': ['ТЕХНІКА', 'ELECTRONICS', 'ELEKTRO'], 'ОДЕЖДА': ['ОДЯГ', 'CLOTHES', 'OBLEČENÍ'],
+  'МЕБЕЛЬ': ['МЕБЛІ', 'FURNITURE', 'NÁBYTEK'], 'СТРОЙМАТЕРИАЛЫ': ['БУДМАТЕРІАЛИ', 'BUILDING SUPPLY', 'STAVEBNINY'], '✚ АПТЕКА': ['✚ АПТЕКА', '✚ PHARMACY', '✚ LÉKÁRNA'],
+  'СВЯЗЬ · Wi‑Fi': ["ЗВ'ЯЗОК · Wi‑Fi", 'MOBILE · Wi‑Fi', 'MOBIL · Wi‑Fi'], 'РЫНОК': ['РИНОК', 'MARKET', 'TRŽIŠTĚ'], 'СКЛАД ПРОДУКТОВ': ['СКЛАД ПРОДУКТІВ', 'FOOD WAREHOUSE', 'SKLAD POTRAVIN'],
+  'ПИЩЕКОМБИНАТ': ['ХАРЧОКОМБІНАТ', 'FOOD PLANT', 'POTRAVINÁŘSKÝ ZÁVOD'], 'ПОЧТА': ['ПОШТА', 'POST', 'POŠTA'],
+};
+function signText(t) { const l = GX.lang || 'ru'; if (l === 'ru' || !SIGNTR[t]) return t; return SIGNTR[t][{ uk: 0, en: 1, cs: 2 }[l]] ?? t; }
+function signRedraw() {
+  for (const [m, txt, bg, fg] of SIGNS) {
+    const c = m.map?.image; if (!c?.getContext) continue; const g = c.getContext('2d'), w = c.width, h = c.height, s = signText(txt);
+    g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; let fs = Math.round(h * .53); g.font = `800 ${fs}px system-ui, sans-serif`;
+    while (g.measureText(s).width > w * .92 && fs > 10) { fs--; g.font = `800 ${fs}px system-ui, sans-serif`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, w / 2, h / 2 + 2); m.map.needsUpdate = true;
+  }
+}
+if (MAT.signPost) SIGNS.push([MAT.signPost, 'ПОЧТА', '#2a62c8', '#fff']);
+const setLangG = setLang;
+setLang = function (l) { setLangG(l); try { signRedraw(); } catch (e) { console.warn(e); } };
+
+// ---------- утренний туман
+function morningFog() {
+  if (!G.seasons && G.seasons !== undefined) return 0;
+  const h = G.hour ?? 12, s = season(), base = s === 1 ? .45 : s === 3 ? .7 : 1;
+  const k = h > 4.5 && h < 9.5 ? Math.sin((h - 4.5) / 5 * Math.PI) : 0;
+  return clamp(k * base * (1 - (WF.rain || 0) * .3) * (G.fogDay === G.day ? 1 : .35), 0, 1);
+}
+const fogWhite = new THREE.Color('#dfe6ec');
+function applyFog() {
+  const f = morningFog(); if (f <= .01) return;
+  scene.fog.near *= 1 - .85 * f; scene.fog.far *= 1 - .7 * f; scene.fog.color.lerp(fogWhite, .55 * f);
+}
+
+// ---------- отражения в воде (высокая графика)
+const reflRT = new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType });
+const reflCam = new THREE.PerspectiveCamera(), reflTM = new THREE.Matrix4(), reflClip = [new THREE.Plane(new THREE.Vector3(0, 1, 0), .14)];
+const _rfv = new THREE.Vector3(), _rfn = new THREE.Vector3(0, 1, 0), _rfp = new THREE.Vector3(0, -.14, 0), _rfm = new THREE.Matrix4(), _rfl = new THREE.Vector3(), _rft = new THREE.Vector3();
+let reflFrame = 0;
+function renderRefl() {
+  const on = GX.q >= 2 && gx('refl', 1); oceanMat.uniforms.uRefOn.value = on ? .75 : 0; if (!on) return;
+  if ((reflFrame++ & 1) === 1) return;
+  const w = Math.max(64, Math.round(innerWidth * renderer.getPixelRatio() / 3)), h = Math.max(64, Math.round(innerHeight * renderer.getPixelRatio() / 3));
+  if (reflRT.width !== w || reflRT.height !== h) reflRT.setSize(w, h);
+  _rfv.copy(_rfp).sub(camera.position); if (_rfv.dot(_rfn) > 0) return;
+  _rfv.reflect(_rfn).negate().add(_rfp);
+  _rfm.extractRotation(camera.matrixWorld); _rfl.set(0, 0, -1).applyMatrix4(_rfm).add(camera.position);
+  _rft.copy(_rfp).sub(_rfl).reflect(_rfn).negate().add(_rfp);
+  reflCam.position.copy(_rfv); reflCam.up.set(0, 1, 0).applyMatrix4(_rfm).reflect(_rfn); reflCam.lookAt(_rft);
+  reflCam.near = camera.near; reflCam.far = camera.far; reflCam.fov = camera.fov; reflCam.aspect = camera.aspect; reflCam.updateMatrixWorld(); reflCam.projectionMatrix.copy(camera.projectionMatrix);
+  reflTM.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse);
+  OU.uTM.value.copy(reflTM);
+  const sa = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; oceanMat.visible = false; lakeMat.visible = false;
+  const fg = scene.fog; renderer.clippingPlanes = reflClip; renderer.setRenderTarget(reflRT); renderer.clear(); renderer.render(scene, reflCam);
+  renderer.setRenderTarget(null); renderer.clippingPlanes = []; oceanMat.visible = true; lakeMat.visible = true; renderer.shadowMap.autoUpdate = sa; scene.fog = fg;
+}
+
+// ---------- звуки районов
+let dsnd = null, clankT = 1, beatT = .5;
+function dsInit() {
+  if (dsnd || !AC) return;
+  const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); let b = 0; for (let q = 0; q < d.length; q++) { b = (b + (Math.random() * 2 - 1) * .1) * .98; d[q] = b * 3; }
+  const mk = (type, f, q) => { const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = AC.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(master); s.start(); return g; };
+  dsnd = { ind: mk('lowpass', 140, 1.2), traf: mk('bandpass', 700, .6), sea: mk('lowpass', 480, .5), near: {} };
+}
+let dsT = 0;
+function dsNear() { // что вокруг точки, куда смотрит камера
+  const ci = Math.round(controls.target.x + (N - 1) / 2), cj = Math.round(controls.target.z + (N - 1) / 2), R0 = 7, n = { ind: 0, club: 0, park: 0, sea: 0, cars: 0, home: 0 };
+  for (const b of blds) { if (b.born !== -1 || b.burnt || Math.abs(b.i - ci) > R0 || Math.abs(b.j - cj) > R0) continue; const t = T[b.type]; if (JOBC[b.type] === 'ind' || t.dirty || b.type === 'power') n.ind++; if (b.type === 'club' || b.type === 'stadium') n.club++; if (t.svc === 'park' || b.type === 'bigpark') n.park++; if (t.pop) n.home++; }
+  for (let a = -R0; a <= R0; a += 2) for (let c = -R0; c <= R0; c += 2) { const x = cell(ci + a, cj + c); if (!x || x.sea) n.sea++; else if (x.tree) n.park += .15; }
+  for (const c of cars) if (Math.abs(c.px - controls.target.x) < R0 && Math.abs(c.pz - controls.target.z) < R0) n.cars++;
+  return n;
+}
+const updSoundG = updSound;
+updSound = function (dt) {
+  updSoundG(dt); if (!AC) return; dsInit(); if (!dsnd) return;
+  const on = GX.snd !== false, zoom = clamp(1 - camera.position.distanceTo(controls.target) / 45, 0, 1);
+  if ((dsT -= dt) < 0) { dsT = .5; dsnd.near = dsNear(); }
+  const n = dsnd.near, k = on ? zoom : 0;
+  dsnd.ind.gain.value = clamp(n.ind * .05, 0, .2) * k;
+  dsnd.traf.gain.value = clamp(n.cars * .012, 0, .16) * k;
+  dsnd.sea.gain.value = clamp(n.sea / 40, 0, 1) * (.06 + .05 * Math.sin(performance.now() / 1300)) * k;
+  if (k > .1 && n.ind && (clankT -= dt) < 0) { clankT = .7 + Math.random() * 1.6; const t = AC.currentTime; tone(110 + Math.random() * 60, t, .12, 'square', .02 * k); }
+  if (k > .1 && n.club && nightF > .5 && (beatT -= dt) < 0) { beatT = .48; const t = AC.currentTime; tone(58, t, .18, 'sine', .09 * k, 40); }
+  if (k > .1 && n.park > 1 && nightF < .5 && Math.random() < dt * .6 * Math.min(3, n.park)) { const t = AC.currentTime, f = 2800 + Math.random() * 1200; tone(f, t, .07, 'sine', .02 * k, f * 1.3); }
+};
+
+// ---------- «Внутри»: план этажа здания
+function inHTML(b) { return `<p>Как устроено здание внутри. Переключайте этажи стрелками.</p><div class="row"><button class="btn" id="inPrev">◀</button><b id="inFl" style="align-self:center"></b><button class="btn" id="inNext">▶</button></div><canvas id="inCv" width="640" height="420" style="width:100%;border-radius:12px;background:#f3efe6"></canvas>`; }
+function inDraw(b, fl) {
+  const cv = $('#inCv'); if (!cv) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, t = T[b.type], F = Math.max(1, FLOORS[b.type] || 1);
+  let sd = b.id * 131 + fl * 977; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  $('#inFl').textContent = `Этаж ${fl + 1} из ${F}`;
+  g.fillStyle = '#f3efe6'; g.fillRect(0, 0, W, H); g.strokeStyle = '#3a3a3a'; g.lineWidth = 6; g.strokeRect(10, 10, W - 20, H - 20);
+  const em = (e, x, y, s = 30) => { g.font = `${s}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, x, y); };
+  if (t.pop) {
+    const apts = clamp(Math.round(capOf(b) / F / 2.6), 1, 6), cols = apts > 3 ? 3 : apts, rows = Math.ceil(apts / cols), aw = (W - 20) / cols, ah = (H - 80) / rows;
+    g.fillStyle = '#d8d2c4'; g.fillRect(10, H - 70, W - 20, 60); em(fl ? '🪜' : '🚪', W / 2, H - 40, 34); if (F > 4) em('🛗', W / 2 + 60, H - 40, 30);
+    const ppl = residents(b), pal = ['#f6e7c8', '#e3efe0', '#e7e3f3', '#f3e1e1', '#e1edf3', '#f3f0d8'];
+    for (let a = 0; a < apts; a++) {
+      const x = 10 + (a % cols) * aw, y = 10 + Math.floor(a / cols) * ah; g.fillStyle = pal[(a + fl) % pal.length]; g.fillRect(x + 3, y + 3, aw - 6, ah - 6); g.lineWidth = 3; g.strokeRect(x + 3, y + 3, aw - 6, ah - 6);
+      g.beginPath(); g.moveTo(x + aw * .55, y + 3); g.lineTo(x + aw * .55, y + ah - 3); g.stroke();
+      const fur = ['🛏', '🛋', '📺', '🍳', '🛁', '🪴', '🧸', '💻', '📚', '🎸'];
+      em('🛏', x + aw * .27, y + ah * .3); em(r() < .5 ? '🧸' : '🪴', x + aw * .27, y + ah * .7, 24); em('🛋', x + aw * .78, y + ah * .3); em(fur[3 + Math.floor(r() * 7)], x + aw * .78, y + ah * .7, 26);
+      const p = ppl[(a + fl) % Math.max(1, ppl.length)]; if (p && b.pop > a * F) { g.font = '600 15px system-ui, sans-serif'; g.fillStyle = '#333'; g.fillText(trText(p.nm.split(' ')[0]), x + aw * .5, y + ah - 16); }
+      else { g.font = '600 15px system-ui, sans-serif'; g.fillStyle = '#888'; g.fillText(trText('свободно'), x + aw * .5, y + ah - 16); }
+    }
+  } else {
+    const kind = JOBC[b.type] || 'com', n = clamp(Math.round((b.staff ?? b.jcap ?? 10) / F / 2), 2, 18), icon = kind === 'off' ? ['💻', '🖨', '☕'] : kind === 'ind' ? (FPROD[b.type] ? ['🧺', '🚜', '📦'] : ['⚙', '🏭', '📦']) : ['🛒', '🧾', '📦'];
+    for (let q = 0; q < n; q++) { const cx = 70 + (q % 6) * 95, cy = 60 + Math.floor(q / 6) * 110; g.fillStyle = '#d9d2c0'; g.fillRect(cx - 40, cy - 28, 80, 56); em(icon[q % 3], cx, cy - 4); em('🧑', cx + 26, cy + 18, 20); }
+    g.font = '600 18px system-ui, sans-serif'; g.fillStyle = '#333'; g.textAlign = 'left'; g.fillText(`${T[b.type].name}: ${fmt(Math.round(b.staff ?? 0))} ${trText('чел.')}`, 20, H - 24);
+  }
+}
+let inFloor = 0;
+const renderInfoG = renderInfo;
+renderInfo = function () {
+  const b = infoB; if (!b) return; const t = T[b.type];
+  if (infoTab === 'in' && !(t.pop || t.jobs)) infoTab = 'ov';
+  renderInfoG(); const el = $('#info'), tabs = el.querySelector('.itabs');
+  if ((t.pop || t.jobs) && tabs && b.born === -1 && !b.burnt) { tabs.insertAdjacentHTML('beforeend', `<button data-t="in" class="${infoTab === 'in' ? 'on' : ''}">Внутри</button>`); tabs.querySelector('[data-t=in]').onclick = () => { infoTab = 'in'; inFloor = 0; renderInfo(); }; }
+  if (infoTab === 'in') { el.insertAdjacentHTML('beforeend', inHTML(b)); const F = Math.max(1, FLOORS[b.type] || 1); inFloor = Math.min(inFloor, F - 1); inDraw(b, inFloor); $('#inPrev').onclick = () => { inFloor = (inFloor + F - 1) % F; inDraw(b, inFloor); }; $('#inNext').onclick = () => { inFloor = (inFloor + 1) % F; inDraw(b, inFloor); }; }
+};
+oceanMat.uniforms.uTM = lakeMat.uniforms.uTM = OU.uTM = { value: new THREE.Matrix4() };
+oceanMat.uniforms.uRef = lakeMat.uniforms.uRef = { value: reflRT.texture };
+oceanMat.uniforms.uRefOn = { value: 0 }; lakeMat.uniforms.uRefOn = { value: 0 };
+const newDayF = newDay;
+newDay = function () { const r = newDayF.apply(this, arguments); if (R() < .35) G.fogDay = G.day; return r; };
+
+function signReg(m, txt, bg, fg) { SIGNS.push([m, txt, bg, fg]); return m; }
 
 // ---------- цикл
 const clock = new THREE.Clock();
