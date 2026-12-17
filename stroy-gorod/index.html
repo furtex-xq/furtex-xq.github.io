@@ -44,7 +44,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .card.on{border-color:var(--acc);background:#eef1fb;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .card[disabled]{opacity:.45;cursor:not-allowed}
 .card[disabled] small{color:var(--mut)}
-#pedc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 200px);z-index:30;background:var(--card,#fff);color:var(--ink);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:12px 14px;display:grid;gap:3px;width:min(330px,92vw)}#pedc small{color:#5b6472;display:block}#pedc .pcb{display:flex;gap:6px;margin-top:6px}#pedc .pcb .btn{flex:1;padding:6px 8px}
+#pedc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 200px);z-index:30;background:var(--card,#fff);color:var(--ink);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:12px 14px;display:grid;gap:3px;width:min(330px,92vw)}#pedc[hidden]{display:none}#pedc{zoom:var(--ui,1)}#pedc small{color:#5b6472;display:block}#pedc .pcb{display:flex;gap:6px;margin-top:6px}#pedc .pcb .btn{flex:1;padding:6px 8px}
 #toasts{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 64px);left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:max-content;max-width:94vw}
 .toast{background:rgba(10,14,24,.88);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;animation:tin .25s ease-out;text-align:center}
 .toast.gold{background:#ffd34d;color:#16181d;font-weight:600}
@@ -113,7 +113,7 @@ body.photo #top,body.photo #bar,body.photo .sheet,body.photo #toasts,body.photo 
 .stc{display:grid;gap:12px;justify-items:center;text-align:center;color:#fff;width:min(420px,100%)}
 .stc h1{margin:0;font-size:46px;font-weight:900;letter-spacing:-.5px;text-shadow:0 4px 24px rgba(0,0,0,.45)}
 .stc p{margin:0;font-size:16px;opacity:.95;text-shadow:0 2px 10px rgba(0,0,0,.55)}
-.stb{display:grid;gap:8px;width:100%}.stb .btn{min-height:52px;font-size:17px}.stb .btn:not(.pri){background:rgba(255,255,255,.94)}.stb .btn[hidden]{display:none}
+.stb{display:grid;gap:8px;width:100%}.stb .btn{min-height:52px;font-size:17px}.stb .btn:not(.pri){background:rgba(255,255,255,.94);color:#14171c}.stb .btn[hidden]{display:none}
 body.front #top,body.front #bar,body.front #mini{display:none!important}
 #isle{z-index:9;max-height:calc(100vh - 90px);contain:paint}
 #isle .seg button small{display:block;font-size:11px;font-weight:600;opacity:.75}
@@ -132,7 +132,7 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
 #stLang{background:rgba(255,255,255,.85);width:auto}#stLang button{min-width:52px}
 .rate{display:flex;justify-content:space-between;align-items:center;background:#f6f7f9;border-radius:12px;padding:10px 12px}.rate b{font-size:17px}.rate span{color:#e0a43a;font-weight:800}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.rgrid small{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
-#top,#bar,.sheet,#toasts,#mini{zoom:var(--ui,1)}
+#top,#bar,.sheet,#toasts,#mini,.stc{zoom:var(--ui,1)}
 #gset{z-index:8}
 #ffB sup{font-size:10px;margin-left:1px}
 @media(max-width:640px){
@@ -150,6 +150,7 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
  #toasts{top:calc(max(8px,env(safe-area-inset-top)) + 106px)}
  .sheet{left:12px;right:12px;width:auto;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 8px);max-height:70vh}
 }
+@media(max-height:560px) and (orientation:landscape){#hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.min.js","three/addons/":"./jsm/"}}</script>
@@ -1493,7 +1494,8 @@ function serialize() {
       z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), tl: grid.map(c => c.t === 1 && c.tl ? c.tl : 0).join(''), zb: grid.map(c => c.t === 1 && c.zb ? 1 : 0).join(''), quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) {} }
+let saveErrT = 0;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) { if (performance.now() - saveErrT > 60000) { saveErrT = performance.now(); toast('Не удалось сохранить: память браузера заполнена. Удалите старые сохранения в «Меню → Загрузить»'); } } }
 function load() { let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} return loadData(d); }
 function loadData(d) {
   if (!d || d.v !== 1 || !d.g || !d.b) return false;
@@ -3919,16 +3921,24 @@ const GSET = [
   ['dl', 'Длина суток', [[4, 'Быстрые'], [2.5, 'Обычные'], [1.5, 'Медленные'], [.8, 'Очень медленные']], 2.5, 'Сколько длится игровой час при обычной скорости'],
   ['traf', 'Машины на дорогах', [[.3, 'Мало'], [.6, 'Средне'], [1, 'Много'], [1.4, 'Очень много']], 1, 'Меньше машин: игра быстрее на слабых телефонах'],
   ['peds', 'Пешеходы', [[0, 'Нет'], [.5, 'Мало'], [1, 'Много']], 1, ''],
-  ['ui', 'Размер интерфейса', [[.85, 'Мелкий'], [1, 'Обычный'], [1.15, 'Крупный']], 1, ''],
+  ['ui', 'Размер интерфейса', [[0, 'Авто'], [.75, 'Мелкий'], [1, 'Обычный'], [1.15, 'Крупный']], 0, 'Авто: подбирается под экран телефона, в том числе горизонтально'],
   ['icons', 'Значки над зданиями', [[1, 'Показывать'], [0, 'Скрыть']], 1, 'Молнии, капли и другие значки проблем'],
   ['floats', 'Всплывающие цифры', [[1, 'Показывать'], [0, 'Скрыть']], 1, 'Доходы и расходы над зданиями'],
   ['vib', 'Вибрация', [[1, 'Вкл.'], [0, 'Выкл.']], 1, 'Отклик на телефоне при постройке'],
   ['rot', 'Скорость поворота камеры', [[.5, 'Медленно'], [1, 'Обычно'], [1.6, 'Быстро']], 1, ''],
-  ['as', 'Автосохранение', [[15, 'Каждые 15 с'], [60, 'Каждую минуту'], [0, 'Выкл.']], 15, 'Выключенное: сохраняйте вручную через «Сохранить»'],
+  ['as', 'Автосохранение', [[5, 'Каждые 5 с'], [15, 'Каждые 15 с'], [60, 'Каждую минуту'], [0, 'Выкл.']], 5, 'Выключенное: сохраняйте вручную через «Сохранить»'],
 ];
 const gx = (k, d) => GX[k] ?? d;
+function uiScale() { // авто-размер интерфейса под экран
+  const u = gx('ui', 0); if (u) return u;
+  const w = innerWidth, h = innerHeight;
+  if (h < 560 && w > h) return clamp(h / 640, .58, 1); // телефон горизонтально
+  if (w < 640) return clamp(w / 520, .7, 1); // телефон вертикально
+  return 1;
+}
+addEventListener('resize', () => document.documentElement.style.setProperty('--ui', uiScale()));
 function applyGSet() {
-  document.documentElement.style.setProperty('--ui', gx('ui', 1));
+  document.documentElement.style.setProperty('--ui', uiScale());
   controls.rotateSpeed = gx('rot', 1);
 }
 function renderGSet() {
@@ -4196,7 +4206,7 @@ function frame() {
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.fov = coarse && innerWidth < innerHeight ? 50 : 38; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); buildComposer(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-addEventListener('pagehide', save);
+addEventListener('pagehide', save); addEventListener('beforeunload', save); document.addEventListener('freeze', save);
 function sfx() { beep(); if (gx('vib', 1) && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} }
 
 // ---------- старт
@@ -4212,7 +4222,7 @@ applyQuality(); updQUI();
 $('#optSand').checked = G.sandbox; $('#optDay').checked = G.alwaysDay; $('#optSnd').checked = GX.snd !== false; $('#optMus').checked = !!GX.mus; $('#optDis').checked = G.disasters !== false; $('#optSeason').checked = G.seasons !== false; $('#optWeather').checked = G.weatherOn !== false; $('#optConfirm').checked = G.confirm; updReqUI();
 renderCards(); setTool(null); updStats();
 $('#loading').remove();
-setInterval(() => { const a = gx('as', 15); if (!a) return; asC += 15; if (asC >= a) { asC = 0; save(); } }, 15000);
+setInterval(() => { const a = gx('as', 5); if (!a) return; asC += 5; if (asC >= a) { asC = 0; save(); } }, 5000);
 frame();
 }
 </script>
