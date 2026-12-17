@@ -1154,7 +1154,7 @@ MAT.sPed = signTex(g => { g.fillStyle = '#2a62c8'; g.fillRect(2, 2, 60, 60); g.f
 MAT.puddle = M('#5d7d96', { roughness: .05, metalness: .4 });
 let exit2 = false;
 function buildRoads() {
-  roadLayer.clear(); tlSet.clear(); zbSet.clear(); camSet.clear(); exit2 = false;
+  roadLayer.clear(); tlSet.clear(); zbSet.clear(); camSet.clear(); lampList.length = 0; exit2 = false;
   const k = new Kit(), lamps = [];
   const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -1200,12 +1200,7 @@ function buildRoads() {
     camDraw(k, c, i, j, x, z);
     if (n === 2 && ((con[0] && con[1]) || (con[2] && con[3]))) k.add(new THREE.BoxGeometry(con[0] ? .14 : .035, .006, con[0] ? .035 : .14), MAT.mark, x, .022, z);
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.box(.14, .05, .14, MAT.walk, x + a * .43, 0, z + b * .43);
-    if ((i * 7 + j * 3) % 3 === 0) {
-      const lx = x + .43, lz = z - .43;
-      k.cyl(.012, .016, .55, MAT.dark, lx, .05, lz, 5);
-      k.box(.1, .03, .05, MAT.lamp, lx - .04, .59, lz);
-      lamps.push(lx - .05, .55, lz);
-    }
+    lampDraw(k, c, i, j, x, z);
     for (let p = 0; p < c.ph; p++) {
       const px = x + (hsh(i, j, p) - .5) * .5, pz = z + (hsh(j, i, p + 3) - .5) * .5, sc = .8 + hsh(i, p, j);
       k.add(new THREE.CircleGeometry(.11, 10), MAT.rim, px, .021, pz, 0, -Math.PI / 2, 0, sc * 1.35, sc, 1);
@@ -1215,9 +1210,7 @@ function buildRoads() {
     }
   }
   if (k.p.length) { const g = k.build(false); g.children.forEach(m => { m.castShadow = m.material === MAT.dark || m.material === MAT.walk; }); roadLayer.add(g); }
-  lampPts.geometry.dispose();
-  lampPts.geometry = new THREE.BufferGeometry();
-  lampPts.geometry.setAttribute('position', new THREE.Float32BufferAttribute(lamps, 3));
+  lampUpdate();
   countHoles();
 }
 let holes = 0;
@@ -1457,17 +1450,18 @@ function updPeds(dt, ext) {
   if (!ext && peds.length > want) peds.length = want;
   let n = 0;
   for (const p of peds) {
-    if (cell(p.ni, p.nj)?.t !== 1 || cell(p.i, p.j)?.t !== 1) { const [i, j] = pick(roadsCache); p.i = p.ni = i; p.j = p.nj = j; p.t = 1; if (p.path) { p.path = null; p.life = 8; } }
+    if (cell(p.ni, p.nj)?.t !== 1 || cell(p.i, p.j)?.t !== 1) { if (p.who) { p.done = true; continue; } const [i, j] = pick(roadsCache); p.i = p.ni = i; p.j = p.nj = j; p.t = 1; if (p.path) { p.path = null; p.life = 8; } }
     if (p.cross > 0) { p.cross -= dt * Math.max(G.speed, .3) * .9; p.side = p.cross > 0 ? p.cs * (2 * p.cross - 1) : -p.cs; }
-    else { p.t += dt * p.sp * G.speed * .5 * (p.who ? 4 : 1); if (p.wantX && p.t >= .5) { p.wantX = false; if (R() < .6) { p.cross = 1; p.cs = p.side; p.t = .5; } } if (p.t >= 1) stepCar(p); }
+    else if (!(p.in > 0 || p.out != null)) { p.t += dt * p.sp * G.speed * .5 * (p.who ? 4 : 1); if (p.wantX && p.t >= .5) { p.wantX = false; if (R() < .6) { p.cross = 1; p.cs = p.side; p.t = .5; } } if (p.t >= 1) stepCar(p); }
     const dx = p.ni - p.i, dz = p.nj - p.j, t = Math.min(p.t, 1), still = !dx && !dz;
     p.ph += dt * G.speed * 9;
     _d.position.set(wx(p.i) + dx * t + (still ? .41 * p.side : -dz * .41 * p.side), .05 + (G.speed ? Math.abs(Math.sin(p.ph)) * .008 : 0), wx(p.j) + dz * t + (still ? 0 : dx * .41 * p.side));
+    pedAnim(p, dt * Math.max(G.speed, .3) * .5);
     if (!still) p.ry = Math.atan2(-dz, dx);
-    _d.rotation.set(0, p.ry || 0, 0); _d.scale.set(1, 1, 1); _d.updateMatrix(); p.px = _d.position.x; p.pz = _d.position.z;
-    pedBody.setMatrixAt(n, _d.matrix); pedRest.setMatrixAt(n, _d.matrix); pedBody.setColorAt(n, p.col); n++;
+    _d.rotation.set(0, p.ry || 0, 0); _d.scale.setScalar(pedScale(p)); _d.updateMatrix(); p.px = _d.position.x; p.pz = _d.position.z;
+    pedBody.setMatrixAt(n, _d.matrix); pedRest.setMatrixAt(n, _d.matrix); pedBody.setColorAt(n, p.col); pedExtra(p); n++;
   }
-  pedBody.count = pedRest.count = n;
+  pedBody.count = pedRest.count = n; pedExtraEnd();
   pedBody.instanceMatrix.needsUpdate = pedRest.instanceMatrix.needsUpdate = true; pedBody.instanceColor.needsUpdate = true;
 }
 
@@ -1497,7 +1491,7 @@ function serialize() {
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0), b.xm || 0, b.hr || 0, b.al ?? 1]), confirm: G.confirm, trd: G.trd || null, story: G.story || null, trial: G.trial || null, wpolX: G.wpolX || 0, hrSet: G.hrSet || null, biz: G.biz || [], cit: G.cit || [], bizSet: G.bizSet || null, bizN: G.bizN || null, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, food: { stock: Math.round(G.food?.stock || 0) }, foodSet: G.foodSet || null, aid: G.aid || {}, cu: G.cu || {}, ev: G.ev || {}, evCd: G.evCd || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
-      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), tl: grid.map(c => c.t === 1 && c.tl ? c.tl : 0).join(''), zb: grid.map(c => c.t === 1 && c.zb ? 1 : 0).join(''), cam: grid.map(c => c.t === 1 && c.cam ? 1 : 0).join(''), pdd: G.pdd || null, net: 1, nw: grid.map(c => c.t === 1 ? (c.pw ? 1 : 0) + (c.wp ? 2 : 0) : 0).join(''), pet: G.pet || [], poll: G.poll || null, tmp: G.tmp || [], petCd: G.petCd || {}, dlog: G.dlog || [], dtot: G.dtot || null, quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
+      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), tl: grid.map(c => c.t === 1 && c.tl ? c.tl : 0).join(''), zb: grid.map(c => c.t === 1 && c.zb ? 1 : 0).join(''), cam: grid.map(c => c.t === 1 && c.cam ? 1 : 0).join(''), lp: grid.map(c => c.t === 1 && c.lp ? 1 : 0).join(''), pdd: G.pdd || null, net: 1, nw: grid.map(c => c.t === 1 ? (c.pw ? 1 : 0) + (c.wp ? 2 : 0) : 0).join(''), pet: G.pet || [], poll: G.poll || null, tmp: G.tmp || [], petCd: G.petCd || {}, dlog: G.dlog || [], dtot: G.dtot || null, quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
 let saveErrT = 0;
@@ -1519,7 +1513,7 @@ function loadData(d) {
   G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.taxB = d.taxB ?? 1; G.quest = d.quest ?? (d.b.length > 8 ? 4 : 0); G.ach = d.ach || {}; G.news = d.news || []; G.hist = d.hist || { p: [], m: [], h: [] }; G.scen = d.scen || null; G.disasters = d.dis ?? true; G.wonElect = !!d.won; G.survived = !!d.surv; G.loans = d.loans || []; G.bonds = d.bonds || []; G.corr = d.corr ?? .03; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
   G.trd = d.trd || null; G.story = d.story || null; G.trial = d.trial || null; G.wpolX = d.wpolX || 0; G.hrSet = d.hrSet || null; G.biz = d.biz || []; G.cit = d.cit || []; G.bizSet = d.bizSet || null; G.bizN = d.bizN || null; G.net = 1; if (d.net && d.nw) grid.forEach((c, n) => { const v = +d.nw[n] || 0; c.pw = v & 1; c.wp = v >> 1 & 1; }); else grid.forEach(c => { if (c.t === 1) { c.pw = 1; c.wp = 1; } });
   G.pet = d.pet || []; G.poll = d.poll || null; G.tmp = d.tmp || []; G.petCd = d.petCd || {}; G.dlog = d.dlog || []; G.dtot = d.dtot || null; buildNet();
-  G.pdd = d.pdd || null; if (d.tl || d.zb || d.cam) { grid.forEach((c, n) => { c.tl = +(d.tl?.[n] || 0) || 0; c.zb = d.zb?.[n] === '1' ? 1 : 0; c.cam = d.cam?.[n] === '1' ? 1 : 0; }); buildRoads(); }
+  G.pdd = d.pdd || null; grid.forEach((c, n) => { c.lp = d.lp ? (d.lp[n] === '1' ? 1 : 0) : (c.t === 1 && (Math.floor(n / N) * 7 + n % N * 3) % 3 === 0 ? 1 : 0); }); if (d.tl || d.zb || d.cam || 1) { grid.forEach((c, n) => { c.tl = +(d.tl?.[n] || 0) || 0; c.zb = d.zb?.[n] === '1' ? 1 : 0; c.cam = d.cam?.[n] === '1' ? 1 : 0; }); buildRoads(); }
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
   return true;
 }
@@ -1704,7 +1698,7 @@ function simHour(quiet) {
     b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 && (G.wpol || 0) < .4 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
       ['Работа', jobTerm], ['Магазины', shopTerm], ['Преступность', -b.crime * .4], ['Ямы на дорогах', holeTerm], ['Дым завода', b.dirty ? -16 : 0], ['Красивый дом', t.hap ? 4 : 0], ['Улучшения', b.e.hap],
       ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0], ['Электричество', lk.includes('power') ? -14 : 0], ['Водопровод', lk.includes('water') ? -14 : 0], ['Канализация', lk.includes('sewer') ? -6 : 0], ['Вывоз мусора', lk.includes('trash') ? -8 : 0], ['Здоровье', (b.health - 70) * .2], ['Шум', -b.noise * .6], ['Пробки', -G.cong * 10], ['Транспорт рядом', b.cov.metro ? 5 : b.cov.stop ? 3 : 0], ['Театр, кино, музей', b.cov.culture ? 4 : 0], ['Стадион', b.cov.sport ? 3 : 0], ['Храм рядом', b.cov.faith ? 2 : 0], ['Почта и связь', (b.cov.post ? 1.5 : 0) + (b.cov.net ? 2 : 0)], ['Ночная жизнь', G.hasClub ? 2 : 0], ['Стихия', (G.heat > G.day ? (b.cov.hosp ? -3 : -8) : 0) + (G.bliz > G.day ? -5 : 0)]];
-    { const bt = bizTerm(b); if (bt) b.parts.push(['Кафе и мастерские рядом', bt]); } if (SKc.hap) b.parts.push(['Покупки для города', SKc.hap]); { const ft = foodTerm(); if (ft) b.parts.push(['Еда', Math.round(ft)]); } if (AIDc.hap) b.parts.push(['Господдержка', Math.round(AIDc.hap * 10) / 10]); if (lk.includes('wire')) b.parts.push(['Нет электропроводки', -15]); { const ct = commuteTerm(b); if (ct) b.parts.push([ct === -8 ? 'Нет дороги к дому' : 'Дорога до работы', ct]); const sf = safetyTerm(b); if (sf) b.parts.push([sf > 0 ? 'Безопасные переходы' : 'Опасно переходить дорогу', sf]); }
+    { const bt = bizTerm(b); if (bt) b.parts.push(['Кафе и мастерские рядом', bt]); const dk2 = darkTerm(b); if (dk2) { b.parts.push(['Тёмные улицы ночью', dk2]); b.crime *= 1.15; } } if (SKc.hap) b.parts.push(['Покупки для города', SKc.hap]); { const ft = foodTerm(); if (ft) b.parts.push(['Еда', Math.round(ft)]); } if (AIDc.hap) b.parts.push(['Господдержка', Math.round(AIDc.hap * 10) / 10]); if (lk.includes('wire')) b.parts.push(['Нет электропроводки', -15]); { const ct = commuteTerm(b); if (ct) b.parts.push([ct === -8 ? 'Нет дороги к дому' : 'Дорога до работы', ct]); const sf = safetyTerm(b); if (sf) b.parts.push([sf > 0 ? 'Безопасные переходы' : 'Опасно переходить дорогу', sf]); }
     b.hap = clamp(b.parts.reduce((s, p) => s + p[1], 0), 0, 100);
     const w = Math.max(b.pop, 1); hs += b.hap * w; ws += w; cs += b.crime * w;
     b.lv = clamp(25 + b.hap * .45 + (nearWater(b.i, b.j, 1) ? 10 : 0) + (b.cov.park ? 6 : 0) - (b.dirty ? 12 : 0) - b.noise * .6 + (b.cov.univ ? 4 : 0), 5, 100);
@@ -1949,6 +1943,8 @@ function tileAction(i, j) {
   if (tool === 'reclaim') { reclaimAt(i, j); return; }
   if (tool === 'tlight') { tlightAt(i, j); return; }
   if (tool === 'cam') { camAt(i, j); return; }
+  if (tool === 'lamp') { lampAt(i, j); return; }
+  if (tool === 'lampall') { lampAll(); return; }
   if (tool === 'pole' || tool === 'pipe') { netPlace(i, j); return; }
   if (tool === 'netall') { netAll(); return; }
   if (tool === 'zebra') { zebraAt(i, j); return; }
@@ -2065,8 +2061,8 @@ function updGhost(i, j) {
     ghost.visible = true; ghost.scale.set(s * .96, h, s * .96); ghost.position.set(wx(i) + (s - 1) / 2, h / 2, wx(j) + (s - 1) / 2);
     ghost.material.color.set(canPlace(moving.type, i, j, moving) ? 0x3ee08f : 0xff5040); return;
   }
-  if (['bull', 'fix', 'avenue', 'tlight', 'zebra', 'cam', 'pole', 'pipe', 'netall', 'reclaim'].includes(tool)) {
-    const c = cell(i, j); if (!c) return; const ok = ['tlight', 'zebra', 'cam', 'pole', 'pipe', 'netall'].includes(tool) ? c.t === 1 : tool === 'reclaim' ? !!c.sea : tool === 'bull' ? (c.b || c.t === 1 || c.tree || (c.t === 0 && !flat(i, j))) : tool === 'avenue' ? (c.t === 1 && !c.rt) : (c.t === 1 && c.ph);
+  if (['bull', 'fix', 'avenue', 'tlight', 'zebra', 'cam', 'lamp', 'lampall', 'pole', 'pipe', 'netall', 'reclaim'].includes(tool)) {
+    const c = cell(i, j); if (!c) return; const ok = tool === 'lampall' ? true : ['tlight', 'zebra', 'cam', 'lamp', 'pole', 'pipe', 'netall'].includes(tool) ? c.t === 1 : tool === 'reclaim' ? !!c.sea : tool === 'bull' ? (c.b || c.t === 1 || c.tree || (c.t === 0 && !flat(i, j))) : tool === 'avenue' ? (c.t === 1 && !c.rt) : (c.t === 1 && c.ph);
     let s = 1, x = wx(i), z = wx(j);
     if (tool === 'bull' && c.b) { s = T[c.b.type].s; x = wx(c.b.i) + (s - 1) / 2; z = wx(c.b.j) + (s - 1) / 2; }
     ghost.visible = true; ghost.scale.set(s, .12, s); ghost.position.set(x, .06, z);
@@ -2128,7 +2124,7 @@ function renderCards() {
   const list = Object.entries(T).filter(([, t]) => (t.tab || t.cat) === cat);
   $('#cards').innerHTML = list.map(([k, t]) => {
     const ok = avail(k);
-    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○', reclaim: '⛰', tlight: '🚦', cam: '📹', pole: '⚡', pipe: '💧', netall: '⚡💧', zebra: '<b style="letter-spacing:-2px">▮▮▮</b>' }[k] || ''}</div>`;
+    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○', reclaim: '⛰', tlight: '🚦', cam: '📹', lamp: '💡', lampall: '💡💡', pole: '⚡', pipe: '💧', netall: '⚡💧', zebra: '<b style="letter-spacing:-2px">▮▮▮</b>' }[k] || ''}</div>`;
     const price = T[k].cat === 'zone' ? (t.cost ? t.cost + ' ₰ за клетку' : 'бесплатно') : k === 'fixall' ? `${fmt(holes * t.cost)} ₰` : k === 'pole' || k === 'pipe' || k === 'netall' ? `${t.cost} ₰ за клетку` : k === 'move' ? '25% цены' : k === 'bull' ? 'от 5 ₰' : `${fmt(t.cost)} ₰`;
     const no = !G.sandbox && G.money < (k === 'fixall' ? holes * t.cost : t.cost);
     return `<button class="card${tool === k ? ' on' : ''}" data-t="${k}" ${ok ? '' : 'disabled'}>${img}<span>${t.name}</span><small class="${no ? 'no' : ''}">${ok ? price : 'с ' + fmt(t.unlock) + ' жит.'}</small></button>`;
@@ -3994,6 +3990,7 @@ I18F.push(...[["Камера видеонаблюдения", "Камера ві
 I18F.push(...[["Современный небоскрёб", "Сучасний хмарочос", "Modern skyscraper", "Moderní mrakodrap"], ["Улучшений не меньше", "Покращень не менше", "Upgrades at least", "Vylepšení alespoň"], ["Жителей в городе не меньше", "Мешканців у місті не менше", "City population at least", "Obyvatel ve městě alespoň"], ["Есть свет и вода", "Є світло й вода", "Has power and water", "Má elektřinu a vodu"], ["Дом заселён на 85%", "Будинок заселений на 85%", "Home is 85% occupied", "Dům je obsazen z 85 %"], ["Довольство дома не ниже", "Задоволення будинку не нижче", "Home happiness at least", "Spokojenost domu alespoň"], ["Цена земли не ниже", "Ціна землі не нижче", "Land value at least", "Cena pozemku alespoň"], ["Новый уровень:", "Новий рівень:", "New level:", "Nová úroveň:"], ["перестроен по решению мэрии: теперь", "перебудований за рішенням мерії: тепер", "rebuilt by the city: now", "přestavěn radnicí: nyní"], ["вырос сам: теперь", "виріс сам: тепер", "grew by itself: now", "vyrostl sám: nyní"], ["Уровень здания", "Рівень будівлі", "Building level", "Úroveň budovy"], ["Уровень", "Рівень", "Level", "Úroveň"], ["Это высший уровень.", "Це найвищий рівень.", "This is the top level.", "Toto je nejvyšší úroveň."], ["Следующий уровень:", "Наступний рівень:", "Next level:", "Další úroveň:"], ["для роста без мэрии", "для росту без мерії", "for growth without the city", "pro růst bez radnice"], ["Все условия выполнены: инвесторы сами перестроят дом в ближайшие дни.", "Усі умови виконано: інвестори самі перебудують будинок найближчими днями.", "All conditions met: investors will rebuild the home within days.", "Všechny podmínky splněny: investoři dům v nejbližších dnech přestaví sami."], ["Когда выполнены все условия, дом вырастет сам бесплатно. Мэрия может перестроить его раньше за деньги, если выполнены главные условия.", "Коли виконано всі умови, будинок виросте сам безкоштовно. Мерія може перебудувати його раніше за гроші, якщо виконано головні умови.", "When all conditions are met, the home grows by itself for free. The city can rebuild it earlier for money if the main conditions are met.", "Když jsou splněny všechny podmínky, dům vyroste sám zdarma. Radnice ho může přestavět dříve za peníze, pokud jsou splněny hlavní podmínky."], ["Перестроить за", "Перебудувати за", "Rebuild for", "Přestavět za"], ["Рост без мэрии", "Ріст без мерії", "Growth without the city", "Růst bez radnice"], ["Разрешён", "Дозволено", "Allowed", "Povolen"], ["Запрещён", "Заборонено", "Forbidden", "Zakázán"], ["Сначала выполните главные условия", "Спершу виконайте головні умови", "Meet the main conditions first", "Nejprve splňte hlavní podmínky"], ["Перестроить", "Перебудувати", "Rebuild", "Přestavět"], ["Жильцы и улучшения сохранятся.", "Мешканці й покращення збережуться.", "Residents and upgrades are kept.", "Obyvatelé a vylepšení zůstanou."], ["жит.)", "мешк.)", "pop.)", "obyv.)"]]);
 I18F.push(...[["Еда", "Їжа", "Food", "Jídlo"], ["Древесина", "Деревина", "Timber", "Dřevo"], ["Руда и камень", "Руда й камінь", "Ore and stone", "Ruda a kámen"], ["Промтовары", "Промтовари", "Manufactured goods", "Průmyslové zboží"], ["Техника", "Техніка", "Electronics", "Elektronika"], ["Топливо", "Пальне", "Fuel", "Palivo"], ["Северный остров", "Північний острів", "North Island", "Severní ostrov"], ["Рыбаки и лесорубы", "Рибалки й лісоруби", "Fishers and loggers", "Rybáři a dřevorubci"], ["Вулканический остров", "Вулканічний острів", "Volcano Island", "Sopečný ostrov"], ["Шахты и карьеры", "Шахти й кар'єри", "Mines and quarries", "Doly a lomy"], ["Курортный остров", "Курортний острів", "Resort Island", "Rekreační ostrov"], ["Отели и пляжи, много туристов", "Готелі й пляжі, багато туристів", "Hotels and beaches, lots of tourists", "Hotely a pláže, spousta turistů"], ["Промышленный остров", "Промисловий острів", "Industrial Island", "Průmyslový ostrov"], ["Заводы и порт", "Заводи й порт", "Factories and a port", "Továrny a přístav"], ["Острова", "Острови", "Islands", "Ostrovy"], ["Вокруг четыре соседних острова. Корабли возят товары по контрактам: продавайте излишки и покупайте то, чего не хватает. Хорошие отношения дают цены лучше.", "Навколо чотири сусідні острови. Кораблі возять товари за контрактами: продавайте надлишки й купуйте те, чого бракує. Добрі стосунки дають кращі ціни.", "There are four neighbouring islands. Ships carry goods under contracts: sell your surplus and buy what you lack. Good relations give better prices.", "Kolem jsou čtyři sousední ostrovy. Lodě vozí zboží podle smluv: prodávejte přebytky a kupujte, co chybí. Dobré vztahy dávají lepší ceny."], ["Порт:", "Порт:", "Port:", "Přístav:"], ["порт, до 1 000 ед. в день", "порт, до 1 000 од. на день", "port, up to 1 000 units a day", "přístav, až 1 000 jednotek denně"], ["только рыбный причал, до 100 ед. в день", "лише рибний причал, до 100 од. на день", "fishing pier only, up to 100 units a day", "jen rybářské molo, až 100 jednotek denně"], ["нет причала", "немає причалу", "no pier", "žádné molo"], ["Постройте рыбный причал или порт, чтобы торговать.", "Збудуйте рибний причал або порт, щоб торгувати.", "Build a fishing pier or a port to trade.", "Postavte rybářské molo nebo přístav, abyste mohli obchodovat."], ["Выручка вчера", "Виручка вчора", "Revenue yesterday", "Tržby včera"], ["Закупки вчера", "Закупівлі вчора", "Purchases yesterday", "Nákupy včera"], ["Туристы с соседей", "Туристи від сусідів", "Tourists from neighbours", "Turisté od sousedů"], ["Срочные заказы", "Термінові замовлення", "Urgent orders", "Naléhavé objednávky"], ["ед.", "од.", "units", "jedn."], ["Платят", "Платять", "They pay", "Platí"], ["до дня", "до дня", "until day", "do dne"], ["у вас есть", "у вас є", "you have", "máte"], ["Отправить", "Надіслати", "Send", "Odeslat"], ["Контракты", "Контракти", "Contracts", "Smlouvy"], ["Продаём", "Продаємо", "Selling", "Prodáváme"], ["Покупаем", "Купуємо", "Buying", "Kupujeme"], ["ед. в день", "од. на день", "units a day", "jednotek denně"], ["за ед.", "за од.", "per unit", "za jednotku"], ["осталось", "залишилося", "left", "zbývá"], ["дн.", "дн.", "d", "d"], ["недопоставки:", "недопоставки:", "shortfalls:", "nedodávky:"], ["Разорвать", "Розірвати", "Cancel", "Zrušit"], ["Контрактов пока нет.", "Контрактів поки немає.", "No contracts yet.", "Zatím žádné smlouvy."], ["отношения", "стосунки", "relations", "vztahy"], ["Купят у нас", "Куплять у нас", "They buy from us", "Koupí od nás"], ["Продадут нам", "Продадуть нам", "They sell to us", "Prodají nám"], ["у нас есть", "у нас є", "we have", "máme"], ["в день", "на день", "a day", "denně"], ["/день", "/день", "/day", "/den"], ["Нужен рыбный причал или порт", "Потрібен рибний причал або порт", "A fishing pier or port is needed", "Je potřeba rybářské molo nebo přístav"], ["Продавать", "Продавати", "Sell", "Prodávat"], ["Покупать", "Купувати", "Buy", "Kupovat"], ["острову", "острову", "to the island", "ostrovu"], ["дней?", "днів?", "days?", "dní?"], ["Подписать", "Підписати", "Sign", "Podepsat"], ["Подписан контракт с островом", "Підписано контракт з островом", "Contract signed with", "Podepsána smlouva s ostrovem"], ["Разорвать контракт? Отношения с островом ухудшатся.", "Розірвати контракт? Стосунки з островом погіршаться.", "Cancel the contract? Relations with the island will suffer.", "Zrušit smlouvu? Vztahy s ostrovem se zhorší."], ["Не хватает товара", "Бракує товару", "Not enough goods", "Nedostatek zboží"], ["Заказ отправлен:", "Замовлення надіслано:", "Order sent:", "Objednávka odeslána:"], ["Контракт с", "Контракт з", "Contract with", "Smlouva s"], ["завершён", "завершено", "completed", "dokončena"], ["просит срочно", "просить терміново", "urgently asks for", "naléhavě žádá"], ["ед. товара", "од. товару", "units of", "jednotek zboží"], ["по двойной цене", "за подвійною ціною", "at double price", "za dvojnásobnou cenu"], ["Визит президента", "Візит президента", "President's visit", "Návštěva prezidenta"], ["Через пару дней город посетит президент страны. Как подготовиться?", "За кілька днів місто відвідає президент країни. Як підготуватися?", "In a couple of days the country's president will visit. How do we prepare?", "Za pár dní město navštíví prezident země. Jak se připravit?"], ["Навести порядок (2 000 ₰)", "Навести лад (2 000 ₰)", "Tidy up the city (2 000 ₰)", "Uklidit město (2 000 ₰)"], ["Встретить как обычно", "Зустріти як завжди", "Welcome as usual", "Přivítat jako obvykle"], ["Президент доволен городом и выделил грант 6 000 ₰", "Президент задоволений містом і виділив грант 6 000 ₰", "The president liked the city and gave a 6 000 ₰ grant", "Prezident je spokojen a udělil grant 6 000 ₰"], ["Президент раскритиковал город", "Президент розкритикував місто", "The president criticised the city", "Prezident město zkritizoval"], ["Визит прошёл спокойно", "Візит минув спокійно", "The visit went smoothly", "Návštěva proběhla klidně"], ["Экономический кризис", "Економічна криза", "Economic crisis", "Hospodářská krize"], ["На материке кризис: бизнес теряет заказы, люди боятся за работу.", "На материку криза: бізнес втрачає замовлення, люди бояться за роботу.", "Crisis on the mainland: businesses lose orders, people fear for their jobs.", "Na pevnině je krize: podniky ztrácejí zakázky, lidé se bojí o práci."], ["Экономить: урезать расходы", "Економити: урізати витрати", "Save: cut spending", "Šetřit: snížit výdaje"], ["Поддержать бизнес (3 000 ₰)", "Підтримати бізнес (3 000 ₰)", "Support businesses (3 000 ₰)", "Podpořit podniky (3 000 ₰)"], ["Ничего не делать", "Нічого не робити", "Do nothing", "Nic nedělat"], ["Мэрия урезала расходы на время кризиса", "Мерія урізала витрати на час кризи", "The city cut spending during the crisis", "Radnice během krize snížila výdaje"], ["Мэрия поддержала бизнес во время кризиса", "Мерія підтримала бізнес під час кризи", "The city supported businesses during the crisis", "Radnice během krize podpořila podniky"], ["Кризис ударил по малому бизнесу", "Криза вдарила по малому бізнесу", "The crisis hit small businesses", "Krize zasáhla malé podniky"], ["Эпидемия гриппа", "Епідемія грипу", "Flu epidemic", "Chřipková epidemie"], ["В городе вспышка гриппа, поликлиники переполнены.", "У місті спалах грипу, поліклініки переповнені.", "A flu outbreak has hit the city, clinics are overcrowded.", "Ve městě propukla chřipka, polikliniky jsou přeplněné."], ["Карантин на 3 дня", "Карантин на 3 дні", "3-day quarantine", "Karanténa na 3 dny"], ["Бесплатные прививки (1 500 ₰)", "Безкоштовні щеплення (1 500 ₰)", "Free vaccinations (1 500 ₰)", "Očkování zdarma (1 500 ₰)"], ["В городе карантин, эпидемия под контролем", "У місті карантин, епідемія під контролем", "Quarantine in the city, the epidemic is under control", "Ve městě je karanténa, epidemie je pod kontrolou"], ["Жителям сделали бесплатные прививки", "Мешканцям зробили безкоштовні щеплення", "Residents got free vaccinations", "Obyvatelé dostali očkování zdarma"], ["Эпидемия гриппа охватила город", "Епідемія грипу охопила місто", "The flu epidemic spread across the city", "Chřipková epidemie zasáhla město"], ["Предвыборные дебаты", "Передвиборчі дебати", "Election debate", "Předvolební debata"], ["Скоро выборы. На дебатах вас спрашивают, что главное для города.", "Незабаром вибори. На дебатах вас питають, що головне для міста.", "Elections are coming. At the debate you're asked what matters most for the city.", "Blíží se volby. V debatě se vás ptají, co je pro město nejdůležitější."], ["Снизить налоги", "Знизити податки", "Lower taxes", "Snížit daně"], ["Больше парков и школ", "Більше парків і шкіл", "More parks and schools", "Více parků a škol"], ["Новые рабочие места", "Нові робочі місця", "New jobs", "Nová pracovní místa"], ["Мэр пообещал снизить налоги", "Мер пообіцяв знизити податки", "The mayor promised lower taxes", "Starosta slíbil snížit daně"], ["Мэр пообещал больше парков и школ", "Мер пообіцяв більше парків і шкіл", "The mayor promised more parks and schools", "Starosta slíbil více parků a škol"], ["Мэр пообещал новые рабочие места", "Мер пообіцяв нові робочі місця", "The mayor promised new jobs", "Starosta slíbil nová pracovní místa"], ["Городской фестиваль", "Міський фестиваль", "City festival", "Městský festival"], ["Жители предлагают устроить фестиваль на выходных.", "Мешканці пропонують влаштувати фестиваль на вихідних.", "Residents suggest holding a festival at the weekend.", "Obyvatelé navrhují uspořádat o víkendu festival."], ["Устроить (1 200 ₰)", "Влаштувати (1 200 ₰)", "Hold it (1 200 ₰)", "Uspořádat (1 200 ₰)"], ["Не в этот раз", "Не цього разу", "Not this time", "Tentokrát ne"], ["Фестиваль удался, приехали туристы", "Фестиваль вдався, приїхали туристи", "The festival was a success, tourists came", "Festival se vydařil, přijeli turisté"], ["Инвестор хочет построить завод", "Інвестор хоче збудувати завод", "An investor wants to build a factory", "Investor chce postavit továrnu"], ["Крупная компания готова вложиться в город, но завод будет дымить.", "Велика компанія готова вкласти гроші в місто, але завод димітиме.", "A large company is ready to invest, but the factory will smoke.", "Velká firma chce investovat do města, ale továrna bude kouřit."], ["Согласиться", "Погодитися", "Agree", "Souhlasit"], ["Только экологичное производство", "Лише екологічне виробництво", "Clean production only", "Jen ekologická výroba"], ["Отказать", "Відмовити", "Refuse", "Odmítnout"], ["Инвестор вложил в город 4 000 ₰", "Інвестор вклав у місто 4 000 ₰", "The investor put 4 000 ₰ into the city", "Investor vložil do města 4 000 ₰"], ["Инвестор построит экологичный цех", "Інвестор збудує екологічний цех", "The investor will build a clean workshop", "Investor postaví ekologickou dílnu"], ["Надвигается шторм", "Насувається шторм", "A storm is coming", "Blíží se bouře"], ["Синоптики обещают сильный шторм через день.", "Синоптики обіцяють сильний шторм за день.", "Forecasters expect a strong storm tomorrow.", "Meteorologové hlásí silnou bouři za den."], ["Подготовиться (800 ₰)", "Підготуватися (800 ₰)", "Prepare (800 ₰)", "Připravit se (800 ₰)"], ["Рискнуть", "Ризикнути", "Take the risk", "Riskovat"], ["Город подготовился, шторм прошёл без последствий", "Місто підготувалося, шторм минув без наслідків", "The city was ready, the storm caused no damage", "Město bylo připraveno, bouře nenapáchala škody"], ["Шторм повредил дороги", "Шторм пошкодив дороги", "The storm damaged roads", "Bouře poškodila silnice"], ["Шторм прошёл стороной", "Шторм пройшов стороною", "The storm passed by", "Bouře se vyhnula"], ["Транспортники бастуют", "Транспортники страйкують", "Transport workers on strike", "Dopraváci stávkují"], ["Водители автобусов требуют прибавки.", "Водії автобусів вимагають підвищення.", "Bus drivers demand a raise.", "Řidiči autobusů žádají přidat."], ["Поднять зарплаты (1 000 ₰)", "Підняти зарплати (1 000 ₰)", "Raise wages (1 000 ₰)", "Zvýšit mzdy (1 000 ₰)"], ["Водителям подняли зарплаты", "Водіям підняли зарплати", "Drivers got a raise", "Řidičům zvýšili mzdy"], ["Автобусы не ходят, в городе пробки", "Автобуси не ходять, у місті затори", "Buses aren't running, the city is jammed", "Autobusy nejezdí, ve městě jsou zácpy"], ["Выбрать", "Вибрати", "Choose", "Vybrat"], ["1 000 жителей", "1 000 мешканців", "1 000 residents", "1 000 obyvatel"], ["Наберите 1 000 жителей как можно быстрее", "Наберіть 1 000 мешканців якнайшвидше", "Reach 1 000 residents as fast as possible", "Dosáhněte 1 000 obyvatel co nejrychleji"], ["Счастливый город", "Щасливе місто", "Happy city", "Šťastné město"], ["Довольство 80% при 300+ жителях", "Задоволення 80% при 300+ мешканцях", "80% happiness with 300+ residents", "Spokojenost 80 % při 300+ obyvatelích"], ["Богатая казна", "Багата скарбниця", "Rich treasury", "Bohatá pokladna"], ["Накопите 50 000 ₰ в казне", "Накопичте 50 000 ₰ у скарбниці", "Save 50 000 ₰ in the treasury", "Našetřete 50 000 ₰ v pokladně"], ["Город бизнеса", "Місто бізнесу", "Business city", "Město podnikání"], ["10 работающих бизнесов жителей", "10 працюючих бізнесів мешканців", "10 running resident businesses", "10 fungujících podniků obyvatel"], ["Первый небоскрёб", "Перший хмарочос", "First skyscraper", "První mrakodrap"], ["Вырастите дом до современного небоскрёба", "Виростіть будинок до сучасного хмарочоса", "Grow a home into a modern skyscraper", "Nechte dům vyrůst v moderní mrakodrap"], ["Торговая держава", "Торгова держава", "Trading power", "Obchodní velmoc"], ["3 контракта с островами одновременно", "3 контракти з островами одночасно", "3 island contracts at once", "3 smlouvy s ostrovy současně"], ["Испытания на время", "Випробування на час", "Timed challenges", "Výzvy na čas"], ["Выберите цель: время пойдёт с сегодняшнего дня. Лучшие результаты сохраняются в таблице рекордов на этом устройстве.", "Оберіть ціль: час піде від сьогоднішнього дня. Найкращі результати зберігаються в таблиці рекордів на цьому пристрої.", "Pick a goal: the clock starts today. Best results are kept in the records table on this device.", "Vyberte cíl: čas běží od dneška. Nejlepší výsledky se ukládají do tabulky rekordů na tomto zařízení."], ["рекорд:", "рекорд:", "record:", "rekord:"], ["нет", "немає", "none", "žádný"], ["Начать", "Почати", "Start", "Začít"], ["Пройдено за", "Пройдено за", "Completed in", "Splněno za"], ["Идёт день", "Триває день", "Day", "Den"], ["Начать испытание", "Почати випробування", "Start the challenge", "Začít výzvu"], ["Время пойдёт с сегодняшнего дня.", "Час піде від сьогоднішнього дня.", "The clock starts today.", "Čas běží od dneška."], ["Испытание", "Випробування", "Challenge", "Výzva"], ["пройдено за", "пройдено за", "completed in", "splněna za"], ["Новый рекорд!", "Новий рекорд!", "New record!", "Nový rekord!"], ["Рекорд:", "Рекорд:", "Record:", "Rekord:"]]);
 I18F.push(...[["Внутри", "Всередині", "Inside", "Uvnitř"], ["Как устроено здание внутри. Переключайте этажи стрелками.", "Як влаштована будівля всередині. Перемикайте поверхи стрілками.", "What the building looks like inside. Switch floors with the arrows.", "Jak budova vypadá uvnitř. Patra přepínejte šipkami."], ["Этаж", "Поверх", "Floor", "Patro"], ["свободно", "вільно", "vacant", "volno"], ["чел.", "осіб", "people", "lidí"], ["Данные появятся через пару дней", "Дані з'являться за кілька днів", "Data will appear in a couple of days", "Data se objeví za pár dní"]]);
+I18F.push(...[["Фонарь", "Ліхтар", "Street lamp", "Pouliční lampa"], ["Фонари вдоль всех дорог", "Ліхтарі вздовж усіх доріг", "Lamps along all roads", "Lampy podél všech silnic"], ["Нажмите на дорогу, чтобы поставить или убрать фонарь. Фонарь горит, если к дороге подведены столбы ЛЭП от электростанции", "Натисніть на дорогу, щоб поставити або прибрати ліхтар. Ліхтар світить, якщо до дороги підведено стовпи ЛЕП від електростанції", "Tap a road to place or remove a lamp. It lights up if power poles from a power plant reach the road", "Klepněte na silnici a umístěte nebo odstraňte lampu. Svítí, pokud k silnici vedou sloupy vedení z elektrárny"], ["Нажмите в любом месте: фонари встанут через клетку вдоль всех дорог", "Натисніть будь-де: ліхтарі стануть через клітинку вздовж усіх доріг", "Tap anywhere: lamps go on every other tile along all roads", "Klepněte kamkoli: lampy se postaví ob jedno pole podél všech silnic"], ["Фонарь ставится на дорогу", "Ліхтар ставиться на дорогу", "A lamp goes on a road", "Lampa se umisťuje na silnici"], ["Убрать фонарь?", "Прибрати ліхтар?", "Remove the lamp?", "Odstranit lampu?"], ["Поставить фонарь за", "Поставити ліхтар за", "Place a lamp for", "Umístit lampu za"], ["Он горит ночью, если к дороге подведены столбы ЛЭП.", "Він світить уночі, якщо до дороги підведено стовпи ЛЕП.", "It lights up at night if power poles reach the road.", "V noci svítí, pokud k silnici vedou sloupy vedení."], ["Фонари уже стоят вдоль всех дорог", "Ліхтарі вже стоять уздовж усіх доріг", "Lamps already line all roads", "Lampy už stojí podél všech silnic"], ["Поставить", "Поставити", "Place", "Umístit"], ["фонарей вдоль всех дорог за", "ліхтарів уздовж усіх доріг за", "lamps along all roads for", "lamp podél všech silnic za"], ["Не забудьте столбы ЛЭП, без них фонари не горят.", "Не забудьте стовпи ЛЕП, без них ліхтарі не світять.", "Don't forget power poles, lamps don't work without them.", "Nezapomeňte na sloupy vedení, bez nich lampy nesvítí."], ["Поставлено фонарей:", "Поставлено ліхтарів:", "Lamps placed:", "Umístěno lamp:"], ["Тёмные улицы ночью", "Темні вулиці вночі", "Dark streets at night", "Tmavé ulice v noci"]]);
 I18F.push(['Название сохранения', 'Назва збереження', 'Save name', 'Název uložení'], ['Мой город', 'Моє місто', 'My city', 'Moje město']);
 for (const [ru, uk, en, cs] of I18F) if (!I18.has(ru)) I18.set(ru, [uk, en, cs]);
 const lc1 = x => x.charAt(0).toLowerCase() + x.slice(1);
@@ -4139,19 +4136,19 @@ fleetWant = function () {
 // пешеходы с целью
 const updPeds0 = updPeds; let pedSpawnT = 0;
 updPeds = function (dt) {
-  if (!npcIndex().home?.length) return updPeds0(dt);
+  if (!npcIndex().home?.length) { peds.length = 0; return updPeds0(dt, true); }
   for (let q = peds.length - 1; q >= 0; q--) if (peds[q].done) { const p = peds[q]; if (pedFollow === p) pedFollow = null; peds.splice(q, 1); }
   const h = G.hour, tk = h < 5.5 || h >= 23 ? .15 : (h >= 7 && h < 9.5) || (h >= 17 && h < 20) ? 1.2 : 1;
   const want = Math.floor(Math.min(PED, (G.pop / 14 + roadsCache.length / 4) * gx('peds', 1)) * tk * (1 - WF.rain * .65));
   pedSpawnT -= dt; let tries = 0;
   while (peds.length < want && roadsCache.length > 1 && tries++ < 4 && pedSpawnT <= 0) {
     const tr = makeTrip(h, true);
-    if (tr) { const who = person(tr.a.type && T[tr.a.type].pop ? tr.a : tr.kind === 'home' ? tr.b : tr.a); const p = { i: 0, j: 0, ni: 0, nj: 0, t: 0, sp: (.22 + R() * .15) * (who.age > 65 ? .7 : who.age < 12 ? 1.15 : 1), side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6, ped: true, who, from: tr.a }; startTrip(p, tr); peds.push(p); }
-    else { const [i, j] = pick(roadsCache); peds.push({ i, j, ni: i, nj: j, t: 1, sp: .22 + R() * .15, side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6, life: 20 + R() * 20 }); }
+    if (tr) { const who = person(tr.a.type && T[tr.a.type].pop ? tr.a : tr.kind === 'home' ? tr.b : tr.a); const p = { i: 0, j: 0, ni: 0, nj: 0, t: 0, sp: (.22 + R() * .15) * (who.age > 65 ? .7 : who.age < 12 ? 1.15 : 1), side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6, ped: true, who, from: tr.a }; startTrip(p, tr); p.in = 1; peds.push(p); }
+    else break;
   }
   if (tries) pedSpawnT = .05;
   for (const p of peds) if (p.life != null && (p.life -= dt * Math.max(G.speed, .3)) < 0) p.done = true;
-  if (peds.length > want + 20) peds.length = want + 20;
+  
   updPeds0.call(null, dt, true);
 };
 // фразы жителей над головой
@@ -4258,7 +4255,7 @@ const xHas = (b, id) => !!(b.xm && (b.xm >> XI[id] & 1));
 const autoHas = (b, k) => (XAUTO[k] || []).some(id => xHas(b, id));
 let netWarn = false;
 function netLack(usersL, uon) {
-  netCompute();
+  netCompute(); lampUpdate();
   if (uon && G.net) {
     let n = 0;
     for (const b of usersL) {
@@ -5257,6 +5254,106 @@ const newDayF = newDay;
 newDay = function () { const r = newDayF.apply(this, arguments); if (R() < .35) G.fogDay = G.day; return r; };
 
 function signReg(m, txt, bg, fg) { SIGNS.push([m, txt, bg, fg]); return m; }
+
+// ---------- люди выходят из зданий и заходят в них
+function pedAnim(p, dt) {
+  if (p.in > 0) { const b = p.from; p.in = Math.max(0, p.in - dt * .9); if (b && blds.includes(b)) { const [bx, bz] = bEdge(b), k = p.in * .45; _d.position.x += (bx - _d.position.x) * k; _d.position.z += (bz - _d.position.z) * k; } }
+  else if (p.out != null) { const b = p.to; p.out += dt * .9; if (b && blds.includes(b)) { const [bx, bz] = bEdge(b), k = Math.min(1, p.out) * .45; _d.position.x += (bx - _d.position.x) * k; _d.position.z += (bz - _d.position.z) * k; } if (p.out >= 1) p.done = true; }
+}
+const stepCarP2 = stepCar;
+stepCar = function (c) {
+  if (c.ped && c.path) { if (c.out != null) return; if (c.pk + 1 >= c.path.length - 1) { c.out = 0; c.t = .999; return; } }
+  return stepCarP2(c);
+};
+// разные люди: дети, пожилые, зонты, собаки, сумки
+const pedUmb = new THREE.InstancedMesh(vgeo([[.006, .08, .006, 0, .1, 0, '#2b2e33'], [.11, .012, .11, 0, .17, 0, 'b'], [.07, .02, .07, 0, .182, 0, 'b']]), vehMat, PED);
+const pedDog = new THREE.InstancedMesh(vgeo([[.05, .022, .02, .07, .018, .05, 'b'], [.02, .02, .02, .1, .03, .05, 'b'], [.006, .018, .006, .05, .002, .045, '#2b2e33'], [.006, .018, .006, .09, .002, .045, '#2b2e33']]), vehMat, 40);
+const pedBag = new THREE.InstancedMesh(vgeo([[.02, .028, .012, 0, .03, .024, 'b']]), vehMat, PED);
+const UMBC = ['#e5484d', '#2f6fd0', '#f5a524', '#2fbf6f', '#6a4a8a', '#2b2e33'], DOGC = ['#c8a070', '#3a2a1a', '#f2f0ea', '#8a6a4a'], BAGC = ['#e0a43a', '#c8371e', '#f2f0ea', '#3f6b52'];
+for (const m of [pedUmb, pedDog, pedBag]) { m.count = 0; m.frustumCulled = false; m.castShadow = true; for (let q = 0; q < m.instanceMatrix.count; q++) m.setColorAt(q, _c.set('#fff')); scene.add(m); }
+let pxU = 0, pxD = 0, pxB = 0;
+function pedScale(p) { const a = p.who?.age; return a != null && a < 12 ? .72 : a != null && a < 16 ? .86 : 1; }
+function pedExtra(p) {
+  if (p.vU == null) { p.vU = R(); p.vD = R(); p.vB = R(); }
+  if (WF.rain > .3 && p.vU < .75 && pxU < PED) { pedUmb.setMatrixAt(pxU, _d.matrix); pedUmb.setColorAt(pxU, _c.set(UMBC[Math.floor(p.vU * 8) % UMBC.length])); pxU++; }
+  if (p.who && p.goal === 'fun' && p.vD < .25 && pxD < 40) { pedDog.setMatrixAt(pxD, _d.matrix); pedDog.setColorAt(pxD, _c.set(DOGC[Math.floor(p.vD * 16) % DOGC.length])); pxD++; }
+  if (p.who && (p.goal === 'home' || p.goal === 'shop') && p.vB < .45 && pxB < PED) { pedBag.setMatrixAt(pxB, _d.matrix); pedBag.setColorAt(pxB, _c.set(BAGC[Math.floor(p.vB * 9) % BAGC.length])); pxB++; }
+}
+function pedExtraEnd() {
+  for (const [m, c] of [[pedUmb, pxU], [pedDog, pxD], [pedBag, pxB]]) { m.count = c; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  pxU = pxD = pxB = 0;
+}
+// ---------- новые машины
+const suvP = [[.24, .07, .12, 0, .028, 0, 'b'], [.15, .06, .112, -.02, .098, 0, GLc], [.15, .012, .11, -.02, .158, 0, 'b'], ...whl([.08, -.08])];
+const NVK = {
+  suv: { len: .24, max: 30, cols: ['#2b2e33', '#f2f0ea', '#8a8f96', '#1d2a3a', '#7a2a3a', '#3f6b52'], p: suvP },
+  pickup: { len: .25, max: 15, cols: ['#c8371e', '#2f6fd0', '#f2f0ea', '#3f6b52', '#e0a43a'], p: [[.25, .06, .115, 0, .025, 0, 'b'], [.09, .06, .11, .05, .085, 0, GLc], [.09, .012, .11, .05, .145, 0, 'b'], [.11, .03, .115, -.065, .085, 0, '#3a3a3a'], ...whl([.085, -.085])] },
+  sport: { len: .21, max: 8, cols: ['#e5484d', '#f5c518', '#2f6fd0', '#f2f0ea', '#ff7a1a'], p: [[.21, .04, .11, 0, .02, 0, 'b'], [.09, .035, .095, -.01, .06, 0, GLc], [.03, .01, .1, -.095, .065, 0, '#161616'], ...whl([.07, -.07])] },
+  minivan: { len: .23, max: 15, cols: ['#f2f0ea', '#8a8f96', '#2f6fd0', '#9ad04a', '#d0d4d8'], p: [[.23, .1, .115, 0, .022, 0, 'b'], [.2, .045, .118, -.01, .075, 0, GLc], [.2, .01, .11, -.01, .123, 0, 'b'], ...whl([.075, -.075])] },
+  moto: { len: .12, max: 15, cols: ['#2b2e33', '#e5484d', '#2f6fd0', '#f5a524'], p: [[.12, .03, .02, 0, .03, 0, 'b'], [.03, .045, .025, -.01, .055, 0, '#2b2e33'], [.022, .022, .022, -.01, .1, 0, '#e5484d'], [.04, .04, .012, .05, 0, 0, DKc], [.04, .04, .012, -.05, 0, 0, DKc]] },
+  police: { len: .22, max: 6, cols: ['#f2f0ea'], p: [...sedanP, [.21, .02, .113, 0, .06, 0, '#1d3a8a'], [.02, .015, .03, -.015, .135, .02, '#e5484d'], [.02, .015, .03, -.015, .135, -.02, '#2f6fd0']] },
+  ambulance: { len: .26, max: 6, cols: ['#f2f0ea'], p: [[.26, .13, .12, 0, .022, 0, 'b'], [.012, .05, .1, .131, .09, 0, GLc], [.2, .015, .122, -.02, .09, 0, '#e5484d'], [.02, .015, .03, .09, .16, 0, '#2f6fd0'], ...whl([.09, -.09])] },
+  garbage: { len: .3, max: 6, cols: ['#3f9b52', '#e0a43a'], p: [[.08, .1, .12, .105, .022, 0, 'b'], [.012, .04, .1, .146, .08, 0, GLc], [.2, .14, .125, -.04, .03, 0, '#d8d8d8'], ...whl([.11, -.02, -.11])] },
+};
+for (const k in NVK) { const v = NVK[k]; v.m = new THREE.InstancedMesh(vgeo(v.p), vehMat, v.max); v.m.count = 0; v.m.castShadow = true; v.m.frustumCulled = false; for (let q = 0; q < v.max; q++) v.m.setColorAt(q, _c.set('#fff')); scene.add(v.m); VK[k] = v; }
+Object.assign(PRIV, { suv: 1, pickup: 1, sport: 1, minivan: 1, moto: 1 });
+const SVCV = { police: 'police', ambulance: 'hosp', garbage: 'dump' };
+const fleetWantP = fleetWant;
+fleetWant = function () {
+  const w = fleetWantP(), s = w.sedan || 0, h = G.hour;
+  w.suv = Math.min(30, Math.round(s * .22)); w.pickup = Math.min(15, Math.round(s * .1)); w.sport = Math.min(8, Math.round(s * .05)); w.minivan = Math.min(15, Math.round(s * .1)); w.moto = Math.min(15, Math.round(s * .1) * (WF.rain > .3 || season() === 3 ? 0 : 1));
+  w.sedan = Math.max(0, s - w.suv - w.pickup - w.sport - w.minivan - w.moto);
+  const cnt = t => blds.filter(b => (b.type === t || (t === 'dump' && b.type === 'recycle')) && b.born === -1 && !b.burnt).length;
+  w.police = Math.min(6, cnt('police') * 2); w.ambulance = Math.min(6, cnt('hosp') * (h > 7 && h < 22 ? 2 : 1)); w.garbage = h > 5 && h < 12 ? Math.min(6, cnt('dump') * 2) : 0;
+  return w;
+};
+function svcTrip(k) {
+  const base = pick(blds.filter(b => (b.type === SVCV[k] || (k === 'garbage' && b.type === 'recycle')) && b.born === -1 && !b.burnt)), homes = npcIndex().home || [];
+  if (!base || !homes.length) return null; const h = pick(homes);
+  const fr = roadsNear(base), to = roadsNear(h); if (!fr.length || !to.length) return null;
+  const p1 = roadPath(fr, new Set(to), 400); if (!p1 || p1.length < 2) return null;
+  const last = p1[p1.length - 1], p2 = roadPath([last[0] * N + last[1]], new Set(fr), 400); if (!p2) return null;
+  return { a: base, b: base, kind: 'other', path: p1.concat(p2.slice(1)) };
+}
+const spawnCarS = spawnCar;
+spawnCar = function (k) {
+  if (SVCV[k]) { if (spawnB-- <= 0) return null; const tr = svcTrip(k); if (!tr || tr.path.length < 3) return null; const c = spawnCar0(k); c.priv = 1; startTrip(c, tr); c.from = tr.a; c.in = 1; c.sp = 1.1 + R() * .3; return c; }
+  return spawnCarS(k);
+};
+// ---------- фонари и освещение дорог
+T.lamp = { cat: 'road', name: 'Фонарь', cost: 40 };
+T.lampall = { cat: 'road', name: 'Фонари вдоль всех дорог', cost: 30 };
+HINT.lamp = 'Нажмите на дорогу, чтобы поставить или убрать фонарь. Фонарь горит, если к дороге подведены столбы ЛЭП от электростанции';
+HINT.lampall = 'Нажмите в любом месте: фонари встанут через клетку вдоль всех дорог';
+const lampList = [];
+let litCov = new Set();
+function lampPowered(k) { return (G.pop || 0) < UTIL_MIN || NETS.pw.has(k); }
+function lampUpdate() {
+  const pos = []; litCov = new Set(); let on = 0, off = 0;
+  for (const [x, y, z, k] of lampList) { if (lampPowered(k)) { pos.push(x, y, z); on++; const i = Math.floor(k / N), j = k % N; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) litCov.add((i + a) * N + j + c); } else off++; }
+  lampPts.geometry.dispose(); lampPts.geometry = new THREE.BufferGeometry(); lampPts.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  G.lampS = { on, off };
+}
+function lampDraw(k, c, i, j, x, z) {
+  if (!c.lp) return; const lx = x + .43, lz = z - .43;
+  k.cyl(.012, .016, .55, MAT.dark, lx, .05, lz, 5); k.box(.1, .03, .05, MAT.lamp, lx - .04, .59, lz);
+  lampList.push([lx - .05, .55, lz, i * N + j]);
+}
+function lampAt(i, j) {
+  const c = cell(i, j); if (c?.t !== 1) { toast('Фонарь ставится на дорогу'); return; }
+  if (c.lp) ask('Убрать фонарь?', 'Убрать', () => { c.lp = 0; buildRoads(); lampUpdate(); sfx(); }, true);
+  else ask(`Поставить фонарь за ${fmt(T.lamp.cost)} ₰? Он горит ночью, если к дороге подведены столбы ЛЭП.`, 'Поставить', () => { if (!pay(T.lamp.cost)) return; c.lp = 1; buildRoads(); lampUpdate(); floatText(wx(i), .6, wx(j), 'Фонарь', '#ffd34d'); sfx(); });
+}
+function lampAll() {
+  const L = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = grid[i * N + j]; if (c.t === 1 && !c.lp && (i + j) % 2 === 0 && !c.wat) L.push(c); }
+  if (!L.length) { toast('Фонари уже стоят вдоль всех дорог'); return; }
+  const cost = L.length * T.lampall.cost;
+  ask(`Поставить ${L.length} фонарей вдоль всех дорог за ${fmt(cost)} ₰? Не забудьте столбы ЛЭП, без них фонари не горят.`, 'Поставить', () => { if (!pay(cost)) return; for (const c of L) c.lp = 1; buildRoads(); lampUpdate(); toast(`Поставлено фонарей: ${L.length}`); sfx(); });
+}
+function darkTerm(b) { // тёмные улицы ночью у дома
+  if ((G.pop || 0) < UTIL_MIN || !T[b.type].pop) return 0;
+  return perim(b).some(k => litCov.has(k)) ? 0 : -3;
+}
 
 // ---------- цикл
 const clock = new THREE.Clock();
