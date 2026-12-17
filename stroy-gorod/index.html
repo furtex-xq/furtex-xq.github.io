@@ -44,6 +44,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .card.on{border-color:var(--acc);background:#eef1fb;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .card[disabled]{opacity:.45;cursor:not-allowed}
 .card[disabled] small{color:var(--mut)}
+#pedc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 200px);z-index:30;background:var(--card,#fff);color:var(--ink);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:12px 14px;display:grid;gap:3px;width:min(330px,92vw)}#pedc small{color:#5b6472;display:block}#pedc .pcb{display:flex;gap:6px;margin-top:6px}#pedc .pcb .btn{flex:1;padding:6px 8px}
 #toasts{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 64px);left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:max-content;max-width:94vw}
 .toast{background:rgba(10,14,24,.88);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;animation:tin .25s ease-out;text-align:center}
 .toast.gold{background:#ffd34d;color:#16181d;font-weight:600}
@@ -166,7 +167,7 @@ body.front #top,body.front #bar,body.front #mini{display:none!important}
   <button id="cityB">Мэрия</button>
   <button id="menuB" aria-expanded="false">Меню</button>
 </header>
-<div id="toasts" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div><div id="pedc" hidden></div>
 <canvas id="mini" width="160" height="160" aria-label="Миникарта"></canvas>
 <button id="photoExit" hidden>Выйти из фоторежима</button><button id="rideExit" hidden>Выйти</button><button id="hmExit" hidden>Скрыть тепловую карту</button>
 <div id="bar">
@@ -307,6 +308,8 @@ const T = {
   port:   { cat:'job', tab:'trans', name:'Речной порт', cost:3500, jobs:90, up:12, s:2, unlock:1000, bank:1, river:1 },
   airport:{ cat:'svc', tab:'trans', name:'Аэропорт', cost:9000, up:40, s:2, r:0, unlock:2500, svc:'air' },
   avenue: { cat:'road', name:'Сделать проспектом', cost:60 },
+  tlight: { cat:'road', name:'Светофор', cost:150 },
+  zebra:  { cat:'road', name:'Пешеходный переход', cost:40 },
   zres:   { cat:'zone', name:'Жилая зона', cost:2 },
   zcom:   { cat:'zone', name:'Торговая зона', cost:2 },
   zind:   { cat:'zone', name:'Промышленная зона', cost:2 },
@@ -1141,12 +1144,13 @@ scene.add(lampPts);
 const hsh = (i, j, k) => { const s = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5; return s - Math.floor(s); };
 const signTex = (draw) => new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.clearRect(0, 0, 64, 64); draw(g); }), transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .6 });
 MAT.sSpeed = signTex(g => { g.fillStyle = '#d0202a'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 22, 0, 7); g.fill(); g.fillStyle = '#111'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText('60', 32, 42); });
+MAT.sZebra = signTex(g => { g.fillStyle = '#1f5fd0'; g.fillRect(2, 2, 60, 60); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(32, 8); g.lineTo(58, 56); g.lineTo(6, 56); g.fill(); g.fillStyle = '#111'; g.fillRect(28, 26, 8, 22); g.beginPath(); g.arc(32, 21, 4, 0, 7); g.fill(); });
 MAT.sYield = signTex(g => { g.fillStyle = '#d0202a'; g.beginPath(); g.moveTo(2, 6); g.lineTo(62, 6); g.lineTo(32, 60); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(14, 13); g.lineTo(50, 13); g.lineTo(32, 46); g.fill(); });
 MAT.sPed = signTex(g => { g.fillStyle = '#2a62c8'; g.fillRect(2, 2, 60, 60); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(32, 8); g.lineTo(58, 56); g.lineTo(6, 56); g.fill(); g.fillStyle = '#111'; g.fillRect(29, 26, 6, 18); g.beginPath(); g.arc(32, 21, 4, 0, 7); g.fill(); });
 MAT.puddle = M('#5d7d96', { roughness: .05, metalness: .4 });
 let exit2 = false;
 function buildRoads() {
-  roadLayer.clear(); tlSet.clear(); exit2 = false;
+  roadLayer.clear(); tlSet.clear(); zbSet.clear(); exit2 = false;
   const k = new Kit(), lamps = [];
   const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -1168,14 +1172,19 @@ function buildRoads() {
         else for (let s = -2; s <= 2; s++) k.add(new THREE.BoxGeometry(a ? .14 : .05, .006, a ? .05 : .14), MAT.mark, x + a * .36 + (a ? 0 : s * .1), .022, z + b * .36 + (b ? 0 : s * .1));
       } else k.box(a ? .14 : 1, .05, a ? 1 : .14, MAT.walk, x + a * .43, 0, z + b * .43);
     });
-    if (n === 4) { // светофоры
+    if (c.zb && n === 2 && ((con[0] && con[1]) || (con[2] && con[3]))) { // зебра
+      zbSet.add(i * N + j); const hz = con[0];
+      for (let s = -3; s <= 3; s++) k.box(hz ? .34 : .07, .007, hz ? .07 : .34, MAT.white, x + (hz ? 0 : s * .12), .024, z + (hz ? s * .12 : 0));
+      for (const sd of [-1, 1]) { const px = x + (hz ? .18 * sd : .45 * sd), pz = z + (hz ? .45 * sd : .18 * sd); k.cyl(.007, .007, .32, MAT.dark, px, .05, pz, 5); k.box(.09, .09, .012, MAT.sZebra, px, .4, pz); }
+    }
+    if ((n === 4 && c.tl !== 2) || (n === 3 && c.tl === 1)) { // светофоры
       tlSet.add(i * N + j);
       for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const px = x + a * .45, pz = z + b * .45;
         k.cyl(.01, .012, .42, MAT.dark, px, .05, pz, 5); k.box(.05, .13, .05, MAT.dark, px, .4, pz);
         ['r', 'y', 'g'].forEach((c, q) => { k.box(.012, .028, .028, TLM['x' + c], px - a * .03, .5 - q * .038, pz); k.box(.028, .028, .012, TLM['z' + c], px, .5 - q * .038, pz - b * .03); });
       }
-    } else if (n === 3 && hsh(i, j, 5) < .7) {
+    } else if (n === 3 && hsh(i, j, 5) < .7 && !c.zb) {
       const d = con.findIndex(c => !c), [a, b] = D[d];
       k.cyl(.007, .007, .32, MAT.dark, x + a * .45 + b * .3, .05, z + b * .45 + a * .3, 5);
       k.add(new THREE.PlaneGeometry(.12, .12), MAT.sYield, x + a * .45 + b * .3, .4, z + b * .45 + a * .3, a ? Math.PI / 2 : 0);
@@ -1387,7 +1396,7 @@ function updLights(dt) {
   const st = { xg: xGo, xy: ph >= 3.2 && ph < 4, xr: ph >= 4, zg: zGo, zy: ph >= 7.2, zr: ph < 4 };
   for (const k in TLM) TLM[k].color.copy(st[k] ? TLM[k].userData.on : TLM[k].userData.off);
 }
-const lane = new Map();
+const lane = new Map(), zbSet = new Set(), zbBusy = new Set();
 function updCars(dt, night) {
   if (!fleetW || (fleetT -= dt) < 0) { fleetT = 1; fleetW = fleetWant(); }
   for (const k in VK) {
@@ -1396,15 +1405,17 @@ function updCars(dt, night) {
     for (let q = cars.length - 1; q >= 0 && have > fleetW[k]; q--) if (cars[q].k === k) { cars.splice(q, 1); have--; }
   }
   updLights(dt);
+  zbBusy.clear(); for (const p of peds) if (p.cross > 0) zbBusy.add(p.i * N + p.j);
   lane.clear();
   for (const c of cars) { const key = (c.i * N + c.j) * 2048 + c.ni * N + c.nj; let a = lane.get(key); if (!a) lane.set(key, a = []); a.push(c); }
   const spd = G.speed * .9 * (law('speed') ? .7 : 1) * (G.bliz > G.day ? .5 : 1) * (1 - WF.rain * .15 - (WF.snow * .3 + SU.uSnow.value * .1) * SKc.snow);
   const idx = {}; for (const k in VK) idx[k] = 0;
   let n = 0; const lit = nightF > .05;
   for (const c of cars) {
-    if (cell(c.ni, c.nj)?.t !== 1 || cell(c.i, c.j)?.t !== 1) { const [i, j] = pick(roadsCache); c.i = c.ni = i; c.j = c.nj = j; c.t = 1; }
+    if (cell(c.ni, c.nj)?.t !== 1 || cell(c.i, c.j)?.t !== 1) { const [i, j] = pick(roadsCache); c.i = c.ni = i; c.j = c.nj = j; c.t = 1; c.path = null; }
     const L = VK[c.k].len; let dx = c.ni - c.i, dz = c.nj - c.j;
     let nt = c.t + dt * c.sp * spd;
+    if ((dx || dz) && zbBusy.has(c.ni * N + c.nj)) { const stop = .3 - L / 2; if (c.t <= stop + 1e-3 && nt > stop) nt = Math.max(c.t, stop); }
     if ((dx || dz) && tlSet.has(c.ni * N + c.nj)) { const stop = .44 - L / 2; if (!(dx ? xGo : zGo) && c.t <= stop + 1e-3 && nt > stop) nt = Math.max(c.t, stop); }
     const a = lane.get((c.i * N + c.j) * 2048 + c.ni * N + c.nj);
     if (a) for (const o of a) if (o !== c && o.t > c.t) { const g = o.t - (VK[o.k].len + L) / 2 - .05; if (nt > g) nt = Math.max(c.t, g); }
@@ -1434,19 +1445,20 @@ const pedRest = new THREE.InstancedMesh(vgeo([[.014, .05, .013, 0, 0, .009, '#2b
 for (const m of [pedBody, pedRest]) { m.count = 0; m.frustumCulled = false; m.castShadow = true; scene.add(m); }
 for (let q = 0; q < PED; q++) pedBody.setColorAt(q, _c.set('#fff'));
 const peds = [];
-function updPeds(dt) {
+function updPeds(dt, ext) {
   const want = Math.floor(Math.min(PED, (G.pop / 16 + roadsCache.length / 3) * gx('peds', 1)) * (nightF > .6 ? .3 : 1) * (1 - WF.rain * .65));
-  while (peds.length < want && roadsCache.length > 1) { const [i, j] = pick(roadsCache); peds.push({ i, j, ni: i, nj: j, t: 1, sp: .22 + R() * .15, side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6 }); }
-  if (peds.length > want) peds.length = want;
+  if (!ext) while (peds.length < want && roadsCache.length > 1) { const [i, j] = pick(roadsCache); peds.push({ i, j, ni: i, nj: j, t: 1, sp: .22 + R() * .15, side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6 }); }
+  if (!ext && peds.length > want) peds.length = want;
   let n = 0;
   for (const p of peds) {
-    if (cell(p.ni, p.nj)?.t !== 1 || cell(p.i, p.j)?.t !== 1) { const [i, j] = pick(roadsCache); p.i = p.ni = i; p.j = p.nj = j; p.t = 1; }
-    p.t += dt * p.sp * G.speed * .5; if (p.t >= 1) stepCar(p);
+    if (cell(p.ni, p.nj)?.t !== 1 || cell(p.i, p.j)?.t !== 1) { const [i, j] = pick(roadsCache); p.i = p.ni = i; p.j = p.nj = j; p.t = 1; if (p.path) { p.path = null; p.life = 8; } }
+    if (p.cross > 0) { p.cross -= dt * Math.max(G.speed, .3) * .9; p.side = p.cross > 0 ? p.cs * (2 * p.cross - 1) : -p.cs; }
+    else { p.t += dt * p.sp * G.speed * .5 * (p.who ? 4 : 1); if (p.wantX && p.t >= .5) { p.wantX = false; if (R() < .6) { p.cross = 1; p.cs = p.side; p.t = .5; } } if (p.t >= 1) stepCar(p); }
     const dx = p.ni - p.i, dz = p.nj - p.j, t = Math.min(p.t, 1), still = !dx && !dz;
     p.ph += dt * G.speed * 9;
     _d.position.set(wx(p.i) + dx * t + (still ? .41 * p.side : -dz * .41 * p.side), .05 + (G.speed ? Math.abs(Math.sin(p.ph)) * .008 : 0), wx(p.j) + dz * t + (still ? 0 : dx * .41 * p.side));
     if (!still) p.ry = Math.atan2(-dz, dx);
-    _d.rotation.set(0, p.ry || 0, 0); _d.scale.set(1, 1, 1); _d.updateMatrix();
+    _d.rotation.set(0, p.ry || 0, 0); _d.scale.set(1, 1, 1); _d.updateMatrix(); p.px = _d.position.x; p.pz = _d.position.z;
     pedBody.setMatrixAt(n, _d.matrix); pedRest.setMatrixAt(n, _d.matrix); pedBody.setColorAt(n, p.col); n++;
   }
   pedBody.count = pedRest.count = n;
@@ -1478,7 +1490,7 @@ function serialize() {
       g: grid.map(c => c.t === 1 ? 1 + c.ph * 10 : c.tree ? 3 : 0).join(','),
       b: blds.map(b => [b.type, b.i, b.j, Math.round(b.pop), b.rot, b.v, b.u, b.set, b.day, b.angry, b.boost, b.burnt ? 1 : 0, b.born === -1 ? 1 : +(b.prog || 0).toFixed(3), b.el ?? 1, Math.round(b.elAt || 0)]), confirm: G.confirm, isl: G.isl || null, diff: G.diff ?? 1, own: G.own || {}, buff: G.buff || {}, food: { stock: Math.round(G.food?.stock || 0) }, foodSet: G.foodSet || null, aid: G.aid || {}, cu: G.cu || {}, ev: G.ev || {}, evCd: G.evCd || {}, autoEl: !!G.autoEl, wireTip: G.wireTip || 0,
       r: reqs.map(r => [blds.indexOf(r.b), r.kind, r.arg ?? null, r.due, r.text]),
-      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
+      z: grid.map(c => c.z || 0).join(''), rt: grid.map(c => c.rt ? 1 : 0).join(''), tl: grid.map(c => c.t === 1 && c.tl ? c.tl : 0).join(''), zb: grid.map(c => c.t === 1 && c.zb ? 1 : 0).join(''), quest: G.quest, ach: G.ach, news: (G.news || []).slice(0, 15), hist: G.hist, scen: G.scen, dis: G.disasters, won: G.wonElect, surv: G.survived, taxB: G.taxB, loans: G.loans, bonds: G.bonds, corr: G.corr, sea: G.seasons, wxOn: G.weatherOn, wx: G.wx, meta: { pop: Math.round(G.pop), day: G.day, money: Math.round(G.money), at: Date.now() },
   };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(serialize())); } catch (e) {} }
@@ -1497,6 +1509,7 @@ function loadData(d) {
   G.own = d.own || {}; G.buff = d.buff || {}; G.food = { stock: d.food?.stock ?? 300 }; G.foodSet = d.foodSet || null; G.aid = d.aid || {}; G.cu = d.cu || {}; G.ev = d.ev || {}; G.evCd = d.evCd || {}; G.autoEl = !!d.autoEl; G.wireTip = d.wireTip || 0;
   worldVisuals();
   G.confirm = d.confirm ?? true; G.seasons = d.sea ?? true; G.taxB = d.taxB ?? 1; G.quest = d.quest ?? (d.b.length > 8 ? 4 : 0); G.ach = d.ach || {}; G.news = d.news || []; G.hist = d.hist || { p: [], m: [], h: [] }; G.scen = d.scen || null; G.disasters = d.dis ?? true; G.wonElect = !!d.won; G.survived = !!d.surv; G.loans = d.loans || []; G.bonds = d.bonds || []; G.corr = d.corr ?? .03; if (d.z) grid.forEach((c, n) => { c.z = +d.z[n] || 0; }); if (d.rt) { grid.forEach((c, n) => { c.rt = c.t === 1 && d.rt[n] === '1' ? 1 : 0; }); buildRoads(); } zonesDirty = true; G.weatherOn = d.wxOn ?? true; G.wx = d.wx || null;
+  if (d.tl || d.zb) { grid.forEach((c, n) => { c.tl = +(d.tl?.[n] || 0) || 0; c.zb = d.zb?.[n] === '1' ? 1 : 0; }); buildRoads(); }
   for (const [n, kind, arg, due, text] of d.r || []) { const b = list[n]; if (!b) continue; const r = { b, kind, arg, due, text }; r.spr = new THREE.Sprite(markMat); r.spr.scale.set(.6, .6, .6); r.spr.renderOrder = 10; fxLayer.add(r.spr); reqs.push(r); }
   return true;
 }
@@ -1680,7 +1693,7 @@ function simHour(quiet) {
     b.parts = [['База', 46], ['Сквер рядом', b.cov.park ? 9 : 0], ['Школа рядом', b.cov.school ? 9 : 0], ['Детский сад', b.cov.kinder ? 5 : 0], ['Поликлиника рядом', b.cov.hosp ? 10 : 0], ['Университет', b.cov.univ ? 4 : 0], ['Второй выезд по мосту', exit2 ? 3 : 0], ['Пляж летом', b.cov.beach && season() === 1 && (G.wpol || 0) < .4 ? 5 : 0], ['Набережная', b.cov.embank ? 3 : 0], ['Парковка рядом', b.cov.parking ? 3 : 0], ['Качество услуг', Math.min(b.sq, 10)],
       ['Работа', jobTerm], ['Магазины', shopTerm], ['Преступность', -b.crime * .4], ['Ямы на дорогах', holeTerm], ['Дым завода', b.dirty ? -16 : 0], ['Красивый дом', t.hap ? 4 : 0], ['Улучшения', b.e.hap],
       ['Квартплата', RENT_H[b.set]], ['Налоги', TAX.hap[G.tax]], ['Законы', lawHap], ['Настроение работников', whAvg * .4], ['Обида', b.angry > G.day ? -12 : 0], ['Просьба выполнена', b.boost > G.day ? 6 : 0], ['Пожар', b.burnt ? -40 : 0], ['Электричество', lk.includes('power') ? -14 : 0], ['Водопровод', lk.includes('water') ? -14 : 0], ['Канализация', lk.includes('sewer') ? -6 : 0], ['Вывоз мусора', lk.includes('trash') ? -8 : 0], ['Здоровье', (b.health - 70) * .2], ['Шум', -b.noise * .6], ['Пробки', -G.cong * 10], ['Транспорт рядом', b.cov.metro ? 5 : b.cov.stop ? 3 : 0], ['Театр, кино, музей', b.cov.culture ? 4 : 0], ['Стадион', b.cov.sport ? 3 : 0], ['Храм рядом', b.cov.faith ? 2 : 0], ['Почта и связь', (b.cov.post ? 1.5 : 0) + (b.cov.net ? 2 : 0)], ['Ночная жизнь', G.hasClub ? 2 : 0], ['Стихия', (G.heat > G.day ? (b.cov.hosp ? -3 : -8) : 0) + (G.bliz > G.day ? -5 : 0)]];
-    if (SKc.hap) b.parts.push(['Покупки для города', SKc.hap]); { const ft = foodTerm(); if (ft) b.parts.push(['Еда', Math.round(ft)]); } if (AIDc.hap) b.parts.push(['Господдержка', Math.round(AIDc.hap * 10) / 10]); if (lk.includes('wire')) b.parts.push(['Нет электропроводки', -15]);
+    if (SKc.hap) b.parts.push(['Покупки для города', SKc.hap]); { const ft = foodTerm(); if (ft) b.parts.push(['Еда', Math.round(ft)]); } if (AIDc.hap) b.parts.push(['Господдержка', Math.round(AIDc.hap * 10) / 10]); if (lk.includes('wire')) b.parts.push(['Нет электропроводки', -15]); { const ct = commuteTerm(b); if (ct) b.parts.push([ct === -8 ? 'Нет дороги к дому' : 'Дорога до работы', ct]); const sf = safetyTerm(b); if (sf) b.parts.push([sf > 0 ? 'Безопасные переходы' : 'Опасно переходить дорогу', sf]); }
     b.hap = clamp(b.parts.reduce((s, p) => s + p[1], 0), 0, 100);
     const w = Math.max(b.pop, 1); hs += b.hap * w; ws += w; cs += b.crime * w;
     b.lv = clamp(25 + b.hap * .45 + (nearWater(b.i, b.j, 1) ? 10 : 0) + (b.cov.park ? 6 : 0) - (b.dirty ? 12 : 0) - b.noise * .6 + (b.cov.univ ? 4 : 0), 5, 100);
@@ -1923,6 +1936,8 @@ function tileAction(i, j) {
   const c = cell(i, j);
   if (!tool) { if (c?.b) showInfo(c.b); else hideInfo(); return; }
   if (tool === 'reclaim') { reclaimAt(i, j); return; }
+  if (tool === 'tlight') { tlightAt(i, j); return; }
+  if (tool === 'zebra') { zebraAt(i, j); return; }
   if (tool === 'road') {
     if (!c) { toast('Здесь дорогу не проложить'); return; }
     if (!anchor) { anchor = [i, j]; setPend(null); setHint('Теперь нажмите конец дороги'); updGhost(i, j); return; }
@@ -2066,7 +2081,7 @@ addEventListener('pointerup', e => {
   ptrs.delete(e.pointerId);
   if (!down || e.target !== el) { if (!ptrs.size) down = null; return; }
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-  if (!multi && moved < (coarse ? 12 : 6) && performance.now() - down.t < 600 && down.b === 0) { const [i, j] = tileAt(e.clientX, e.clientY); if (i != null) tileAction(i, j); updStats(); }
+  if (!multi && moved < (coarse ? 12 : 6) && performance.now() - down.t < 600 && down.b === 0 && !pickPed(e.clientX, e.clientY)) { const [i, j] = tileAt(e.clientX, e.clientY); if (i != null) tileAction(i, j); updStats(); }
   if (!ptrs.size) down = null;
 });
 addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); multi = true; });
@@ -2099,7 +2114,7 @@ function renderCards() {
   const list = Object.entries(T).filter(([, t]) => (t.tab || t.cat) === cat);
   $('#cards').innerHTML = list.map(([k, t]) => {
     const ok = avail(k);
-    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○', reclaim: '⛰' }[k] || ''}</div>`;
+    const img = thumbs[k] ? `<img src="${thumbs[k]}" alt="">` : `<div class="ic">${{ road: '═', avenue: '☰', bull: '✕', fix: '●', fixall: '●●', move: '⇄', zres: '<b style="color:#2fbf6f">Ж</b>', zcom: '<b style="color:#3fa1ff">Т</b>', zind: '<b style="color:#e0a43a">П</b>', zclear: '○', reclaim: '⛰', tlight: '🚦', zebra: '<b style="letter-spacing:-2px">▮▮▮</b>' }[k] || ''}</div>`;
     const price = T[k].cat === 'zone' ? (t.cost ? t.cost + ' ₽ за клетку' : 'бесплатно') : k === 'fixall' ? `${fmt(holes * t.cost)} ₽` : k === 'move' ? '25% цены' : k === 'bull' ? 'от 5 ₽' : `${fmt(t.cost)} ₽`;
     const no = !G.sandbox && G.money < (k === 'fixall' ? holes * t.cost : t.cost);
     return `<button class="card${tool === k ? ' on' : ''}" data-t="${k}" ${ok ? '' : 'disabled'}>${img}<span>${t.name}</span><small class="${no ? 'no' : ''}">${ok ? price : 'с ' + fmt(t.unlock) + ' жит.'}</small></button>`;
@@ -3977,6 +3992,183 @@ function setLang(l) {
   if (!$('#gset').hidden) renderGSet(); if (!$('#city').hidden) renderCity(); updStats();
 }
 
+// ---------- жители: распорядок дня, маршруты, карточка
+const RD = new Int32Array(1); let rdBuf = new Int32Array(0), rdPrev = new Int32Array(0);
+function roadsNear(b) { // дорожные клетки вокруг здания
+  const s = T[b.type].s || 1, out = [];
+  for (let a = -1; a <= s; a++) for (let c = -1; c <= s; c++) { if ((a >= 0 && a < s && c >= 0 && c < s) || ((a === -1 || a === s) && (c === -1 || c === s))) continue; if (cell(b.i + a, b.j + c)?.t === 1) out.push((b.i + a) * N + b.j + c); }
+  return out;
+}
+function roadPath(from, toSet, maxLen = 400) { // BFS по дорогам, from/to — индексы i*N+j
+  if (rdBuf.length !== N * N) { rdBuf = new Int32Array(N * N); rdPrev = new Int32Array(N * N); }
+  RD[0]++; const stamp = RD[0], q = [];
+  for (const s of from) { rdBuf[s] = stamp; rdPrev[s] = -1; q.push(s); }
+  for (let h = 0; h < q.length && h < 20000; h++) {
+    const k = q[h];
+    if (toSet.has(k)) { const p = []; for (let x = k; x >= 0; x = rdPrev[x]) p.push([Math.floor(x / N), x % N]); p.reverse(); return p.length <= maxLen ? p : null; }
+    const i = Math.floor(k / N), j = k % N;
+    for (const [a, c] of DIRS) { const ii = i + a, jj = j + c; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue; const kk = ii * N + jj; if (rdBuf[kk] === stamp || grid[kk].t !== 1) continue; rdBuf[kk] = stamp; rdPrev[kk] = k; q.push(kk); }
+  }
+  return null;
+}
+const live = b => b.born === -1 && !b.burnt;
+const KIND = b => { const t = T[b.type]; if (t.pop) return 'home'; if (t.svc === 'school' || t.svc === 'kinder' || t.svc === 'univ') return 'study';
+  if (t.tab === 'shops' || b.type === 'shop' || b.type === 'mall' || b.type === 'market') return 'shop';
+  if (['park', 'culture', 'sport', 'beach', 'faith', 'embank'].includes(t.svc) || ['bigpark', 'plaza', 'club', 'hotel', 'monument', 'ferris'].includes(b.type)) return 'fun';
+  if (t.svc === 'hosp') return 'hosp'; if (t.jobs) return 'work'; return 'other'; };
+const GOAL = { work: 'идёт на работу', study: 'идёт на учёбу', shop: 'идёт в магазин', fun: 'гуляет, идёт отдохнуть', hosp: 'идёт к врачу', home: 'идёт домой', other: 'идёт по делам' };
+function plan(hr) { // [откуда, куда, вес]
+  if (hr >= 6 && hr < 9.5) return [['home', 'work', 6], ['home', 'study', 3], ['home', 'shop', 1]];
+  if (hr >= 9.5 && hr < 12) return [['home', 'shop', 3], ['home', 'hosp', 1], ['home', 'fun', 2], ['work', 'shop', 1]];
+  if (hr >= 12 && hr < 14) return [['work', 'shop', 3], ['study', 'home', 2], ['home', 'fun', 2], ['work', 'fun', 1]];
+  if (hr >= 14 && hr < 17) return [['study', 'home', 3], ['home', 'fun', 3], ['home', 'shop', 2], ['home', 'hosp', 1]];
+  if (hr >= 17 && hr < 20) return [['work', 'home', 6], ['work', 'shop', 3], ['home', 'fun', 2], ['shop', 'home', 2]];
+  if (hr >= 20 && hr < 23) return [['fun', 'home', 4], ['home', 'fun', 2], ['shop', 'home', 2]];
+  return [['fun', 'home', 2], ['work', 'home', 1]];
+}
+let npcIdx = null, npcIdxT = -1;
+function npcIndex() { // здания по видам, обновляется раз в секунду
+  const now = performance.now(); if (npcIdx && now - npcIdxT < 1000) return npcIdx; npcIdxT = now;
+  npcIdx = {}; for (const b of blds) { if (!live(b)) continue; const k = KIND(b); if (k === 'home' && b.pop < 1) continue; (npcIdx[k] ||= []).push(b); } return npcIdx;
+}
+function wpick(list) { let s = 0; for (const x of list) s += x[2]; let r = R() * s; for (const x of list) if ((r -= x[2]) < 0) return x; return list[0]; }
+function nearestOf(list, b, n = 4) { // одно из ближайших зданий (люди ходят недалеко)
+  const cand = list.filter(o => o !== b).map(o => [o, Math.abs(o.i - b.i) + Math.abs(o.j - b.j)]).sort((a, c) => a[1] - c[1]).slice(0, n);
+  return cand.length ? pick(cand)[0] : null;
+}
+function person(b) { // житель здания (для жилья — из списка жильцов)
+  if (T[b.type].pop) { const L = residents(b); if (L.length) return { ...pick(L), home: b }; }
+  const f = R() < .5; return { nm: (f ? NAMES_F : NAMES_M)[Math.floor(R() * 15)] + ' ' + pick(SURN) + (f ? 'а' : ''), age: 18 + Math.floor(R() * 45), job: pick(PROF.svc), mood: clamp((G.hap || 60) + (R() - .5) * 30, 0, 100), say: '' };
+}
+function makeTrip(hr, walker) {
+  const I = npcIndex(), [fk, tk] = wpick(plan(hr));
+  const A = I[fk], B = I[tk]; if (!A?.length || !B?.length) return null;
+  const a = pick(A), b = walker ? nearestOf(B, a, 3) : pick(B); if (!b) return null;
+  const from = roadsNear(a), to = new Set(roadsNear(b)); if (!from.length || !to.size) return null;
+  const path = roadPath(from, to, walker ? 40 : 400); if (!path || path.length < 2) return null;
+  return { a, b, kind: tk, path };
+}
+// машины: личные едут по маршрутам, остальные катаются как раньше
+const TRIPK = { sedan: 1, hatch: 1, taxi: 1, van: 1 };
+const stepCar0 = stepCar;
+function stepPed(c) {
+  if (c.path) { c.pk++; if (c.pk < c.path.length - 1) { c.i = c.path[c.pk][0]; c.j = c.path[c.pk][1]; c.ni = c.path[c.pk + 1][0]; c.nj = c.path[c.pk + 1][1]; c.t = 0; return; } c.done = true; return; }
+  stepCar0(c);
+}
+stepCar = function (c) {
+  if (c.ped !== undefined || c.who !== undefined || c.side) { const r = stepPed(c); if (zbSet.has(c.i * N + c.j)) c.wantX = true; return r; }
+  if (c.path) {
+    c.pk++; if (c.pk < c.path.length - 1) { c.i = c.path[c.pk][0]; c.j = c.path[c.pk][1]; c.ni = c.path[c.pk + 1][0]; c.nj = c.path[c.pk + 1][1]; c.t = 0; return; }
+    if (c.ped) { c.done = true; return; }
+    c.path = null; if (TRIPK[c.k] && R() < .8) { const tr = makeTrip(G.hour, false); if (tr) return startTrip(c, tr); }
+  } else if (TRIPK[c.k] && !c.ped && R() < .25) { const tr = makeTrip(G.hour, false); if (tr) return startTrip(c, tr); }
+  stepCar0(c);
+};
+function startTrip(c, tr) { c.path = tr.path; c.pk = 0; c.goal = tr.kind; c.to = tr.b; c.i = tr.path[0][0]; c.j = tr.path[0][1]; c.ni = tr.path[1][0]; c.nj = tr.path[1][1]; c.t = 0; }
+// час пик
+const fleetWant0 = fleetWant;
+fleetWant = function () {
+  const w = fleetWant0(), h = G.hour, k = h < 5.5 || h >= 23 ? .35 : (h >= 7 && h < 9.5) || (h >= 17 && h < 19.5) ? 1.4 : h >= 21 ? .6 : 1;
+  for (const q of ['sedan', 'hatch', 'taxi', 'van']) w[q] = Math.round(w[q] * k);
+  G.rush = k > 1.2 ? 1 : 0; return w;
+};
+// пешеходы с целью
+const updPeds0 = updPeds; let pedSpawnT = 0;
+updPeds = function (dt) {
+  if (!npcIndex().home?.length) return updPeds0(dt);
+  for (let q = peds.length - 1; q >= 0; q--) if (peds[q].done) { const p = peds[q]; if (pedFollow === p) pedFollow = null; peds.splice(q, 1); }
+  const h = G.hour, tk = h < 5.5 || h >= 23 ? .15 : (h >= 7 && h < 9.5) || (h >= 17 && h < 20) ? 1.2 : 1;
+  const want = Math.floor(Math.min(PED, (G.pop / 14 + roadsCache.length / 4) * gx('peds', 1)) * tk * (1 - WF.rain * .65));
+  pedSpawnT -= dt; let tries = 0;
+  while (peds.length < want && roadsCache.length > 1 && tries++ < 4 && pedSpawnT <= 0) {
+    const tr = makeTrip(h, true);
+    if (tr) { const who = person(tr.a.type && T[tr.a.type].pop ? tr.a : tr.kind === 'home' ? tr.b : tr.a); const p = { i: 0, j: 0, ni: 0, nj: 0, t: 0, sp: (.22 + R() * .15) * (who.age > 65 ? .7 : who.age < 12 ? 1.15 : 1), side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6, ped: true, who, from: tr.a }; startTrip(p, tr); peds.push(p); }
+    else { const [i, j] = pick(roadsCache); peds.push({ i, j, ni: i, nj: j, t: 1, sp: .22 + R() * .15, side: R() < .5 ? 1 : -1, col: new THREE.Color(pick(PCOL)), ph: R() * 6, life: 20 + R() * 20 }); }
+  }
+  if (tries) pedSpawnT = .05;
+  for (const p of peds) if (p.life != null && (p.life -= dt * Math.max(G.speed, .3)) < 0) p.done = true;
+  if (peds.length > want + 20) peds.length = want + 20;
+  updPeds0.call(null, dt, true);
+};
+// фразы жителей над головой
+const SAYS = {
+  work: ['Опять на работу...', 'Не опоздать бы!', 'Сегодня важная встреча', 'Кофе бы...'],
+  study: ['Контрольная сегодня!', 'Не хочу в школу', 'Люблю нашу школу'], shop: ['Надо купить хлеба', 'Скидки сегодня!', 'Что бы приготовить?'],
+  fun: ['Какая погода!', 'Пойду погуляю', 'Отличный город'], home: ['Наконец-то домой', 'Устал за день', 'Ужин ждёт'], hosp: ['Что-то голова болит'], other: ['Дела, дела...'],
+};
+let sayT = 3;
+function pedSay(dt) {
+  if ((sayT -= dt) > 0 || !gx('floats', 1) || !G.speed) return; sayT = 4 + R() * 5;
+  const L = peds.filter(p => p.who && !p.done); if (!L.length) return; const p = pick(L);
+  let s = pick(SAYS[p.goal] || SAYS.other);
+  if (p.who.mood < 40 && p.who.say && R() < .6) s = p.who.say; else if (G.rush && p.goal === 'work' && R() < .4) s = 'Ну и пробки!';
+  else if (WF.rain > .4 && R() < .5) s = 'Зонт забыл...';
+  floatText(p.px ?? 0, .5, p.pz ?? 0, s.length > 22 ? s.slice(0, 21) + '…' : s, p.who.mood < 40 ? '#ff9a7a' : '#ffffff');
+}
+// дорога до работы влияет на довольство
+let comD = null, comT = -1;
+function commuteField() {
+  if (comD && comT === G.day * 100 + Math.floor(G.hour / 6) && comD.length === N * N) return comD;
+  comT = G.day * 100 + Math.floor(G.hour / 6); comD = new Int16Array(N * N).fill(-1);
+  const q = []; for (const b of blds) if (live(b) && T[b.type].jobs) for (const k of roadsNear(b)) if (comD[k] < 0) { comD[k] = 0; q.push(k); }
+  for (let h = 0; h < q.length; h++) { const k = q[h], i = Math.floor(k / N), j = k % N; for (const [a, c] of DIRS) { const ii = i + a, jj = j + c; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue; const kk = ii * N + jj; if (comD[kk] >= 0 || grid[kk].t !== 1) continue; comD[kk] = comD[k] + 1; q.push(kk); } }
+  return comD;
+}
+function commuteOf(b) { const D = commuteField(); let m = -1; for (const k of roadsNear(b)) if (D[k] >= 0 && (m < 0 || D[k] < m)) m = D[k]; return m; }
+function commuteTerm(b) {
+  if (!T[b.type].pop || !blds.some(o => live(o) && T[o.type].jobs)) return 0;
+  const m = commuteOf(b); b.com = m;
+  if (m < 0) return roadsNear(b).length ? -6 : -8; // нет дороги до работы
+  return m <= 6 ? 2 : m <= 14 ? 0 : m <= 25 ? -3 : -6;
+}
+// карточка прохожего
+let pedFollow = null, pedCard = null;
+const pedHTML = p => { const w = p.who, to = p.to ? T[p.to.type].name : '', st = w.mood > 66 ? '😊' : w.mood > 40 ? '😐' : '😠';
+  return `<b>${st} ${w.nm}, ${yrs(w.age)}</b><small>${w.job}${w.home ? ' · живёт: ' + T[w.home.type].name : ''}</small><small>Сейчас ${GOAL[p.goal] || 'гуляет'}${to ? ' → ' + to : ''}${p.path ? `, осталось ${Math.max(0, p.path.length - 1 - p.pk)} кл.` : ''}</small>${w.say ? `<small>«${w.say}»</small>` : ''}<div class="pcb"><button class="btn" id="pcF">${pedFollow === p ? 'Не следить' : 'Следить'}</button>${w.home ? '<button class="btn" id="pcH">Дом</button>' : ''}<button class="btn" id="pcX">✕</button></div>`; };
+function openPed(p) {
+  pedCard = p; const el = $('#pedc'); el.innerHTML = pedHTML(p); el.hidden = false;
+  $('#pcX').onclick = () => { el.hidden = true; pedCard = null; pedFollow = null; };
+  $('#pcF').onclick = () => { pedFollow = pedFollow === p ? null : p; openPed(p); };
+  const h = $('#pcH'); if (h) h.onclick = () => { el.hidden = true; pedCard = null; pedFollow = null; showInfo(p.who.home, 'ppl'); };
+}
+function pickPed(x, y) {
+  if (tool || !peds.length) return false;
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  let best = null, bd = .35; // ближайший к лучу прохожий
+  for (const p of peds) { if (!p.who || p.px == null) continue; const v = new THREE.Vector3(p.px, .08, p.pz), d = ray.ray.distanceToPoint(v) / Math.max(1, camera.position.distanceTo(v) / 12); if (d < bd) { bd = d; best = p; } }
+  if (!best) return false; openPed(best); sfx(); return true;
+}
+function updNpc(dt) {
+  pedSay(dt);
+  if (pedFollow) { if (pedFollow.done || !peds.includes(pedFollow)) { pedFollow = null; if (pedCard) { $('#pedc').hidden = true; pedCard = null; toast('Житель зашёл в здание'); } } else { const t = controls.target, dx = pedFollow.px - t.x, dz = pedFollow.pz - t.z; t.x += dx * Math.min(1, dt * 4); t.z += dz * Math.min(1, dt * 4); camera.position.x += dx * Math.min(1, dt * 4); camera.position.z += dz * Math.min(1, dt * 4); } }
+  if (pedCard && (npcCardT -= dt) < 0) { npcCardT = .5; if (!pedCard.done) { $('#pedc').innerHTML = pedHTML(pedCard); openPed(pedCard); } }
+}
+let npcCardT = 0;
+
+// ---------- светофоры и переходы
+HINT.tlight = 'Нажмите на перекрёсток, чтобы поставить или убрать светофор';
+HINT.zebra = 'Нажмите на прямой участок дороги, чтобы сделать переход';
+const roadN = (i, j) => DIRS.filter(([a, b]) => isRoad(i + a, j + b)).length;
+function tlightAt(i, j) {
+  const c = cell(i, j);
+  if (c?.t !== 1 || roadN(i, j) < 3) { toast('Светофор ставится на перекрёсток (3–4 дороги)'); return; }
+  const on = tlSet.has(i * N + j);
+  if (on) ask('Убрать светофор с перекрёстка? Машины поедут без остановок, но пешеходам станет опаснее.', 'Убрать', () => { c.tl = 2; buildRoads(); toast('Светофор убран'); sfx(); }, true);
+  else ask(`Поставить светофор за ${fmt(T.tlight.cost)} ₽? Машины будут ехать по очереди, меньше аварий.`, 'Поставить', () => { if (!pay(T.tlight.cost)) return; c.tl = 1; buildRoads(); floatText(wx(i), .6, wx(j), 'Светофор', '#ffd34d'); sfx(); });
+}
+function zebraAt(i, j) {
+  const c = cell(i, j), con = DIRS.map(([a, b]) => isRoad(i + a, j + b));
+  if (c?.t !== 1 || con.filter(Boolean).length !== 2 || !((con[0] && con[1]) || (con[2] && con[3]))) { toast('Переход делается на прямом участке дороги'); return; }
+  if (c.zb) ask('Убрать пешеходный переход?', 'Убрать', () => { c.zb = 0; buildRoads(); sfx(); }, true);
+  else ask(`Сделать пешеходный переход за ${fmt(T.zebra.cost)} ₽? Машины будут пропускать людей.`, 'Сделать', () => { if (!pay(T.zebra.cost)) return; c.zb = 1; buildRoads(); floatText(wx(i), .5, wx(j), 'Переход', '#ffffff'); sfx(); });
+}
+function safetyTerm(b) { // переходы и светофоры рядом с домом
+  if (!T[b.type].pop || !roadsCache.length) return 0;
+  let z = 0; for (const k of zbSet) { const i = Math.floor(k / N), j = k % N; if (Math.abs(i - b.i) + Math.abs(j - b.j) <= 5) { z = 1; break; } }
+  if (!z) for (const k of tlSet) { const i = Math.floor(k / N), j = k % N; if (Math.abs(i - b.i) + Math.abs(j - b.j) <= 4) { z = 1; break; } }
+  return z ? 2 : (G.pop > 300 ? -2 : 0);
+}
+
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
@@ -3991,7 +4183,7 @@ function frame() {
   }
   updBuild(dt, now); windU.value = now / 1000;
   setLight(G.alwaysDay ? 13 : G.hour);
-  updCars(dt, nightF); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updTrain(dt); updShips(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now); updIsle(dt, now); updEvents(dt);
+  updCars(dt, nightF); updNpc(dt); updSmoke(dt); updFire(now, dt); updParts(dt); updWeather(dt, now); updWind(dt); updTrain(dt); updShips(dt); updBirds(now); updPlane(dt, now); updHeli(dt, now); updIsle(dt, now); updEvents(dt);
   const t = controls.target; t.x = clamp(t.x, -HALF - 4, HALF + 4); t.z = clamp(t.z, -HALF - 4, HALF + 4);
   if (ride) updRide(); else if (!orbit) controls.update();
   updDisaster(dt); updSound(dt);
