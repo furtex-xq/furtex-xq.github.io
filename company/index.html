@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansaro Technologies — студія цифрових продуктів</title>
+<meta name="description" content="Ansaro Technologies створює Android-застосунки, сайти, 3D-моделі для Roblox, Telegram-ботів та інтерактивні ігри для стрімів.">
+<meta name="theme-color" content="#0a0718">
+<link rel="canonical" href="https://furtex-xq.github.io/company/">
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon.png?v=2">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ansaro Technologies">
+<meta property="og:title" content="Ansaro Technologies">
+<meta property="og:description" content="Android-застосунки, сайти, 3D для Roblox, боти та ігри для стрімів.">
+<meta property="og:url" content="https://furtex-xq.github.io/company/">
+<meta property="og:image" content="https://furtex-xq.github.io/img/og.png?v=2">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,latin-ext" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0718;--text:#f5f3ff;--muted:#a9a3c9;--dim:#6f6992;--lead:#dcd8f2;
+  --glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.08);--stroke:rgba(255,255,255,.09);--stroke2:rgba(255,255,255,.16);
+  --card:linear-gradient(160deg,rgba(22,17,48,.92),rgba(12,9,28,.96));
+  --navbg:rgba(16,12,36,.6);--aur:.55;--dots:rgba(255,255,255,.07);--inv:#0a0718;--invbg:#f5f3ff;
+  --rainbow:linear-gradient(100deg,#22d3ee,#8b5cf6 35%,#ec4899 65%,#fbbf24);
+}
+:root[data-theme="light"]{
+  --bg:#f7f4ff;--text:#17122e;--muted:#5b5480;--dim:#8c86a8;--lead:#2f2850;
+  --glass:rgba(255,255,255,.7);--glass2:rgba(255,255,255,.95);--stroke:rgba(40,25,110,.09);--stroke2:rgba(40,25,110,.15);
+  --card:linear-gradient(160deg,rgba(255,255,255,.94),rgba(246,242,255,.96));
+  --navbg:rgba(255,255,255,.72);--aur:.3;--dots:rgba(40,25,110,.08);--inv:#fff;--invbg:#17122e;
+  --rainbow:linear-gradient(100deg,#0891b2,#7c3aed 35%,#db2777 65%,#d97706);
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f7f4ff;--text:#17122e;--muted:#5b5480;--dim:#8c86a8;--lead:#2f2850;
+  --glass:rgba(255,255,255,.7);--glass2:rgba(255,255,255,.95);--stroke:rgba(40,25,110,.09);--stroke2:rgba(40,25,110,.15);
+  --card:linear-gradient(160deg,rgba(255,255,255,.94),rgba(246,242,255,.96));
+  --navbg:rgba(255,255,255,.72);--aur:.3;--dots:rgba(40,25,110,.08);--inv:#fff;--invbg:#17122e;
+  --rainbow:linear-gradient(100deg,#0891b2,#7c3aed 35%,#db2777 65%,#d97706);
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:Unbounded,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.grad{background:var(--rainbow);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 8s linear infinite}
+@keyframes shift{to{background-position:200% center}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.aurora{position:fixed;left:0;top:0;width:100%;height:120vh;z-index:-2;pointer-events:none;opacity:var(--aur);
+  background:radial-gradient(46vmax 46vmax at 0% 0%,rgba(124,58,237,.95),transparent 70%),radial-gradient(40vmax 40vmax at 100% 14%,rgba(219,39,119,.8),transparent 70%),radial-gradient(44vmax 44vmax at 45% 78%,rgba(8,145,178,.7),transparent 70%),radial-gradient(34vmax 34vmax at 96% 100%,rgba(245,158,11,.55),transparent 70%)}
+.noise{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--dots) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:40;padding:14px 0}
+nav .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 10px 0 14px;border-radius:20px;background:var(--navbg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--stroke)}
+.logo{font-family:Unbounded;font-weight:700;font-size:16px;display:flex;align-items:center;gap:11px;white-space:nowrap}
+.logo img{width:34px;height:34px;border-radius:10px}
+nav ul{display:flex;gap:2px;list-style:none;font-size:14px;font-weight:600;color:var(--muted)}
+nav ul a{padding:8px 12px;border-radius:12px;transition:.2s}
+nav ul a:hover{color:var(--text);background:var(--glass2)}
+.tools{display:flex;align-items:center;gap:6px}
+.ibtn{height:40px;min-width:40px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;border:1px solid var(--stroke2);background:var(--glass);transition:.2s}
+.ibtn:hover{background:var(--glass2)}
+.ibtn svg{width:18px;height:18px}
+.lang{position:relative}
+.lang-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:180px;padding:6px;border-radius:16px;background:var(--navbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--stroke2);box-shadow:0 20px 50px -20px rgba(0,0,0,.5);display:none}
+.lang.open .lang-menu{display:block}
+.lang-menu button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:14px;font-weight:600;text-align:left}
+.lang-menu button:hover,.lang-menu button.on{background:var(--glass2)}
+.lang-menu b{font-size:11px;width:24px;color:var(--dim)}
+.nav-cta{height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--invbg);color:var(--inv);font-weight:800;font-size:14px;white-space:nowrap;transition:.2s}
+.nav-cta:hover{transform:translateY(-1px)}
+.theme-ico .sun{display:none}
+:root[data-theme="light"] .theme-ico .sun{display:block}:root[data-theme="light"] .theme-ico .moon{display:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .theme-ico .sun{display:block}:root:not([data-theme="dark"]) .theme-ico .moon{display:none}}
+@media(max-width:1020px){nav ul{display:none}}
+@media(max-width:560px){.logo .tx{display:none}.nav-cta{display:none}}
+
+/* hero */
+.hero{padding:70px 0 30px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;padding:7px 16px 7px 8px;border-radius:99px;background:var(--glass);border:1px solid var(--stroke2);margin-bottom:28px}
+.pill b{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--rainbow);color:#fff;letter-spacing:.03em}
+.hero h1{font-size:clamp(34px,6.4vw,78px);font-weight:800;max-width:980px;margin:0 auto}
+.hero p.sub{color:var(--muted);font-size:clamp(16px,1.8vw,19px);max-width:640px;margin:24px auto 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px;justify-content:center}
+.btn{height:52px;display:inline-flex;align-items:center;gap:10px;padding:0 24px;border-radius:16px;font-weight:800;font-size:15px;transition:.2s}
+.btn.pri{background:var(--invbg);color:var(--inv)}
+.btn.sec{background:var(--glass);border:1px solid var(--stroke2)}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:18px;height:18px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:56px auto 0;max-width:900px}
+.nums div{padding:20px 12px;border-radius:20px;background:var(--glass);border:1px solid var(--stroke)}
+.nums b{display:block;font-family:Unbounded;font-size:clamp(26px,3.6vw,38px);font-weight:800}
+.nums span{color:var(--muted);font-size:14px;font-weight:600}
+@media(max-width:640px){.nums{grid-template-columns:repeat(2,1fr)}}
+
+/* marquee */
+.marq{overflow:hidden;margin:56px 0 0;border-block:1px solid var(--stroke);padding:16px 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marq .tr{display:flex;gap:40px;width:max-content;animation:mq 40s linear infinite;font-family:Unbounded;font-weight:700;font-size:18px;color:var(--muted);white-space:nowrap}
+.marq .tr span::after{content:"✦";margin-left:40px;color:#8b5cf6}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:90px 0 0}
+.head{max-width:720px;margin-bottom:40px}
+.kick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.head h2{font-size:clamp(28px,4vw,46px)}
+.head p{color:var(--muted);font-size:17px;margin-top:14px}
+
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.g3,.g2,.g4{grid-template-columns:1fr}}
+
+.card{position:relative;padding:26px;border-radius:24px;background:var(--card);border:1px solid var(--stroke);transition:.25s;overflow:hidden}
+.card:hover{transform:translateY(-3px);border-color:var(--stroke2)}
+.card h3{font-size:19px;margin:18px 0 10px}
+.card p{color:var(--muted);font-size:15px}
+.ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);color:var(--c)}
+.ico svg{width:26px;height:26px}
+.card::before{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-80px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%);opacity:.6;pointer-events:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tags span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--glass2);border:1px solid var(--stroke);color:var(--lead)}
+
+/* apps */
+.app{display:flex;flex-direction:column;gap:0}
+.app .top{display:flex;align-items:center;gap:14px}
+.app .top img{width:60px;height:60px;border-radius:16px;box-shadow:0 10px 30px -12px var(--c)}
+.app .top small{display:block;font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.app .top h3{margin:2px 0 0}
+.app p{margin-top:14px;flex:1}
+.app .go{margin-top:18px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.app .go::after{content:"→";transition:.2s}
+.app:hover .go::after{transform:translateX(4px)}
+.badge{position:absolute;right:18px;top:18px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--rainbow);color:#fff}
+
+/* projects */
+.proj{display:block}
+.proj .ph{height:140px;border-radius:16px;margin-bottom:6px;display:grid;place-items:center;font-family:Unbounded;font-weight:800;font-size:26px;color:#fff;background:var(--g)}
+
+/* steps */
+.step b{font-family:Unbounded;font-size:40px;font-weight:800;line-height:1}
+.step h3{margin-top:14px}
+
+/* about */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+.about .card{padding:34px}
+.about h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:16px}
+.about p{font-size:16px;color:var(--muted)}
+.about p+p{margin-top:12px}
+.vals{list-style:none;display:grid;gap:14px}
+.vals li{display:flex;gap:14px;align-items:flex-start}
+.vals li i{flex:none;width:28px;height:28px;border-radius:9px;background:var(--rainbow);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;margin-top:2px}
+.vals b{display:block;font-size:16px}
+.vals span{color:var(--muted);font-size:15px}
+.founder{display:flex;align-items:center;gap:14px;margin-top:24px;padding-top:22px;border-top:1px solid var(--stroke)}
+.founder img{width:52px;height:52px;border-radius:50%}
+.founder b{display:block}
+.founder span{color:var(--muted);font-size:14px}
+
+/* contact */
+.contact{text-align:center;padding:56px 24px;border-radius:32px;background:var(--card);border:1px solid var(--stroke2);position:relative;overflow:hidden}
+.contact::before{content:"";position:absolute;inset:-40% -10% auto;height:300px;background:var(--rainbow);filter:blur(90px);opacity:.25;pointer-events:none}
+.contact h2{font-size:clamp(28px,4.4vw,50px);position:relative}
+.contact p{color:var(--muted);max-width:560px;margin:16px auto 0;position:relative}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px;position:relative;text-align:left}
+@media(max-width:860px){.links{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.links{grid-template-columns:1fr}}
+.link{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;background:var(--glass);border:1px solid var(--stroke2);transition:.2s;min-width:0}
+.link:hover{background:var(--glass2);transform:translateY(-2px)}
+.link svg{width:22px;height:22px;flex:none}
+.link b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.link span{display:block;color:var(--muted);font-size:13px}
+
+footer{padding:60px 0 40px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:24px}
+footer a:hover{color:var(--text)}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="noise"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1.1-1 .2-1.5L20.5 2.7c.9-.3 1.6.2 1.4 1.6z"/></symbol>
+  <symbol id="ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></g></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M2.5 9h19M9 13l-2 2 2 2M15 13l2 2-2 2"/></g></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></g></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12.5v1M15 12.5v1M2 12v3M22 12v3"/></g></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></g></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3 5v13.5c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5V20"/></g></symbol>
+</svg>
+
+<nav><div class="wrap"><div class="bar">
+  <a class="logo" href="./"><img src="../img/ansaro-logo.webp" alt="" width="34" height="34"><span class="tx">Ansaro Technologies</span></a>
+  <ul>
+    <li><a href="#services" data-i="nav.services">Що робимо</a></li>
+    <li><a href="#products" data-i="nav.products">Портфоліо</a></li>
+    <li><a href="#projects" data-i="nav.projects">Проєкти</a></li>
+    <li><a href="#process" data-i="nav.process">Як працюємо</a></li>
+    <li><a href="#about" data-i="nav.about">Про нас</a></li>
+  </ul>
+  <div class="tools">
+    <div class="lang" id="lang">
+      <button class="ibtn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg><use href="#globe"/></svg><span id="langCur">UA</span></button>
+      <div class="lang-menu" role="menu">
+        <button data-l="uk" role="menuitem"><b>UA</b>Українська</button>
+        <button data-l="cs" role="menuitem"><b>CZ</b>Čeština</button>
+        <button data-l="en" role="menuitem"><b>EN</b>English</button>
+        <button data-l="ru" role="menuitem"><b>RU</b>Русский</button>
+      </div>
+    </div>
+    <button class="ibtn theme-ico" id="theme" aria-label="Theme">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+    </button>
+    <a class="nav-cta" href="#contact" data-i="nav.cta">Зв'язатися</a>
+  </div>
+</div></div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill"><b>ANSARO</b><span data-i="hero.pill">Студія цифрових продуктів</span></span>
+  <h1 data-i="hero.title">Робимо продукти, якими <span class="grad">хочеться користуватися</span></h1>
+  <p class="sub" data-i="hero.sub">Ansaro Technologies створює Android-застосунки, сайти, 3D-моделі для Roblox, Telegram-ботів та інтерактивні ігри для стрімів. Від ідеї до готового продукту, з увагою до кожної деталі.</p>
+  <div class="cta">
+    <a class="btn pri" href="#products" data-i="hero.cta1">Подивитися продукти</a>
+    <a class="btn sec" href="https://t.me/AnsaroDev" target="_blank" rel="noopener"><svg><use href="#tg"/></svg><span data-i="hero.cta2">Написати в Telegram</span></a>
+  </div>
+  <div class="nums">
+    <div><b class="grad">6</b><span data-i="num.apps">Android-застосунків</span></div>
+    <div><b class="grad">10+</b><span data-i="num.proj">проєктів</span></div>
+    <div><b class="grad">5</b><span data-i="num.demo">онлайн-демо</span></div>
+    <div><b class="grad">4</b><span data-i="num.lang">мови</span></div>
+  </div>
+</div>
+<div class="marq" aria-hidden="true"><div class="tr" id="marq"></div></div>
+</header>
+
+<section id="services"><div class="wrap">
+  <div class="head rv">
+    <span class="kick" data-i="srv.kick">Що ми робимо</span>
+    <h2 data-i="srv.title">Повний цикл: від ідеї до релізу</h2>
+    <p data-i="srv.sub">Дизайн, розробка та підтримка цифрових продуктів для людей і бізнесу.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card rv" style="--c:#3DDC84"><div class="ico"><svg><use href="#i-phone"/></svg></div><h3 data-i="s1.t">Android-застосунки</h3><p data-i="s1.d">Фінанси, крипта, навчання та безпека. Сучасний дизайн, робота офлайн і кілька мов інтерфейсу.</p><div class="tags"><span>Kotlin</span><span>Android</span><span>APK</span></div></div>
+    <div class="card rv" style="--c:#22d3ee"><div class="ico"><svg><use href="#i-web"/></svg></div><h3 data-i="s2.t">Сайти та вебзастосунки</h3><p data-i="s2.d">Лендинги, вітрини продуктів, онлайн-демо та інструменти, що працюють прямо в браузері.</p><div class="tags"><span>HTML/CSS/JS</span><span>PWA</span><span>GitHub Pages</span></div></div>
+    <div class="card rv" style="--c:#8b5cf6"><div class="ico"><svg><use href="#i-cube"/></svg></div><h3 data-i="s3.t">3D-моделі для Roblox</h3><p data-i="s3.d">Яйця петів, зілля, пропси, будівлі та транспорт на замовлення. Перегляд моделей у живому 3D.</p><div class="tags"><span>Roblox</span><span>3D</span><span data-i="s3.tag">від $10</span></div></div>
+    <div class="card rv" style="--c:#38bdf8"><div class="ico"><svg><use href="#i-bot"/></svg></div><h3 data-i="s4.t">Telegram-боти та автоматизація</h3><p data-i="s4.d">Боти, панелі керування та скрипти, які знімають рутину й економлять години роботи.</p><div class="tags"><span>Telegram</span><span>Python</span><span data-i="s4.tag">Автоматизація</span></div></div>
+    <div class="card rv" style="--c:#ec4899"><div class="ico"><svg><use href="#i-live"/></svg></div><h3 data-i="s5.t">Ігри для TikTok LIVE</h3><p data-i="s5.d">Інтерактивні ігри для стрімів: лайки, коментарі та подарунки глядачів керують тим, що відбувається на екрані.</p><div class="tags"><span>TikTok LIVE</span><span>StreamStorm</span></div></div>
+    <div class="card rv" style="--c:#fbbf24"><div class="ico"><svg><use href="#i-book"/></svg></div><h3 data-i="s6.t">Освітні продукти</h3><p data-i="s6.d">Курси, тренажери та інтерактивні презентації, в яких вчитися цікаво, як у грі.</p><div class="tags"><span>Python</span><span data-i="s6.tag1">Математика</span><span data-i="s6.tag2">Презентації</span></div></div>
+  </div>
+</div></section>
+
+<section id="products"><div class="wrap">
+  <div class="head rv">
+    <span class="kick" data-i="prd.kick">Портфоліо · продукти</span>
+    <h2 data-i="prd.title">Шість застосунків, одна студія</h2>
+    <p data-i="prd.sub">Кожен можна спробувати онлайн або встановити на Android.</p>
+  </div>
+  <div class="grid g3">
+    <a class="card app rv" href="../tidemark/" style="--c:#3b82f6"><div class="top"><img src="../img/tidemark-icon.webp" alt="" loading="lazy"><div><small data-i="a1.c">Криптовалюти</small><h3>Tidemark</h3></div></div><p data-i="a1.d">Увесь криптоакаунт у кишені: живі ціни, графіки з індикаторами, портфель, демо-торгівля та навчання.</p><span class="go" data-i="more">Детальніше</span></a>
+    <a class="card app rv" href="../mfs/" style="--c:#fbbf24"><div class="top"><img src="../img/mfs-icon.webp" alt="" loading="lazy"><div><small data-i="a2.c">Усний рахунок</small><h3>Math for Speed</h3></div></div><p data-i="a2.d">Тренажер усного рахунку: короткі тренування, рівні, серії й нагороди. Працює офлайн і важить 1 МБ.</p><span class="go" data-i="more">Детальніше</span></a>
+    <a class="card app rv" href="../python/" style="--c:#4f9cf9"><div class="top"><img src="../img/py-app-1.webp" alt="" loading="lazy" style="object-fit:cover"><div><small data-i="a3.c">Програмування</small><h3 data-i="a3.n">Python з нуля до профі</h3></div></div><p data-i="a3.d">32 розділи, 188 запитань, 42 задачі з автоперевіркою та запуск справжнього коду прямо в телефоні.</p><span class="go" data-i="more">Детальніше</span></a>
+    <a class="card app rv" href="../monko/" style="--c:#f5c451"><div class="top"><img src="../img/monko-icon.webp" alt="" loading="lazy"><div><small data-i="a4.c">Фінанси</small><h3>Monko</h3></div></div><p data-i="a4.d">Облік особистих фінансів: рахунки в різних валютах, бюджети, цілі, борги, підписки та прогноз.</p><span class="go" data-i="more">Детальніше</span></a>
+    <a class="card app rv" href="../keyra/" style="--c:#a3e635"><div class="top"><img src="../img/keyra-icon.webp" alt="" loading="lazy"><div><small data-i="a5.c">Паролі</small><h3>Keyra</h3></div></div><p data-i="a5.d">Менеджер паролів без доступу до інтернету: шифрування AES-256, коди 2FA, генератор і аудит безпеки.</p><span class="go" data-i="more">Детальніше</span></a>
+    <a class="card app rv" href="../dealio/" style="--c:#8b5cf6"><span class="badge" data-i="soon">Скоро</span><div class="top"><img src="../img/dealio-icon.webp" alt="" loading="lazy"><div><small data-i="a6.c">Покупки та знижки</small><h3>Dealio</h3></div></div><p data-i="a6.d">Порівнює ціни в магазинах поруч і підказує, де купити дешевше. 6 країн, 7 мов.</p><span class="go" data-i="more">Детальніше</span></a>
+  </div>
+</div></section>
+
+<section id="projects"><div class="wrap">
+  <div class="head rv">
+    <span class="kick" data-i="prj.kick">Портфоліо · проєкти</span>
+    <h2 data-i="prj.title">Не лише застосунки</h2>
+    <p data-i="prj.sub">Сервіси та інструменти, які ми запустили для гравців, стрімерів і продавців.</p>
+  </div>
+  <div class="grid g3">
+    <a class="card proj rv" href="../streamstorm/" style="--c:#ec4899;--g:linear-gradient(135deg,#ec4899,#8b5cf6)"><div class="ph">StreamStorm</div><h3>StreamStorm</h3><p data-i="p1.d">Інтерактивні ігри для TikTok LIVE, якими керують глядачі своїми лайками, коментарями й подарунками.</p></a>
+    <a class="card proj rv" href="../ansaro-3d/" style="--c:#8b5cf6;--g:linear-gradient(135deg,#7c3aed,#22d3ee)"><div class="ph">Ansaro 3D</div><h3>Ansaro 3D</h3><p data-i="p2.d">Недорогі 3D-моделі для Roblox на замовлення, з каталогом у живому 3D і безкоштовним міні-тестом.</p></a>
+    <a class="card proj rv" href="../fp-tools/" style="--c:#fbbf24;--g:linear-gradient(135deg,#f59e0b,#ec4899)"><div class="ph">FP Tools</div><h3>FP Tools</h3><p data-i="p3.d">Масове створення лотів FunPay із JSON прямо в браузері. Працює навіть на iPhone, без сервера.</p></a>
+  </div>
+</div></section>
+
+<section id="process"><div class="wrap">
+  <div class="head rv">
+    <span class="kick" data-i="prc.kick">Як ми працюємо</span>
+    <h2 data-i="prc.title">Чотири кроки до готового продукту</h2>
+  </div>
+  <div class="grid g4">
+    <div class="card step rv" style="--c:#22d3ee"><b class="grad">01</b><h3 data-i="st1.t">Ідея</h3><p data-i="st1.d">Розбираємося в задачі, аудиторії та меті. Визначаємо, що саме має вміти продукт.</p></div>
+    <div class="card step rv" style="--c:#8b5cf6"><b class="grad">02</b><h3 data-i="st2.t">Дизайн</h3><p data-i="st2.d">Продумуємо екрани та сценарії, щоб продуктом було легко й приємно користуватися.</p></div>
+    <div class="card step rv" style="--c:#ec4899"><b class="grad">03</b><h3 data-i="st3.t">Розробка</h3><p data-i="st3.d">Пишемо код, тестуємо на реальних пристроях і показуємо проміжні результати.</p></div>
+    <div class="card step rv" style="--c:#fbbf24"><b class="grad">04</b><h3 data-i="st4.t">Запуск і підтримка</h3><p data-i="st4.d">Публікуємо, збираємо відгуки та регулярно випускаємо оновлення.</p></div>
+  </div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div class="card rv" style="--c:#8b5cf6">
+    <span class="kick" data-i="ab.kick">Про компанію</span>
+    <h2>Ansaro Technologies</h2>
+    <p data-i="ab.p1">Ми незалежна студія, яка робить корисні цифрові продукти: застосунки для грошей, крипти, навчання й безпеки, а також сайти, ботів і 3D-контент.</p>
+    <p data-i="ab.p2">Кожен продукт ми робимо так, ніби користуватимемося ним самі: красивий дизайн, зрозумілий інтерфейс і чесне ставлення до даних користувачів.</p>
+    <div class="founder"><img src="../img/ansaro-avatar.webp" alt="" loading="lazy"><div><b>Davyd · nochevvsky</b><span data-i="ab.role">Засновник і власник</span></div></div>
+  </div>
+  <div class="card rv" style="--c:#22d3ee">
+    <span class="kick" data-i="vl.kick">Наші принципи</span>
+    <ul class="vals">
+      <li><i>1</i><div><b data-i="v1.t">Увага до деталей</b><span data-i="v1.d">Дизайн і анімації, які приємно відкривати щодня.</span></div></li>
+      <li><i>2</i><div><b data-i="v2.t">Приватність</b><span data-i="v2.d">Дані залишаються у користувача. Жодних зайвих дозволів.</span></div></li>
+      <li><i>3</i><div><b data-i="v3.t">Кілька мов</b><span data-i="v3.d">Продукти українською, чеською, англійською та російською.</span></div></li>
+      <li><i>4</i><div><b data-i="v4.t">Постійні оновлення</b><span data-i="v4.d">Слухаємо відгуки й швидко випускаємо покращення.</span></div></li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <div class="contact rv">
+    <h2 data-i="ct.title">Маєте ідею? <span class="grad">Давайте зробимо її разом</span></h2>
+    <p data-i="ct.sub">Напишіть нам у Telegram: розкажіть про задачу, і ми запропонуємо рішення.</p>
+    <div class="links">
+      <a class="link" href="https://t.me/AnsaroDev" target="_blank" rel="noopener"><svg><use href="#tg"/></svg><div><b>@AnsaroDev</b><span data-i="l1">Написати особисто</span></div></a>
+      <a class="link" href="https://t.me/AnsaroTechnologies" target="_blank" rel="noopener"><svg><use href="#tg"/></svg><div><b>@AnsaroTechnologies</b><span data-i="l2">Telegram-канал студії</span></div></a>
+      <a class="link" href="https://instagram.com/nochevvsky" target="_blank" rel="noopener"><svg><use href="#ig"/></svg><div><b>@nochevvsky</b><span>Instagram</span></div></a>
+      <a class="link" href="https://github.com/furtex-xq" target="_blank" rel="noopener"><svg><use href="#gh"/></svg><div><b>furtex-xq</b><span>GitHub</span></div></a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© <span id="yr">2026</span> Ansaro Technologies</span>
+  <a href="../" data-i="ft.apps">Усі застосунки →</a>
+</div></footer>
+
+<script>
+var T={
+uk:{},
+cs:{
+'nav.services':'Co děláme','nav.products':'Portfolio','nav.projects':'Projekty','nav.process':'Jak pracujeme','nav.about':'O nás','nav.cta':'Kontakt',
+'hero.pill':'Studio digitálních produktů',
+'hero.title':'Tvoříme produkty, které <span class="grad">chcete používat</span>',
+'hero.sub':'Ansaro Technologies vyvíjí aplikace pro Android, webové stránky, 3D modely pro Roblox, Telegram boty a interaktivní hry pro streamy. Od nápadu po hotový produkt, s péčí o každý detail.',
+'hero.cta1':'Prohlédnout produkty','hero.cta2':'Napsat na Telegram',
+'num.apps':'aplikací pro Android','num.proj':'projektů','num.demo':'online dem','num.lang':'jazyky',
+'srv.kick':'Co děláme','srv.title':'Kompletní cyklus: od nápadu po vydání','srv.sub':'Design, vývoj a podpora digitálních produktů pro lidi i firmy.',
+'s1.t':'Aplikace pro Android','s1.d':'Finance, krypto, vzdělávání a bezpečnost. Moderní design, práce offline a více jazyků rozhraní.',
+'s2.t':'Weby a webové aplikace','s2.d':'Landing pages, prezentace produktů, online dema a nástroje, které běží přímo v prohlížeči.',
+'s3.t':'3D modely pro Roblox','s3.d':'Vejce mazlíčků, lektvary, rekvizity, budovy a vozidla na zakázku. Náhled modelů v živém 3D.','s3.tag':'od $10',
+'s4.t':'Telegram boti a automatizace','s4.d':'Boti, ovládací panely a skripty, které odstraní rutinu a ušetří hodiny práce.','s4.tag':'Automatizace',
+'s5.t':'Hry pro TikTok LIVE','s5.d':'Interaktivní hry pro streamy: lajky, komentáře a dárky diváků řídí dění na obrazovce.',
+'s6.t':'Vzdělávací produkty','s6.d':'Kurzy, trenažéry a interaktivní prezentace, ve kterých je učení zábavné jako hra.','s6.tag1':'Matematika','s6.tag2':'Prezentace',
+'prd.kick':'Portfolio · produkty','prd.title':'Šest aplikací, jedno studio','prd.sub':'Každou si můžete vyzkoušet online nebo nainstalovat do Androidu.',
+'a1.c':'Kryptoměny','a1.d':'Celý kryptotrh v kapse: živé ceny, grafy s indikátory, portfolio, demo obchodování a výuka.',
+'a2.c':'Počítání z hlavy','a2.d':'Trenažér počítání z hlavy: krátké tréninky, úrovně, série a odměny. Funguje offline a má jen 1 MB.',
+'a3.c':'Programování','a3.n':'Python od nuly k profíkovi','a3.d':'32 kapitol, 188 otázek, 42 úloh s automatickou kontrolou a spouštění skutečného kódu přímo v telefonu.',
+'a4.c':'Finance','a4.d':'Evidence osobních financí: účty v různých měnách, rozpočty, cíle, dluhy, předplatné a předpověď.',
+'a5.c':'Hesla','a5.d':'Správce hesel bez přístupu k internetu: šifrování AES-256, kódy 2FA, generátor a bezpečnostní audit.',
+'a6.c':'Nákupy a slevy','a6.d':'Porovnává ceny v obchodech poblíž a radí, kde nakoupit levněji. 6 zemí, 7 jazyků.',
+'more':'Více','soon':'Brzy',
+'prj.kick':'Portfolio · projekty','prj.title':'Nejen aplikace','prj.sub':'Služby a nástroje, které jsme spustili pro hráče, streamery a prodejce.',
+'p1.d':'Interaktivní hry pro TikTok LIVE, které diváci ovládají lajky, komentáři a dárky.',
+'p2.d':'Levné 3D modely pro Roblox na zakázku, s katalogem v živém 3D a bezplatným mini testem.',
+'p3.d':'Hromadné vytváření nabídek na FunPay z JSON přímo v prohlížeči. Funguje i na iPhonu, bez serveru.',
+'prc.kick':'Jak pracujeme','prc.title':'Čtyři kroky k hotovému produktu',
+'st1.t':'Nápad','st1.d':'Pochopíme úkol, publikum a cíl. Určíme, co přesně má produkt umět.',
+'st2.t':'Design','st2.d':'Navrhneme obrazovky a scénáře tak, aby se produkt používal snadno a příjemně.',
+'st3.t':'Vývoj','st3.d':'Píšeme kód, testujeme na skutečných zařízeních a ukazujeme průběžné výsledky.',
+'st4.t':'Spuštění a podpora','st4.d':'Publikujeme, sbíráme zpětnou vazbu a pravidelně vydáváme aktualizace.',
+'ab.kick':'O společnosti','ab.p1':'Jsme nezávislé studio, které tvoří užitečné digitální produkty: aplikace pro peníze, krypto, vzdělávání a bezpečnost, ale také weby, boty a 3D obsah.',
+'ab.p2':'Každý produkt děláme tak, jako bychom ho sami používali: krásný design, srozumitelné rozhraní a poctivý přístup k datům uživatelů.','ab.role':'Zakladatel a majitel',
+'vl.kick':'Naše principy','v1.t':'Péče o detaily','v1.d':'Design a animace, které vás bude bavit otevírat každý den.',
+'v2.t':'Soukromí','v2.d':'Data zůstávají u uživatele. Žádná zbytečná oprávnění.',
+'v3.t':'Více jazyků','v3.d':'Produkty v ukrajinštině, češtině, angličtině a ruštině.',
+'v4.t':'Pravidelné aktualizace','v4.d':'Nasloucháme zpětné vazbě a rychle vydáváme vylepšení.',
+'ct.title':'Máte nápad? <span class="grad">Pojďme ho uskutečnit spolu</span>','ct.sub':'Napište nám na Telegram: popište úkol a my navrhneme řešení.',
+'l1':'Napsat osobně','l2':'Telegram kanál studia','ft.apps':'Všechny aplikace →',
+'mq':['Aplikace pro Android','Weby','3D pro Roblox','Telegram boti','Hry pro TikTok LIVE','Vzdělávání','Automatizace']
+},
+en:{
+'nav.services':'What we do','nav.products':'Portfolio','nav.projects':'Projects','nav.process':'How we work','nav.about':'About','nav.cta':'Contact us',
+'hero.pill':'Digital product studio',
+'hero.title':'We build products <span class="grad">people love to use</span>',
+'hero.sub':'Ansaro Technologies builds Android apps, websites, Roblox 3D models, Telegram bots and interactive games for live streams. From idea to finished product, with care for every detail.',
+'hero.cta1':'See our products','hero.cta2':'Message on Telegram',
+'num.apps':'Android apps','num.proj':'projects','num.demo':'online demos','num.lang':'languages',
+'srv.kick':'What we do','srv.title':'Full cycle: from idea to release','srv.sub':'Design, development and support of digital products for people and businesses.',
+'s1.t':'Android apps','s1.d':'Finance, crypto, learning and security. Modern design, offline support and multiple interface languages.',
+'s2.t':'Websites and web apps','s2.d':'Landing pages, product showcases, online demos and tools that run right in the browser.',
+'s3.t':'3D models for Roblox','s3.d':'Pet eggs, potions, props, buildings and vehicles made to order. Preview models in live 3D.','s3.tag':'from $10',
+'s4.t':'Telegram bots and automation','s4.d':'Bots, dashboards and scripts that take over routine work and save hours.','s4.tag':'Automation',
+'s5.t':'Games for TikTok LIVE','s5.d':'Interactive stream games where viewers’ likes, comments and gifts control what happens on screen.',
+'s6.t':'Educational products','s6.d':'Courses, trainers and interactive presentations that make learning as fun as a game.','s6.tag1':'Math','s6.tag2':'Presentations',
+'prd.kick':'Portfolio · products','prd.title':'Six apps, one studio','prd.sub':'Try each one online or install it on Android.',
+'a1.c':'Crypto','a1.d':'The whole crypto market in your pocket: live prices, charts with indicators, portfolio, paper trading and lessons.',
+'a2.c':'Mental math','a2.d':'A mental math trainer: short sessions, levels, streaks and rewards. Works offline and weighs just 1 MB.',
+'a3.c':'Programming','a3.n':'Python from zero to pro','a3.d':'32 chapters, 188 questions, 42 auto-graded tasks and real code execution right on your phone.',
+'a4.c':'Finance','a4.d':'Personal finance tracker: multi-currency accounts, budgets, goals, debts, subscriptions and forecasts.',
+'a5.c':'Passwords','a5.d':'A password manager with no internet access: AES-256 encryption, 2FA codes, a generator and a security audit.',
+'a6.c':'Shopping and deals','a6.d':'Compares prices in nearby stores and tells you where to buy for less. 6 countries, 7 languages.',
+'more':'Learn more','soon':'Soon',
+'prj.kick':'Portfolio · projects','prj.title':'Not just apps','prj.sub':'Services and tools we launched for gamers, streamers and sellers.',
+'p1.d':'Interactive TikTok LIVE games that viewers control with their likes, comments and gifts.',
+'p2.d':'Affordable custom 3D models for Roblox, with a live 3D catalog and a free mini test.',
+'p3.d':'Bulk-create FunPay listings from JSON right in the browser. Works even on iPhone, no server needed.',
+'prc.kick':'How we work','prc.title':'Four steps to a finished product',
+'st1.t':'Idea','st1.d':'We dig into the task, the audience and the goal, and define what the product must do.',
+'st2.t':'Design','st2.d':'We plan screens and flows so the product is easy and pleasant to use.',
+'st3.t':'Development','st3.d':'We write the code, test on real devices and share progress along the way.',
+'st4.t':'Launch and support','st4.d':'We publish, gather feedback and ship regular updates.',
+'ab.kick':'About the company','ab.p1':'We are an independent studio making useful digital products: apps for money, crypto, learning and security, plus websites, bots and 3D content.',
+'ab.p2':'We build every product as if we were going to use it ourselves: beautiful design, a clear interface and honest treatment of user data.','ab.role':'Founder and owner',
+'vl.kick':'Our principles','v1.t':'Attention to detail','v1.d':'Design and animations you enjoy opening every day.',
+'v2.t':'Privacy','v2.d':'Data stays with the user. No unnecessary permissions.',
+'v3.t':'Multilingual','v3.d':'Products in Ukrainian, Czech, English and Russian.',
+'v4.t':'Constant updates','v4.d':'We listen to feedback and ship improvements fast.',
+'ct.title':'Got an idea? <span class="grad">Let’s build it together</span>','ct.sub':'Message us on Telegram: tell us about your task and we’ll propose a solution.',
+'l1':'Message directly','l2':'Studio Telegram channel','ft.apps':'All apps →',
+'mq':['Android apps','Websites','Roblox 3D','Telegram bots','TikTok LIVE games','Education','Automation']
+},
+ru:{
+'nav.services':'Что делаем','nav.products':'Портфолио','nav.projects':'Проекты','nav.process':'Как работаем','nav.about':'О нас','nav.cta':'Связаться',
+'hero.pill':'Студия цифровых продуктов',
+'hero.title':'Делаем продукты, которыми <span class="grad">хочется пользоваться</span>',
+'hero.sub':'Ansaro Technologies создаёт Android-приложения, сайты, 3D-модели для Roblox, Telegram-ботов и интерактивные игры для стримов. От идеи до готового продукта, с вниманием к каждой детали.',
+'hero.cta1':'Посмотреть продукты','hero.cta2':'Написать в Telegram',
+'num.apps':'Android-приложений','num.proj':'проектов','num.demo':'онлайн-демо','num.lang':'языка',
+'srv.kick':'Что мы делаем','srv.title':'Полный цикл: от идеи до релиза','srv.sub':'Дизайн, разработка и поддержка цифровых продуктов для людей и бизнеса.',
+'s1.t':'Android-приложения','s1.d':'Финансы, крипта, обучение и безопасность. Современный дизайн, работа офлайн и несколько языков интерфейса.',
+'s2.t':'Сайты и веб-приложения','s2.d':'Лендинги, витрины продуктов, онлайн-демо и инструменты, которые работают прямо в браузере.',
+'s3.t':'3D-модели для Roblox','s3.d':'Яйца петов, зелья, пропсы, здания и транспорт на заказ. Просмотр моделей в живом 3D.','s3.tag':'от $10',
+'s4.t':'Telegram-боты и автоматизация','s4.d':'Боты, панели управления и скрипты, которые снимают рутину и экономят часы работы.','s4.tag':'Автоматизация',
+'s5.t':'Игры для TikTok LIVE','s5.d':'Интерактивные игры для стримов: лайки, комментарии и подарки зрителей управляют тем, что происходит на экране.',
+'s6.t':'Образовательные продукты','s6.d':'Курсы, тренажёры и интерактивные презентации, в которых учиться интересно, как в игре.','s6.tag1':'Математика','s6.tag2':'Презентации',
+'prd.kick':'Портфолио · продукты','prd.title':'Шесть приложений, одна студия','prd.sub':'Каждое можно попробовать онлайн или установить на Android.',
+'a1.c':'Криптовалюты','a1.d':'Весь криптовалютный рынок в кармане: живые цены, графики с индикаторами, портфель, демо-торговля и обучение.',
+'a2.c':'Устный счёт','a2.d':'Тренажёр устного счёта: короткие тренировки, уровни, серии и награды. Работает офлайн и весит 1 МБ.',
+'a3.c':'Программирование','a3.n':'Python с нуля до профи','a3.d':'32 главы, 188 вопросов, 42 задачи с автопроверкой и запуск настоящего кода прямо в телефоне.',
+'a4.c':'Финансы','a4.d':'Учёт личных финансов: счета в разных валютах, бюджеты, цели, долги, подписки и прогноз.',
+'a5.c':'Пароли','a5.d':'Менеджер паролей без доступа в интернет: шифрование AES-256, коды 2FA, генератор и аудит безопасности.',
+'a6.c':'Покупки и скидки','a6.d':'Сравнивает цены в магазинах рядом и подсказывает, где купить дешевле. 6 стран, 7 языков.',
+'more':'Подробнее','soon':'Скоро',
+'prj.kick':'Портфолио · проекты','prj.title':'Не только приложения','prj.sub':'Сервисы и инструменты, которые мы запустили для игроков, стримеров и продавцов.',
+'p1.d':'Интерактивные игры для TikTok LIVE, которыми зрители управляют лайками, комментариями и подарками.',
+'p2.d':'Недорогие 3D-модели для Roblox на заказ, с каталогом в живом 3D и бесплатным мини-тестом.',
+'p3.d':'Массовое создание лотов FunPay из JSON прямо в браузере. Работает даже на iPhone, без сервера.',
+'prc.kick':'Как мы работаем','prc.title':'Четыре шага к готовому продукту',
+'st1.t':'Идея','st1.d':'Разбираемся в задаче, аудитории и цели. Определяем, что именно должен уметь продукт.',
+'st2.t':'Дизайн','st2.d':'Продумываем экраны и сценарии, чтобы продуктом было легко и приятно пользоваться.',
+'st3.t':'Разработка','st3.d':'Пишем код, тестируем на реальных устройствах и показываем промежуточные результаты.',
+'st4.t':'Запуск и поддержка','st4.d':'Публикуем, собираем отзывы и регулярно выпускаем обновления.',
+'ab.kick':'О компании','ab.p1':'Мы независимая студия, которая делает полезные цифровые продукты: приложения для денег, крипты, обучения и безопасности, а также сайты, ботов и 3D-контент.',
+'ab.p2':'Каждый продукт мы делаем так, будто будем пользоваться им сами: красивый дизайн, понятный интерфейс и честное отношение к данным пользователей.','ab.role':'Основатель и владелец',
+'vl.kick':'Наши принципы','v1.t':'Внимание к деталям','v1.d':'Дизайн и анимации, которые приятно открывать каждый день.',
+'v2.t':'Приватность','v2.d':'Данные остаются у пользователя. Никаких лишних разрешений.',
+'v3.t':'Несколько языков','v3.d':'Продукты на украинском, чешском, английском и русском.',
+'v4.t':'Постоянные обновления','v4.d':'Слушаем отзывы и быстро выпускаем улучшения.',
+'ct.title':'Есть идея? <span class="grad">Давайте сделаем её вместе</span>','ct.sub':'Напишите нам в Telegram: расскажите о задаче, и мы предложим решение.',
+'l1':'Написать лично','l2':'Telegram-канал студии','ft.apps':'Все приложения →',
+'mq':['Android-приложения','Сайты','3D для Roblox','Telegram-боты','Игры для TikTok LIVE','Обучение','Автоматизация']
+}};
+var META={
+uk:['Ansaro Technologies — студія цифрових продуктів','UA'],
+cs:['Ansaro Technologies — studio digitálních produktů','CZ'],
+en:['Ansaro Technologies — digital product studio','EN'],
+ru:['Ansaro Technologies — студия цифровых продуктов','RU']};
+var MQ_UK=['Android-застосунки','Сайти','3D для Roblox','Telegram-боти','Ігри для TikTok LIVE','Навчання','Автоматизація'];
+var els=document.querySelectorAll('[data-i]');
+els.forEach(function(e){T.uk[e.dataset.i]=e.innerHTML});
+T.uk.mq=MQ_UK;
+function setLang(l){
+  if(!T[l])l='uk';
+  var d=T[l];
+  els.forEach(function(e){var v=d[e.dataset.i];if(v!=null)e.innerHTML=v});
+  var m=d.mq,h='';for(var r=0;r<2;r++)m.forEach(function(s){h+='<span>'+s+'</span>'});
+  document.getElementById('marq').innerHTML=h;
+  document.documentElement.lang=l;
+  document.title=META[l][0];
+  document.getElementById('langCur').textContent=META[l][1];
+  document.querySelectorAll('.lang-menu button').forEach(function(b){b.classList.toggle('on',b.dataset.l===l)});
+  try{localStorage.setItem('ansaro-lang',l)}catch(e){}
+  try{var u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u)}catch(e){}
+}
+var init='uk';
+try{
+  var q=new URLSearchParams(location.search).get('lang');
+  var s=localStorage.getItem('ansaro-lang');
+  if(q&&T[q])init=q;else if(s&&T[s])init=s;
+  else{var n=(navigator.language||'').slice(0,2).toLowerCase();if(n==='cs'||n==='sk')init='cs';else if(n==='ru')init='ru';else if(n==='en')init='en'}
+}catch(e){}
+setLang(init);
+
+var lang=document.getElementById('lang'),lb=document.getElementById('langBtn');
+lb.addEventListener('click',function(e){e.stopPropagation();var o=lang.classList.toggle('open');lb.setAttribute('aria-expanded',o)});
+document.querySelectorAll('.lang-menu button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.l);lang.classList.remove('open');lb.setAttribute('aria-expanded','false')})});
+document.addEventListener('click',function(){lang.classList.remove('open');lb.setAttribute('aria-expanded','false')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lang.classList.remove('open')});
+
+document.getElementById('theme').addEventListener('click',function(){
+  var r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  var nx=cur==='light'?'dark':'light';r.dataset.theme=nx;try{localStorage.setItem('theme',nx)}catch(e){}
+});
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
+}else document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});
+</script>
+</body>
+</html>
