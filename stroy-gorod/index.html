@@ -6930,6 +6930,84 @@ function batUpdate() {
     return this;
   };
 }
+// ---------- детализация 2.0: кора, ветки и листва у всех деревьев; мелкие детали на всех городских зданиях
+{
+  // фактуры: кора, берёста, листва
+  const bark = canvasTex(64, 128, (g, w, h) => { let sd = 31; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; g.fillStyle = '#b8a898'; g.fillRect(0, 0, w, h);
+    for (let q = 0; q < 70; q++) { const x = r() * w; g.fillStyle = `rgba(${r() < .6 ? '40,25,15' : '230,215,200'},${.15 + r() * .35})`; g.fillRect(x, 0, 1 + r() * 2.5, h); }
+    for (let q = 0; q < 40; q++) { g.fillStyle = `rgba(30,20,10,${r() * .4})`; g.fillRect(r() * w, r() * h, 3 + r() * 6, 2); } });
+  const birch = canvasTex(64, 128, (g, w, h) => { let sd = 77; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647; g.fillStyle = '#f2f0ea'; g.fillRect(0, 0, w, h);
+    for (let q = 0; q < 45; q++) { g.fillStyle = `rgba(25,25,25,${.5 + r() * .5})`; g.fillRect(r() * w, r() * h, 4 + r() * 14, 1 + r() * 3); } });
+  for (const t of [bark, birch]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); }
+  MAT.trunk.map = bark; MAT.trunk.color.set('#8a6a4e'); MAT.trunk.needsUpdate = true;
+  MAT.birch.map = birch; MAT.birch.color.set('#ffffff'); MAT.birch.needsUpdate = true;
+  if (MAT.pineBark) { MAT.pineBark.map = bark; MAT.pineBark.needsUpdate = true; }
+  const leafM = MAT.spruce.map; // листва из природы 2.0
+  for (const m of [...(MAT.oak || []), MAT.maple, MAT.pine, MAT.bush, MAT.palm]) if (m && leafM) { m.map = leafM; m.roughness = .8; m.needsUpdate = true; }
+  // ветки: от ствола в крону, у лиственных и берёз (средняя и высокая графика)
+  const PT = Kit.prototype.tree, _bb = new THREE.Box3(), _c = new THREE.Vector3(), _s = new THREE.Vector3();
+  Kit.prototype.tree = function (...a) {
+    const n0 = this.p.length; PT.apply(this, a);
+    if (MQ() < 1) return this;
+    const r = this.rnd || R;
+    for (let q = n0, e = this.p.length; q < e; q++) {
+      const [geo, m] = this.p[q]; if (geo.type !== 'CylinderGeometry' || (m !== MAT.trunk && m !== MAT.birch)) continue;
+      _bb.setFromBufferAttribute(geo.attributes.position); _bb.getCenter(_c); _bb.getSize(_s);
+      if (_s.y < .06) continue;
+      const th = _s.y, rad = _s.x / 2, nb = MQ() >= 2 ? 3 : 2, a0 = r() * 6.28;
+      for (let b = 0; b < nb; b++) {
+        const ang = a0 + b * 6.28 / nb, L = th * (.55 + r() * .25), tilt = .7 + r() * .3, y0 = _bb.max.y - th * (.25 + r() * .2);
+        const dx = Math.cos(ang) * Math.sin(tilt), dz = Math.sin(ang) * Math.sin(tilt), dy = Math.cos(tilt);
+        const g = new THREE.CylinderGeometry(rad * .35, rad * .6, L, 4); g.translate(0, L / 2, 0);
+        g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz)));
+        g.translate(_c.x, y0, _c.z); this.p.push([g, m]);
+      }
+      // корневой наплыв
+      const fl = new THREE.CylinderGeometry(rad * 1.05, rad * 1.6, th * .12, 6); fl.translate(_c.x, _bb.min.y + th * .06, _c.z); this.p.push([fl, m]);
+      break;
+    }
+    return this;
+  };
+}
+{
+  // мелкие детали зданий: водостоки, кондиционеры, тарелки, вентиляция и люки на крыше, пожарные лестницы
+  const DM = { pipe: M('#5d6166', { roughness: .5, metalness: .4 }), ac: M('#e4e4df', { roughness: .5 }), acG: M('#3b3f44', { roughness: .6 }), dish: M('#ecebe6', { roughness: .4 }),
+    vent: M('#9aa0a6', { roughness: .35, metalness: .6 }), hatch: M('#6b6f74', { roughness: .7 }), fe: M('#26282b', { roughness: .55, metalness: .5 }) };
+  const RES = new Set(['dohod', 'panel', 'tower', 'modern']), ROOFY = new Set(['dohod', 'panel', 'tower', 'office', 'hotel', 'bank', 'labor', 'school', 'kinder', 'hosp', 'police', 'fire', 'univ', 'post', 'telecom', 'mall', 'shop', 'electro', 'pharmacy', 'clothes', 'hardware', 'furniture', 'netshop', 'cinema', 'museum', 'theater', 'club', 'factory', 'foodplant', 'warehouse', 'market', 'sky']);
+  const old = makeObj;
+  makeObj = function (b) {
+    const g = old(b), w = WALL[b.type], q = MQ();
+    if (!w || !q || b.burnt || !ROOFY.has(b.type) || PITCHED[b.type] && b.type !== 'dohod' || w[2] < .35) return g;
+    const k = new Kit(), [W, D, top, ox, oz] = [w[0], w[1], w[2], w[3] || 0, w[4] || 0], hs = mrand(((b.id || 3) * 7 + (b.v || 0) * 13 + 1) | 0);
+    // водостоки по задним углам
+    for (const sx of [-1, 1]) k.add(new THREE.CylinderGeometry(.007, .007, top, 5), DM.pipe, ox + sx * (W / 2 - .02), top / 2, oz - D / 2 - .008);
+    // крыша: вытяжки, люк, грибки вентиляции (по краям, центр свободен для улучшений)
+    const ry = top + .005;
+    k.box(.07, .025, .07, DM.hatch, ox - W / 2 + .07, ry, oz - D / 2 + .07);
+    for (let n = 0; n < (q >= 2 ? 4 : 2); n++) { const px = ox + (hs() - .5) * (W - .12), pz = oz + (hs() < .5 ? -1 : 1) * (D / 2 - .05); k.cyl(.012, .012, .05, DM.vent, px, ry, pz, 6); k.cyl(.02, .02, .008, DM.vent, px, ry + .05, pz, 6); }
+    if (!RES.has(b.type)) for (let n = 0; n < 2; n++) { const px = ox + (n ? 1 : -1) * (W / 2 - .09), pz = oz + D / 2 - .08; k.box(.09, .045, .06, DM.ac, px, ry, pz); k.box(.03, .004, .03, DM.acG, px, ry + .046, pz); }
+    // жилые: кондиционеры и тарелки на боковых стенах
+    if (RES.has(b.type)) {
+      const fl = Math.max(3, Math.round(top / .24));
+      for (let n = 0; n < (q >= 2 ? 9 : 5); n++) {
+        const side = hs() < .5 ? -1 : 1, f = 1 + Math.floor(hs() * (fl - 1)), y = top * f / fl - .05, zz = oz + (hs() - .5) * (D - .12);
+        if (hs() < .78) { k.box(.034, .04, .065, DM.ac, ox + side * (W / 2 + .017), y, zz); k.box(.002, .026, .046, DM.acG, ox + side * (W / 2 + .035), y + .007, zz); }
+        else { k.add(new THREE.CylinderGeometry(.024, .018, .008, 10), DM.dish, ox + side * (W / 2 + .02), y + .03, zz, 0, 0, Math.PI / 2 - .4 * side); }
+      }
+    }
+    // доходный дом: чёрная пожарная лестница на боковом фасаде, как в Нью-Йорке
+    if (b.type === 'dohod') {
+      const fl = 5, x0 = ox + W / 2 + .03, z0 = oz - D * .1, L = D * .5;
+      for (let f = 1; f <= fl; f++) {
+        const y = top * f / (fl + 1);
+        k.box(.06, .006, L, DM.fe, x0, y, z0); k.box(.004, .05, L, DM.fe, x0 + .028, y, z0); k.box(.06, .004, .004, DM.fe, x0, y + .05, z0 - L / 2); k.box(.06, .004, .004, DM.fe, x0, y + .05, z0 + L / 2);
+        if (f < fl) k.add(new THREE.BoxGeometry(.03, .004, Math.hypot(L * .8, top / (fl + 1))), DM.fe, x0 + .01, y + top / (fl + 1) / 2, z0 + (f % 2 ? 1 : -1) * 0, 0, (f % 2 ? 1 : -1) * Math.atan2(top / (fl + 1), L * .8), 0);
+      }
+    }
+    const t = k.build(G.shadows); while (t.children.length) g.add(t.children[0]);
+    return g;
+  };
+}
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
