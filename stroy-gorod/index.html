@@ -5381,8 +5381,32 @@ const GLOSS = new Set(); GLOSS.tex = null; // материалы со стекл
 function gloss(m, i = 1) { m.envMapIntensity = i; GLOSS.add(m); if (GLOSS.tex) { m.envMap = GLOSS.tex; m.needsUpdate = true; } return m; }
 const MQ = () => (GX.q ?? 2); // 0 — слабая графика: меньше мелких деталей
 const mrand = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+// настоящие фактуры фасадов (кирпич, штукатурка, бетон, камень — из образца Generated NYC City, abhayexe, Sketchfab Standard)
+const FACI = { ok: false }, FACM = [];
+function facWall(g, W, H, o, nrm) {
+  const brick = !!o.brick, kind = brick ? ((o.seed || 7) % 2 ? 'brick1' : 'brick2') : o.planks ? 'concrete' : (new THREE.Color(o.wall).getHSL({}).l > .55 ? 'plaster' : 'concrete');
+  const im = FACI[kind + (nrm ? '_n' : '')]; if (!im) return;
+  const fl = (H - H * ((o.mt ?? .03) + (o.mb ?? .03))) / (o.rows || 4), th = brick ? fl * 2.6 : fl * 4, tw = th * im.width / im.height;
+  if (nrm) { for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw + 1, th + 1); return; }
+  if (brick) {
+    for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw + 1, th + 1);
+    g.globalCompositeOperation = 'color'; g.globalAlpha = .4; g.fillStyle = o.wall; g.fillRect(0, 0, W, H);
+  } else {
+    g.globalCompositeOperation = 'multiply'; for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw + 1, th + 1);
+  }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+{
+  const L = (u) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = u; });
+  const N = ['brick1_c', 'brick2_c', 'plaster_d', 'concrete_d', 'brick1_n', 'brick2_n', 'plaster_n', 'concrete_n'];
+  Promise.all(N.map(n => L(`tex/${n}.jpg`))).then(ims => {
+    N.forEach((n, q) => FACI[n.replace(/_[cd]$/, '')] = ims[q]); FACI.ok = true;
+    let q = 0; const step = () => { const t0 = performance.now(); while (q < FACM.length && performance.now() - t0 < 12) FACM[q++].userData.fac(); if (q < FACM.length) setTimeout(step, 30); };
+    step();
+  }).catch(() => {});
+}
 function fac2(o) {
-  const W = o.W || 256, H = o.H || 256, cells = [], glassC = [], rnd = mrand(o.seed || 7);
+  const W = o.W || 256, H = o.H || 256, cells = [], glassC = []; let rnd = mrand(o.seed || 7);
   const rows = o.rows, cols = o.cols, mx = W * (o.mx ?? .04), mt = H * (o.mt ?? .03), mb = H * (o.mb ?? .03);
   const cw = (W - 2 * mx) / cols, rh = (H - mt - mb) / rows;
   const pane = (g, x, y, w, h, tint) => {
@@ -5392,10 +5416,11 @@ function fac2(o) {
     if (o.refl !== 0) { g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.moveTo(x + w * .15, y); g.lineTo(x + w * .45, y); g.lineTo(x + w * .1, y + h); g.lineTo(x - w * .2 + 1, y + h); g.closePath(); g.save(); g.clip(); g.fill(); g.restore(); }
     glassC.push([x, y, w, h]);
   };
-  const map = canvasTex(W, H, g => {
-    g.fillStyle = o.wall; g.fillRect(0, 0, W, H);
+  const drawMap = g => {
+    rnd = mrand(o.seed || 7); cells.length = 0; glassC.length = 0; const rows0 = o.rows;
+    g.fillStyle = o.wall; g.fillRect(0, 0, W, H); if (FACI.ok) facWall(g, W, H, o);
     if (o.planks) { for (let x = 0; x < W; x += o.planks) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,240,220'},${.04 + rnd() * .08})`; g.fillRect(x, 0, o.planks - 1, H); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + o.planks - 1, 0, 1, H); } }
-    if (o.brick) { for (let y = 0; y < H; y += 4) for (let x = (y / 4 % 2) * 4; x < W; x += 8) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd() * .09})`; g.fillRect(x, y, 7, 3); } g.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 3; y < H; y += 4) g.fillRect(0, y, W, 1); }
+    if (o.brick) { for (let y = 0; y < H; y += 4) for (let x = (y / 4 % 2) * 4; x < W; x += 8) { const a = rnd() < .5, b = rnd(); if (!FACI.ok) { g.fillStyle = `rgba(${a ? '0,0,0' : '255,255,255'},${b * .09})`; g.fillRect(x, y, 7, 3); } } if (!FACI.ok) { g.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 3; y < H; y += 4) g.fillRect(0, y, W, 1); } }
     for (let k = 0; k < (o.noise ?? 120); k++) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd() * .04})`; g.fillRect(rnd() * W, rnd() * H, 4, 4); }
     const st = o.style || 'punch';
     for (let r = 0; r < rows; r++) {
@@ -5435,7 +5460,8 @@ function fac2(o) {
     }
     if (o.top) { g.fillStyle = o.top; g.fillRect(0, 0, W, mt); }
     if (o.base) { g.fillStyle = o.base; g.fillRect(0, H - mb, W, mb); }
-  });
+  };
+  const map = canvasTex(W, H, drawMap);
   const emissiveMap = canvasTex(W, H, g => {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     for (const [x, y, w, h, gf] of cells) if (gf || rnd() < (o.lit ?? .5)) { g.fillStyle = gf ? '#ffe6b0' : rnd() < .7 ? '#ffc678' : (rnd() < .5 ? '#dfeaff' : '#ffe2a6'); g.globalAlpha = gf ? 1 : .55 + rnd() * .45; g.fillRect(x, y, w, h); }
@@ -5446,7 +5472,14 @@ function fac2(o) {
     g.fillStyle = 'rgb(0,18,140)'; for (const [x, y, w, h] of glassC) g.fillRect(x / 2, y / 2, w / 2, h / 2);
   }, false);
   const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: rm, metalnessMap: rm });
-  m.userData.o2 = o; emiMats.push(m); gloss(m, 1.5); return m;
+  m.userData.o2 = o; emiMats.push(m); gloss(m, 1.5);
+  m.userData.fac = () => { // перерисовать на настоящих текстурах + рельеф (кирпичные швы, фактура штукатурки)
+    drawMap(map.image.getContext('2d')); map.needsUpdate = true;
+    const nc = document.createElement('canvas'); nc.width = W / 2; nc.height = H / 2; const ng = nc.getContext('2d');
+    facWall(ng, W / 2, H / 2, o, true); ng.fillStyle = '#8080ff'; for (const [x, y, w, h] of glassC) ng.fillRect(x / 2, y / 2, w / 2, h / 2);
+    const nt = new THREE.CanvasTexture(nc); nt.anisotropy = 4; m.normalMap = nt; m.normalScale.set(.9, .9); m.needsUpdate = true;
+  };
+  FACM.push(m); if (FACI.ok) m.userData.fac(); return m;
 }
 // ремонт фасада для новых материалов: светлее стены, новое стекло
 {
