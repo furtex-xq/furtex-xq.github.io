@@ -5374,6 +5374,831 @@ function darkTerm(b) { // тёмные улицы ночью у дома
   return perim(b).some(k => litCov.has(k)) ? 0 : -3;
 }
 
+// ---------- современные здания: новые фасады, материалы и детали
+// Все модели зданий переписаны: современная архитектура, у каждого типа свой узнаваемый облик.
+// Габариты (WALL/ROOFA) обновлены, чтобы улучшения (солнечные панели, мансарда, вывески) вставали на место.
+const MQ = () => (GX.q ?? 2); // 0 — слабая графика: меньше мелких деталей
+const mrand = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+function fac2(o) {
+  const W = o.W || 256, H = o.H || 256, cells = [], glassC = [], rnd = mrand(o.seed || 7);
+  const rows = o.rows, cols = o.cols, mx = W * (o.mx ?? .04), mt = H * (o.mt ?? .03), mb = H * (o.mb ?? .03);
+  const cw = (W - 2 * mx) / cols, rh = (H - mt - mb) / rows;
+  const pane = (g, x, y, w, h, tint) => {
+    const gr = g.createLinearGradient(x, y, x + w * .6, y + h);
+    gr.addColorStop(0, tint || o.glassT || '#9cc3dc'); gr.addColorStop(.55, o.glass || '#3f6580'); gr.addColorStop(1, o.glassB || '#2a465c');
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    if (o.refl !== 0) { g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.moveTo(x + w * .15, y); g.lineTo(x + w * .45, y); g.lineTo(x + w * .1, y + h); g.lineTo(x - w * .2 + 1, y + h); g.closePath(); g.save(); g.clip(); g.fill(); g.restore(); }
+    glassC.push([x, y, w, h]);
+  };
+  const map = canvasTex(W, H, g => {
+    g.fillStyle = o.wall; g.fillRect(0, 0, W, H);
+    if (o.planks) { for (let x = 0; x < W; x += o.planks) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,240,220'},${.04 + rnd() * .08})`; g.fillRect(x, 0, o.planks - 1, H); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + o.planks - 1, 0, 1, H); } }
+    if (o.brick) { for (let y = 0; y < H; y += 4) for (let x = (y / 4 % 2) * 4; x < W; x += 8) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd() * .09})`; g.fillRect(x, y, 7, 3); } g.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 3; y < H; y += 4) g.fillRect(0, y, W, 1); }
+    for (let k = 0; k < (o.noise ?? 120); k++) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd() * .04})`; g.fillRect(rnd() * W, rnd() * H, 4, 4); }
+    const st = o.style || 'punch';
+    for (let r = 0; r < rows; r++) {
+      const y0 = mt + r * rh, gf = o.gf && r === rows - 1;
+      if (gf) { // первый этаж — сплошное остекление витрин
+        g.fillStyle = o.gfWall || '#2b2f35'; g.fillRect(0, y0, W, rh + mb);
+        const n = o.gfn || Math.max(2, Math.round(cols / 1.5)), w = (W - 2 * mx) / n;
+        for (let c = 0; c < n; c++) { pane(g, mx + c * w + 2, y0 + rh * .12, w - 4, rh * .86, o.gfT || '#d9ecf5'); cells.push([mx + c * w + 2, y0 + rh * .12, w - 4, rh * .86, 1]); }
+        continue;
+      }
+      if (st === 'curtain' || st === 'fins') {
+        const sp = rh * (o.sp ?? .22);
+        for (let c = 0; c < cols; c++) { const x = mx + c * cw; pane(g, x + 1, y0 + sp, cw - 2, rh - sp, rnd() < .25 ? (o.glassT2 || '#b5d4e6') : null); cells.push([x + 1, y0 + sp, cw - 2, rh - sp]); }
+        g.fillStyle = o.span || '#20303c'; g.fillRect(0, y0, W, sp);
+        g.fillStyle = o.frame || 'rgba(220,230,240,.55)'; for (let c = 0; c <= cols; c++) g.fillRect(mx + c * cw - 1, y0, 2, rh);
+        if (st === 'fins') for (let c = 0; c <= cols; c++) { const x = mx + c * cw; g.fillStyle = o.fin || '#e9e4da'; g.fillRect(x - cw * .09, y0, cw * .18, rh); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + cw * .09, y0, cw * .06, rh); }
+      } else if (st === 'ribbon') {
+        const wh = rh * (o.wh ?? .55), y = y0 + (rh - wh) * .55;
+        g.fillStyle = o.frame || '#1d2329'; g.fillRect(mx - 2, y - 2, W - 2 * mx + 4, wh + 4);
+        for (let c = 0; c < cols; c++) { pane(g, mx + c * cw + 1, y, cw - 2, wh); cells.push([mx + c * cw + 1, y, cw - 2, wh]); }
+        if (o.span) { g.fillStyle = o.span; g.fillRect(0, y0, W, 2); }
+      } else { // punch — современные окна разной ширины со смещением по этажам
+        const pal = o.pal;
+        for (let c = 0; c < cols; c++) {
+          const wide = o.irr ? ((c + r * (o.irr | 0)) % 3 === 0) : false, ww = cw * (wide ? Math.min(.92, (o.ww ?? .6) * 1.45) : (o.ww ?? .6)), wh = rh * (o.wh ?? .62);
+          const x = mx + c * cw + (cw - ww) * (o.irr ? ((r + c) % 2 ? .15 : .85) : .5), y = y0 + (rh - wh) * .6;
+          if (pal && rnd() < (o.palP ?? .35)) { g.fillStyle = pal[Math.floor(rnd() * pal.length)]; g.fillRect(mx + c * cw + 2, y0 + 3, cw - 4, rh - 6); }
+          g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - 3, y - 3, ww + 6, wh + 6);
+          g.fillStyle = o.frame || '#1c2228'; g.fillRect(x - 2, y - 2, ww + 4, wh + 4);
+          pane(g, x, y, ww, wh); cells.push([x, y, ww, wh]);
+          if (o.rail && r < rows - (o.gf ? 1 : 0)) { g.fillStyle = 'rgba(210,235,245,.45)'; g.fillRect(x - 2, y + wh * .55, ww + 4, wh * .45); g.fillStyle = '#e8eef2'; g.fillRect(x - 2, y + wh * .55, ww + 4, 2); }
+        }
+        if (o.bands) { g.fillStyle = o.bands; g.fillRect(0, y0, W, 3); }
+      }
+    }
+    if (o.top) { g.fillStyle = o.top; g.fillRect(0, 0, W, mt); }
+    if (o.base) { g.fillStyle = o.base; g.fillRect(0, H - mb, W, mb); }
+  });
+  const emissiveMap = canvasTex(W, H, g => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    for (const [x, y, w, h, gf] of cells) if (gf || rnd() < (o.lit ?? .5)) { g.fillStyle = gf ? '#ffe6b0' : rnd() < .7 ? '#ffc678' : (rnd() < .5 ? '#dfeaff' : '#ffe2a6'); g.globalAlpha = gf ? 1 : .55 + rnd() * .45; g.fillRect(x, y, w, h); }
+    g.globalAlpha = 1;
+  });
+  const rm = canvasTex(W / 2, H / 2, g => { // шероховатость (G) и металл (B): стекло блестит и отражает
+    g.fillStyle = `rgb(0,${Math.round((o.rough ?? .82) * 255)},${Math.round((o.metal ?? 0) * 255)})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgb(0,55,45)'; for (const [x, y, w, h] of glassC) g.fillRect(x / 2, y / 2, w / 2, h / 2);
+  }, false);
+  const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: rm, metalnessMap: rm });
+  m.userData.o2 = o; emiMats.push(m); return m;
+}
+// ремонт фасада для новых материалов: светлее стены, новое стекло
+{
+  const renoOld = renoOf, cache2 = new Map();
+  renoOf = function (m) {
+    if (!m.userData.o2) return renoOld(m);
+    if (!cache2.has(m)) { const o = m.userData.o2; cache2.set(m, fac2({ ...o, wall: new THREE.Color(o.wall).lerp(new THREE.Color('#ffffff'), .18).getStyle(), glass: '#2f6a92', glassT: '#bfe3f5', noise: 30, seed: (o.seed || 7) + 3 })); }
+    return cache2.get(m);
+  };
+}
+const tex2 = (w, h, f, o = {}) => new THREE.MeshStandardMaterial({ roughness: o.r ?? .85, metalness: o.m ?? 0, map: canvasTex(w, h, f) });
+const MX = {
+  pave: tex2(128, 128, (g, w, h) => { g.fillStyle = '#c9c4ba'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 16; x < w; x += 32) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,255,255'},${.04 + R() * .06})`; g.fillRect(x, y, 31, 15); } g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 1); }),
+  deck: tex2(64, 64, (g, w, h) => { g.fillStyle = '#9a6a42'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 6) { g.fillStyle = `rgba(0,0,0,${.08 + R() * .1})`; g.fillRect(0, y + 5, w, 1); g.fillStyle = `rgba(255,220,180,${R() * .08})`; g.fillRect(0, y, w, 5); } }),
+  gravel: tex2(64, 64, (g, w, h) => { g.fillStyle = '#8f9194'; g.fillRect(0, 0, w, h); for (let k = 0; k < 500; k++) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,255,255'},${R() * .15})`; g.fillRect(R() * w, R() * h, 2, 2); } }),
+  pool: new THREE.MeshStandardMaterial({ color: '#3fb6d8', roughness: .08, metalness: .1, emissive: '#0a5a78', emissiveIntensity: .25 }),
+  wood: tex2(64, 64, (g, w, h) => { g.fillStyle = '#a8703f'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = `rgba(${R() < .5 ? '60,30,10' : '255,220,170'},${.08 + R() * .12})`; g.fillRect(x, 0, 3, h); } }),
+  alu: M('#c4c9cf', { metalness: .6, roughness: .3 }),
+  anth: M('#33373d', { roughness: .55, metalness: .2 }),
+  conc: M('#cfccc6', { roughness: .9 }),
+  white: M('#f4f3ef', { roughness: .7 }),
+  glassD: M('#36566e', { roughness: .12, metalness: .2 }),
+  glassL: M('#a9d3e8', { roughness: .1, metalness: .2 }),
+  railG: new THREE.MeshStandardMaterial({ color: '#cfe8f2', roughness: .05, metalness: .2, transparent: true, opacity: .45 }),
+  bush: M('#3d7a3a', { flatShading: true }), bush2: M('#5c9a3e', { flatShading: true }),
+  led: S('#bfe8ff', .25), ledW: S('#fff1cf', .2), ledM: S('#ff4fd8', .35), ledG: S('#53ffb0', .3), ledR: S('#ff3b3b', .4),
+  terra: M('#c0643f', { roughness: .8 }), corten: M('#8f4a2a', { roughness: .75, metalness: .2 }),
+  rubber: M('#d0503c', { roughness: .95 }), track: M('#b84a32', { roughness: .95 }),
+  helipad: tex2(128, 128, (g, w, h) => { g.fillStyle = '#4a4f55'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2c230'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 70px sans-serif'; g.textAlign = 'center'; g.fillText('H', 64, 88); }),
+  screen: new THREE.MeshStandardMaterial({ roughness: .3, emissive: '#ffffff', emissiveIntensity: .55, map: canvasTex(128, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ff3d7a'); gr.addColorStop(.5, '#7a3dff'); gr.addColorStop(1, '#2fc8ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 22px sans-serif'; g.fillText('★ ★ ★', 30, 40); }) }),
+};
+MX.gold = M('#e2b552', { roughness: .32, metalness: .35 }); MX.pave.color.set('#ffffff'); MX.screen.userData.base = .55; signMats.push(MX.screen);
+// детали
+function parapet(k, w, d, y, x = 0, z = 0, m = MX.anth, h = .05) {
+  k.box(w, .02, d, MX.gravel, x, y, z);
+  k.box(w, h, .025, m, x, y, z + d / 2 - .0125); k.box(w, h, .025, m, x, y, z - d / 2 + .0125);
+  k.box(.025, h, d - .05, m, x + w / 2 - .0125, y, z); k.box(.025, h, d - .05, m, x - w / 2 + .0125, y, z);
+}
+function hvac(k, x, y, z, s = 1) { k.box(.12 * s, .07 * s, .09 * s, MX.alu, x, y, z); if (MQ() > 0) k.cyl(.03 * s, .03 * s, .012, MX.anth, x - .025 * s, y + .07 * s, z, 8); }
+function bushes(k, x, z, n = 3, s = 1, y = 0) { for (let q = 0; q < n; q++) k.add(new THREE.IcosahedronGeometry(.05 * s, 0), q % 2 ? MX.bush : MX.bush2, x + (q - (n - 1) / 2) * .07 * s, y + .035 * s, z + ((q * 37) % 3 - 1) * .015, q); }
+function planter(k, x, z, w = .2, d = .06, y = 0) { k.box(w, .045, d, MX.conc, x, y, z); k.box(w - .02, .012, d - .02, MAT.grassD, x, y + .045, z); if (MQ() > 0) bushes(k, x, z, Math.max(1, Math.round(w / .08)), .7, y + .045); }
+function slabs(k, w, d, y0, fh, n, x = 0, z = 0, m = MX.white, o = .02) { for (let q = 1; q <= n; q++) k.box(w + o * 2, .018, d + o * 2, m, x, y0 + q * fh - .009, z); }
+function glassRail(k, x, y, z, w, d = .06, ry = 0) { k.add(new THREE.BoxGeometry(w, .018, d), MX.white, x, y + .009, z, ry); k.add(new THREE.BoxGeometry(w, .045, .006), MX.railG, x + (ry ? d / 2 : 0), y + .04, z + (ry ? 0 : d / 2), ry); }
+function lampPost(k, x, z, h = .38) { k.cyl(.006, .008, h, MX.anth, x, 0, z, 5); k.box(.06, .012, .02, MX.anth, x + .02, h, z); k.box(.04, .006, .015, MAT.lamp, x + .03, h - .006, z); }
+function bench(k, x, z, ry = 0) { k.add(new THREE.BoxGeometry(.13, .012, .035), MX.wood, x, .032, z, ry); k.add(new THREE.BoxGeometry(.13, .026, .006), MX.anth, x, .013, z, ry); }
+function carAt(k, x, z, c, ry = 0, s = 1) { k.add(new THREE.BoxGeometry(.075 * s, .03 * s, .14 * s), carMats[c % 7], x, .02 * s, z, ry); k.add(new THREE.BoxGeometry(.065 * s, .028 * s, .075 * s), MX.glassD, x, .048 * s, z, ry); }
+function canopy(k, x, y, z, w, d, m = MX.anth) { k.box(w, .018, d, m, x, y, z); if (MQ() > 0) k.box(w - .02, .004, d - .02, MAT.lamp, x, y - .004, z); }
+function treeRow(k, x0, x1, z, n, sc = .7, kind) { for (let q = 0; q < n; q++) k.tree(x0 + (x1 - x0) * (n > 1 ? q / (n - 1) : .5), z, sc, 0, kind); }
+function flag(k, x, z, h, m) { k.cyl(.004, .005, h, MX.alu, x, 0, z, 4); k.box(.07, .045, .003, m, x + .036, h - .05, z); }
+function glowSign(m) { m.emissiveMap = m.map; m.emissive.set('#ffffff'); m.emissiveIntensity = .3; m.userData.base = .3; signMats.push(m); m.needsUpdate = true; }
+for (const k in STORES) glowSign(STORES[k].mat);
+const LOGOS = new Map(); const logoMat = (txt, bg, fg = '#fff') => { const key = txt + bg + fg; if (!LOGOS.has(key)) { const m = signMat(txt, bg, fg); glowSign(m); LOGOS.set(key, m); try { signRedraw(); } catch (e) {} } return LOGOS.get(key); };
+function logo(k, txt, bg, w, h, x, y, z, ry = 0, fg) { k.add(new THREE.BoxGeometry(w, h, .012), logoMat(txt, bg, fg), x, y, z, ry); }
+// --- жилые дома
+MX.gfA = fac2({ W: 256, H: 48, cols: 6, rows: 1, gf: 1, gfn: 4, wall: '#2b2f35', seed: 34 }); MX.gfB = fac2({ W: 256, H: 64, cols: 5, rows: 1, gf: 1, gfn: 4, gfWall: '#22262b', wall: '#22262b', seed: 46 }); MX.gfC = fac2({ W: 256, H: 64, cols: 6, rows: 1, gf: 1, gfn: 5, wall: '#e9e6df', gfWall: '#d9d6cf', seed: 63 });
+MAT.houseF = [['#f3f1ec', 0], ['#e2dfd8', 1], ['#3a3e44', 2], ['#d8c9ae', 3], ['#f6f4ef', 4]].map(([w, s]) => fac2({ W: 128, H: 64, cols: 2, rows: 1, ww: .78, wh: .8, wall: w, frame: s === 2 ? '#c9b48c' : '#24292f', mt: .12, mb: .06, seed: 11 + s, lit: .75 }));
+MX.houseU = [fac2({ W: 128, H: 64, cols: 3, rows: 1, style: 'ribbon', wh: .62, wall: '#a8703f', planks: 5, seed: 21, lit: .7 }), fac2({ W: 128, H: 64, cols: 3, rows: 1, style: 'ribbon', wh: .62, wall: '#f4f3ef', seed: 22, lit: .7 }), fac2({ W: 128, H: 64, cols: 3, rows: 1, style: 'ribbon', wh: .62, wall: '#7a5434', planks: 4, seed: 23, lit: .7 }), fac2({ W: 128, H: 64, cols: 2, rows: 1, style: 'curtain', sp: .1, wall: '#2b2f35', span: '#2b2f35', seed: 24, lit: .7 })];
+B.house = (k, v) => {
+  const L = MAT.houseF[v % 5], U = MX.houseU[v % 4], kind = v % 3;
+  k.box(.98, .012, .98, MAT.grass, 0, 0, 0);
+  if (kind === 0) { // консоль: верхний объём нависает над террасой
+    k.box(.5, .26, .46, L, -.08, .012, -.04); k.box(.56, .23, .44, U, .04, .272, -.04);
+    parapet(k, .56, .44, .5, .04, -.04, MX.anth, .03);
+    k.box(.16, .012, .44, MX.deck, .25, .012, -.04); k.box(.012, .26, .012, MX.anth, .31, .012, .16);
+    k.box(.22, .01, .16, MX.pool, .28, .013, .34); k.box(.26, .012, .2, MX.pave, .28, .006, .34);
+  } else if (kind === 1) { // два объёма разной высоты
+    k.box(.36, .46, .44, L, -.13, .012, -.05); k.box(.3, .28, .4, U, .2, .012, -.03);
+    parapet(k, .36, .44, .472, -.13, -.05); parapet(k, .3, .4, .292, .2, -.03, MX.anth, .03);
+    glassRail(k, .2, .292, .14, .3); k.box(.3, .01, .12, MX.deck, .2, .012, .25);
+    k.box(.2, .01, .14, MX.pool, -.2, .013, .34);
+  } else { // Г-образный с угловым остеклением
+    k.box(.56, .25, .3, L, 0, .012, -.12); k.box(.26, .25, .26, U, -.15, .012, .14);
+    k.box(.56, .23, .3, U, 0, .262, -.12); parapet(k, .56, .3, .492, 0, -.12, MX.anth, .03);
+    parapet(k, .26, .26, .262, -.15, .14, MX.white, .03); glassRail(k, -.15, .262, .26, .26);
+    k.box(.2, .01, .2, MX.deck, .17, .012, .14);
+  }
+  k.box(.14, .005, .42, MX.pave, .38, .012, .25); carAt(k, .38, .3, v);
+  if (MQ() > 0) { bushes(k, -.4, .44, 4, .8); k.tree(-.4, -.4, .75, 0, v % 2 ? 'birch' : 'round'); k.box(.98, .03, .012, MX.anth, 0, .012, -.485); }
+};
+ROOFA.house = [.5, .5, .4, 0, -.04]; WALL.house = [.56, .44, .5, 0, -.04]; delete PITCHED.house; GH.house = .7;
+
+MAT.khrF = [
+  fac2({ W: 256, H: 192, cols: 6, rows: 5, irr: 1, ww: .5, wh: .64, wall: '#d9c6a8', pal: ['#c0643f', '#a8703f', '#e9dcc4'], palP: .35, rail: 1, seed: 31, frame: '#2b2f35' }),
+  fac2({ W: 256, H: 192, cols: 6, rows: 5, irr: 2, ww: .5, wh: .64, wall: '#3c4047', pal: ['#a8703f', '#8b5a35'], palP: .45, rail: 1, seed: 32, frame: '#c9b48c' }),
+  fac2({ W: 256, H: 192, cols: 6, rows: 5, irr: 1, ww: .5, wh: .64, wall: '#f1efe9', pal: ['#f2c230', '#5ab0d6', '#7cc06a'], palP: .3, rail: 1, seed: 33 }),
+];
+B.khr = (k, v) => {
+  const f = MAT.khrF[v % 3];
+  k.box(.9, .26, .56, MX.gfA, 0, 0, 0);
+  k.box(.9, 1.04, .56, f, 0, .26, 0); slabs(k, .9, .56, .26, .26, 3, 0, 0, MX.white, .006);
+  parapet(k, .9, .56, 1.3, 0, 0, MX.anth, .04);
+  // лоджии со стеклянными ограждениями — шахматный порядок
+  for (let r = 1; r < 5; r++) for (let c = 0; c < 3; c++) if ((r + c + v) % 2 === 0) glassRail(k, -.3 + c * .3, .26 * r + .005, .28, .22);
+  canopy(k, 0, .25, .33, .34, .1); k.box(.012, .25, .012, MX.anth, -.16, 0, .37); k.box(.012, .25, .012, MX.anth, .16, 0, .37);
+  // крыша: терраса с перголой
+  k.box(.34, .012, .3, MX.deck, -.2, 1.32, 0); if (MQ() > 0) { for (let q = 0; q < 5; q++) k.box(.012, .012, .3, MX.wood, -.34 + q * .07, 1.52, 0); for (const x of [-.36, -.04]) for (const z of [-.14, .14]) k.box(.012, .2, .012, MX.anth, x, 1.32, z); }
+  hvac(k, .25, 1.32, -.1); hvac(k, .25, 1.32, .1); k.box(.12, .14, .12, MX.anth, .05, 1.32, -.12);
+  if (MQ() > 0) { planter(k, -.3, .44, .22); planter(k, .3, .44, .22); k.tree(-.42, -.42, .8); k.tree(.42, -.4, .8, 0, 'birch'); }
+};
+ROOFA.khr = [1.32, .86, .52, 0, 0]; WALL.khr = [.9, .56, 1.3, 0, 0]; GH.khr = 1.45;
+
+MAT.dohodF = [['#8b4a32', 41], ['#5a4a42', 42], ['#c9b79a', 43], ['#3b3f45', 44], ['#a35d3c', 45]].map(([w, s]) => fac2({ W: 256, H: 256, cols: 5, rows: 4, ww: .5, wh: .78, wall: w, brick: 1, frame: s === 44 ? '#c9b48c' : '#1c2228', rail: 1, seed: s, noise: 60 }));
+B.dohod = (k, v) => {
+  const f = MAT.dohodF[v % 5];
+  k.box(.92, .3, .92, MX.gfB, 0, 0, 0);
+  k.box(.9, 1.08, .9, f, 0, .3, 0); slabs(k, .9, .9, .3, .27, 3, 0, 0, MX.anth, .01);
+  k.box(.94, .03, .94, MX.anth, 0, 1.38, 0);
+  // пентхаус с террасой
+  k.box(.62, .3, .56, MX.houseU[3], -.1, 1.41, -.12); parapet(k, .66, .6, 1.71, -.1, -.12, MX.anth, .03);
+  k.box(.9, .012, .9, MX.deck, 0, 1.41, 0); for (const [x, z, w, ry] of [[0, .445, .9, 0], [.445, 0, .9, Math.PI / 2]]) k.add(new THREE.BoxGeometry(w, .05, .006), MX.railG, x, 1.45, z, ry);
+  if (MQ() > 0) { planter(k, .3, .3, .18, .06, 1.41); k.box(.15, .012, .1, MX.anth, .25, 1.6, .2); }
+  // угловые стеклянные балконы
+  for (let r = 1; r < 4; r++) { glassRail(k, .3, .3 + r * .27, .455, .28); glassRail(k, .455, .3 + r * .27, .3, .28, .06, Math.PI / 2); }
+  canopy(k, -.2, .29, .5, .3, .12); if (MQ() > 0) { planter(k, .25, .52, .26); treeRow(k, -.4, .4, .54, 2, .6); }
+};
+ROOFA.dohod = [1.71, .62, .54, -.1, -.12]; WALL.dohod = [.92, .92, 1.38, 0, 0]; delete PITCHED.dohod; GH.dohod = 1.85;
+
+MAT.panelF = [
+  fac2({ W: 256, H: 512, cols: 8, rows: 17, irr: 1, ww: .55, wh: .6, wall: '#f2f1ec', pal: ['#d85c3b', '#f0a04a', '#e9d2b4'], palP: .25, rail: 1, seed: 51 }),
+  fac2({ W: 256, H: 512, cols: 8, rows: 17, irr: 2, ww: .55, wh: .6, wall: '#eef0f2', pal: ['#3c79c2', '#7fb2e0', '#c9dbe9'], palP: .25, rail: 1, seed: 52 }),
+  fac2({ W: 256, H: 512, cols: 8, rows: 17, irr: 1, ww: .55, wh: .6, wall: '#e9e4da', pal: ['#5b8f56', '#a3c46a', '#d6c48f'], palP: .25, rail: 1, seed: 53 }),
+];
+B.panel = (k, v) => {
+  const f = MAT.panelF[v % 3], ac = [MX.terra, MX.led, MAT.grassD][v % 3];
+  k.box(.9, .26, .58, MX.gfA, 0, 0, 0);
+  k.box(.84, 4.04, .52, f, 0, .26, 0);
+  // вертикальные рёбра и балконы через этаж
+  if (MQ() > 0) for (const x of [-.425, .425]) k.box(.035, 4.04, .035, MX.white, x, .26, .26);
+  for (let r = 1; r < 17; r++) if (MQ() > 0 || r % 2) { const side = (r + v) % 2 ? -1 : 1; glassRail(k, side * .22, .26 + r * .238, .27, .32); }
+  // корона: рамка с подсветкой
+  k.box(.86, .04, .54, MX.anth, 0, 4.3, 0); k.box(.86, .26, .03, MX.white, 0, 4.34, .27); k.box(.86, .26, .03, MX.white, 0, 4.34, -.27);
+  k.box(.03, .26, .54, MX.white, .43, 4.34, 0); k.box(.03, .26, .54, MX.white, -.43, 4.34, 0);
+  k.box(.8, .015, .015, MX.led, 0, 4.58, .28); k.box(.26, .2, .22, MX.anth, .18, 4.34, 0); hvac(k, -.2, 4.34, 0);
+  k.box(.84, .03, .012, ac === MX.led ? MX.anth : ac, 0, .27, .30);
+  canopy(k, 0, .25, .38, .4, .14); if (MQ() > 0) { planter(k, -.32, .44, .2); k.tree(.4, .42, .9); bushes(k, .15, .45, 3); }
+};
+ROOFA.panel = [4.34, .8, .48, 0, 0]; WALL.panel = [.84, .52, 4.3, 0, 0]; GH.panel = 4.7;
+
+MAT.towerF = [
+  fac2({ W: 256, H: 512, cols: 6, rows: 28, style: 'curtain', sp: .18, wall: '#1d2b36', span: '#e8e6e0', glass: '#3d6f8c', glassT: '#a9d2e6', rough: .3, seed: 61, lit: .45 }),
+  fac2({ W: 256, H: 512, cols: 6, rows: 28, style: 'curtain', sp: .18, wall: '#2a2f38', span: '#3a3e45', glass: '#4b5566', glassT: '#b7c4d6', rough: .3, seed: 62, lit: .45 }),
+];
+B.tower = (k, v) => {
+  const f = MAT.towerF[v % 2];
+  k.box(.92, .5, .92, MX.gfC, 0, 0, 0);
+  k.box(.96, .03, .96, MX.white, 0, .5, 0); if (MQ() > 0) planter(k, 0, .4, .5, .06, .53);
+  k.box(.68, 6.8, .68, f, 0, .53, 0);
+  // балконы-плиты вокруг здания, через этаж смещаются (волна)
+  const n = MQ() > 0 ? 27 : 13, fh = 6.8 / 28;
+  for (let r = 1; r <= n; r++) { const q = MQ() > 0 ? r : r * 2, y = .53 + q * fh, a = Math.sin(q * .45 + v) * .04;
+    k.box(.78 + a, .016, .78 - a, MX.white, 0, y, 0); }
+  k.box(.74, .02, .74, MX.white, 0, 7.33, 0);
+  // наклонная корона с подсветкой
+  k.add(new THREE.BoxGeometry(.68, .5, .03), MX.glassL, 0, 7.6, .25, 0, -.35); k.box(.68, .5, .03, MX.anth, 0, 7.35, -.33);
+  k.box(.6, .3, .5, MX.anth, 0, 7.35, -.05); k.box(.7, .015, .015, MX.led, 0, 7.36, .36);
+  k.cyl(.01, .018, .5, MX.alu, .2, 7.65, -.2, 5);
+};
+ROOFA.tower = [7.65, .5, .4, 0, -.05]; WALL.tower = [.68, .68, 7.33, 0, 0]; GH.tower = 8;
+
+B.modern = (k, v) => {
+  const g = MAT.skyF[v % 2];
+  k.box(.96, .02, .96, MX.pave, 0, 0, 0);
+  k.box(.88, .56, .88, MX.gfC, 0, .02, 0); k.box(.92, .04, .92, MX.anth, 0, .58, 0);
+  if (MQ() > 0) { k.box(.8, .012, .8, MAT.grassD, 0, .62, 0); bushes(k, -.3, .3, 3, .8, .62); k.tree(.3, -.3, .5, .62); }
+  let y = .62; const tiers = [[.74, 5.6], [.62, 4.6], [.5, 3.4]];
+  tiers.forEach(([w, h], q) => {
+    k.box(w, h, w, g, 0, y, 0);
+    if (MQ() > 0) for (const s of [-1, 1]) { k.box(.025, h, .05, MX.white, s * (w / 2 + .012), y, w / 4); k.box(.025, h, .05, MX.white, s * (w / 2 + .012), y, -w / 4); }
+    for (let f = 1; f < h / .7; f++) k.box(w + .025, .012, w + .025, MX.white, 0, y + f * .7, 0);
+    k.box(w + .05, .05, w + .05, MX.white, 0, y + h, 0);
+    if (q < 2) { const nw = tiers[q + 1][0]; k.box(w - .02, .012, (w - nw) / 2, MAT.grassD, 0, y + h + .05, w / 2 - (w - nw) / 4); if (MQ() > 0) bushes(k, -w / 4, w / 2 - .05, 3, .7, y + h + .05); }
+    y += h + .05;
+  });
+  // светящийся шпиль-корона
+  k.add(new THREE.CylinderGeometry(.02, .25, .9, 4), MX.glassL, 0, y + .45, 0, Math.PI / 4);
+  for (let q = 1; q < 4; q++) k.box(.36 - q * .08, .012, .36 - q * .08, MX.led, 0, y + q * .2, 0);
+  k.cyl(.008, .02, 1, MX.alu, 0, y + .9, 0, 5);
+};
+ROOFA.modern = [14.37, .46, .46, 0, 0]; WALL.modern = [.74, .74, 6.22, 0, 0]; GH.modern = 15.5;
+// --- магазины, офисы, небоскрёбы
+MAT.shopF = fac2({ W: 256, H: 96, cols: 4, rows: 1, gf: 1, gfn: 4, gfWall: '#30353b', wall: '#30353b', mt: .04, mb: .02, seed: 71 });
+MAT.skyF = [
+  fac2({ W: 256, H: 256, cols: 8, rows: 10, style: 'fins', sp: .14, wall: '#1b3446', span: '#1b3446', fin: '#d9e4ea', glass: '#2f6a8c', glassT: '#a5d4ea', rough: .25, seed: 81, lit: .5 }),
+  fac2({ W: 256, H: 256, cols: 8, rows: 10, style: 'curtain', sp: .1, wall: '#2b2a33', span: '#c9b37a', glass: '#454a5e', glassT: '#c9cde0', rough: .25, seed: 82, lit: .5 }),
+];
+MAT.officeF = [
+  fac2({ W: 256, H: 384, cols: 8, rows: 14, style: 'fins', sp: .16, wall: '#20394a', span: '#20394a', fin: '#f0efe9', glass: '#3a7393', glassT: '#b2dbee', rough: .3, seed: 91 }),
+  fac2({ W: 256, H: 384, cols: 6, rows: 14, style: 'ribbon', wh: .62, wall: '#dcd8cf', frame: '#2b2f35', seed: 92, span: '#c7c2b8' }),
+];
+MAT.mallF = fac2({ W: 512, H: 128, cols: 10, rows: 2, style: 'ribbon', wh: .3, wall: '#e2e4e7', gf: 1, gfn: 8, gfWall: '#3a3f46', seed: 101, lit: .8 });
+MX.mallP = tex2(256, 128, (g, w, h) => { const c = ['#e85d3c', '#f2a33a', '#f6d04d', '#3fa1d8', '#2f6fd0']; for (let x = 0; x < w; x += 16) { g.fillStyle = c[Math.floor(x / 16 * 7 % 5)]; g.fillRect(x, 0, 15, h); } g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = 0; y < h; y += 6) for (let x = (y / 6 % 2) * 3; x < w; x += 6) g.fillRect(x, y, 2, 2); });
+const storeModel2 = key => (k, v) => {
+  const sm = STORES[key]?.mat || MAT.sign[v % 4], acc = { shop: MX.ledG, electro: MX.led, netshop: MX.ledM, clothes: MX.ledM, pharmacy: MX.ledG, hardware: MX.ledW, furniture: MX.ledW }[key] || MX.led;
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.84, .4, .58, MAT.shopF, 0, .012, -.08);
+  k.box(.06, .4, .6, MX.wood, -.42, .012, -.08); // деревянная стена-пилон
+  k.box(.96, .045, .8, MX.white, .02, .412, 0); k.box(.9, .006, .72, MAT.lamp, .02, .41, .02); // консольная крыша
+  parapet(k, .84, .58, .457, 0, -.08, MX.white, .03);
+  k.add(new THREE.BoxGeometry(.76, .12, .04), sm, 0, .53, .32); k.box(.78, .012, .05, acc, 0, .47, .32);
+  for (const x of [-.36, .4]) k.box(.022, .4, .022, MX.anth, x, .012, .38);
+  hvac(k, .22, .46, -.2); if (MQ() > 0) { planter(k, -.28, .46, .22); lampPost(k, .44, .44); }
+  if (key === 'netshop') { k.cyl(.01, .014, .55, MX.alu, .3, .46, -.25, 5); for (const a of [0, 2.1, 4.2]) k.add(new THREE.BoxGeometry(.03, .08, .012), MX.white, .3 + Math.sin(a) * .025, .9, -.25 + Math.cos(a) * .025, a); k.box(.16, .1, .012, MX.screen, -.2, .2, .215); }
+  if (key === 'hardware') { for (let q = 0; q < 3; q++) k.box(.22, .045, .16, MX.wood, .28, .012 + q * .045, .5); k.box(.16, .1, .12, MAT.granite, -.05, .012, .5); k.box(.08, .06, .12, MAT.awning[3], -.3, .012, .5); }
+  if (key === 'pharmacy') { k.box(.14, .045, .02, MX.ledG, .32, .33, .34); k.box(.045, .14, .02, MX.ledG, .32, .285, .34); }
+  if (key === 'furniture') { k.box(.22, .05, .1, MAT.awning[v % 4], -.15, .012, .14); k.box(.22, .08, .025, MAT.awning[v % 4], -.15, .06, .1); k.box(.08, .1, .08, MX.wood, .15, .012, .14); }
+  if (key === 'electro') { k.box(.3, .18, .015, MX.screen, -.1, .12, .215); k.box(.04, .3, .3, MX.anth, .44, .012, -.1); }
+  if (key === 'clothes') { for (const x of [-.2, 0, .2]) { k.cyl(.02, .025, .12, MAT.white, x, .02, .12, 6); k.add(new THREE.SphereGeometry(.018, 6, 4), MAT.white, x, .15, .12); } }
+  if (key === 'shop') { for (const x of [.1, .25]) { k.box(.12, .05, .08, MX.wood, x, .012, .48); k.box(.1, .02, .06, MAT.flower[(x * 10 | 0) % 4], x, .062, .48); } k.box(.12, .06, .05, MX.alu, -.05, .012, .5); }
+};
+B.shop = storeModel2('shop'); for (const s of ['electro', 'netshop', 'clothes', 'pharmacy', 'hardware', 'furniture']) B[s] = storeModel2(s);
+for (const s of ['shop', 'electro', 'netshop', 'clothes', 'pharmacy', 'hardware', 'furniture']) { ROOFA[s] = [.47, .8, .56, 0, -.08]; WALL[s] = [.84, .58, .42, 0, -.08]; }
+
+B.mall = (k, v) => {
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.7, .82, 1.1, MAT.mallF, 0, .012, -.38);
+  k.box(1.72, .3, 1.12, MX.mallP, 0, .54, -.38); // цветная перфорированная лента
+  parapet(k, 1.7, 1.1, .832, 0, -.38, MX.white, .04);
+  // стеклянный атриум-цилиндр у входа
+  k.cyl(.3, .3, .9, MX.glassL, .55, .012, .17, 16); k.cyl(.33, .33, .04, MX.white, .55, .91, .17, 16); k.cyl(.32, .32, .012, MX.led, .55, .88, .17, 16);
+  logo(k, 'ТЦ ГОРИЗОНТ', ['#e85d3c', '#2f6fd0', '#7a3ad6', '#1f9d55'][v % 4], .9, .14, -.3, .7, .175);
+  canopy(k, -.3, .3, .26, .8, .2);
+  for (let q = 0; q < 4; q++) k.box(.16, .04, .16, MX.glassL, -.6 + q * .3, .85, -.45); hvac(k, .5, .85, -.7); hvac(k, .7, .85, -.7);
+  k.add(new THREE.PlaneGeometry(1.94, .5), MAT.parking, 0, .014, .72, 0, -Math.PI / 2);
+  for (let i = 0; i < 8; i++) if (hsh(i, v, 3) < .7) carAt(k, -.85 + i * .24, .66, i + v);
+  if (MQ() > 0) { treeRow(k, -.9, .9, .97, 5, .55); lampPost(k, -.6, .48); lampPost(k, .2, .48); }
+};
+ROOFA.mall = [.85, 1.6, 1.0, 0, -.38]; WALL.mall = [1.7, 1.1, .83, 0, -.38]; GH.mall = 1;
+
+B.office = (k, v) => {
+  const f = MAT.officeF[v % 2];
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.7, .4, .7, MX.glassL, 0, .012, 0); // высокий стеклянный вестибюль в глубине
+  k.box(.84, 2.95, .84, f, 0, .412, 0);
+  for (const [x, z] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) k.box(.04, .4, .04, MX.white, x, .012, z);
+  k.box(.86, .03, .86, MX.white, 0, 3.36, 0);
+  k.box(.62, .32, .62, MX.glassL, 0, 3.39, 0); k.box(.66, .03, .66, MX.white, 0, 3.71, 0); k.box(.64, .012, .012, MX.led, 0, 3.39, .32);
+  for (const [x, z] of [[-.38, -.38], [.38, -.38], [-.38, .38], [.38, .38]]) k.box(.03, .3, .03, MX.white, x, 3.39, z);
+  logo(k, ['NORD', 'ATLAS', 'VEGA', 'ORBITA'][v % 4], ['#1f5fd0', '#2b2f35', '#c0392b', '#1f9d55'][v % 4], .4, .09, 0, 3.15, .425);
+  canopy(k, 0, .4, .5, .4, .14); if (MQ() > 0) { planter(k, -.3, .46, .26); planter(k, .3, .46, .26); flag(k, .44, .3, .5, MAT.awning[1]); }
+};
+ROOFA.office = [3.74, .6, .6, 0, 0]; WALL.office = [.84, .84, 3.36, 0, 0]; GH.office = 3.8;
+
+B.sky = (k, v) => {
+  const f = MAT.skyF[v % 2];
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.7, .5, 1.7, MX.gfC, 0, .012, 0); k.box(1.74, .04, 1.74, MX.white, 0, .512, 0);
+  k.box(1.5, .015, 1.5, MAT.grassD, 0, .552, 0);
+  if (MQ() > 0) { for (const [x, z] of [[-.6, .6], [.6, .6], [-.6, -.6]]) k.tree(x, z, .6, .55); k.cyl(.18, .2, .04, MAT.granite, .7, .012, .85, 14); k.cyl(.16, .16, .012, MAT.puddle || MAT.water, .7, .052, .85, 14); }
+  if (v % 2 === 0) { // закрученная башня с рёбрами
+    for (let i = 0; i < 15; i++) { k.add(new THREE.BoxGeometry(1.05, .86, 1.05), f, 0, .99 + i * .86, 0, i * .07); k.add(new THREE.BoxGeometry(1.1, .02, 1.1), MX.white, 0, .56 + (i + 1) * .86, 0, i * .07); }
+    k.add(new THREE.CylinderGeometry(.05, .5, 1.3, 4), MX.glassL, 0, 13.9, 0, 1.05 + Math.PI / 4);
+    for (let q = 0; q < 3; q++) k.add(new THREE.BoxGeometry(.8 - q * .22, .015, .8 - q * .22), MX.led, 0, 13.5 + q * .3, 0, 1.05);
+    k.cyl(.01, .03, 1.8, MX.alu, 0, 14.4, 0, 6);
+  } else { // гранёная «игла» со скошенными углами
+    let y = .55; const tiers = [[1.3, 4.6], [1.1, 3.6], [.88, 2.8], [.62, 1.6]];
+    tiers.forEach(([w, h]) => { k.box(w, h, w, f, 0, y, 0); for (const [a, c] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) k.box(.05, h, .05, MX.white, a * w / 2, y, c * w / 2); k.box(w + .06, .05, w + .06, MX.white, 0, y + h, 0); k.box(w - .1, .012, w - .1, MX.led, 0, y + h + .05, 0); y += h + .05; });
+    k.add(new THREE.ConeGeometry(.42, 1.6, 4), MX.glassL, 0, y + .8, 0, Math.PI / 4); k.cyl(.01, .03, 1.2, MX.alu, 0, y + 1.5, 0, 6);
+  }
+};
+ROOFA.sky = [.56, .3, 1.4, -.6, 0]; GH.sky = 14;
+
+MX.bankF = fac2({ W: 128, H: 96, cols: 4, rows: 2, ww: .35, wh: .7, wall: '#d9d3c7', frame: '#8a7a5a', seed: 111, noise: 40 });
+B.bank = (k, v) => {
+  k.box(.98, .012, .98, MAT.granite, 0, 0, 0);
+  k.box(.84, .62, .56, MX.bankF, 0, .012, -.12);
+  k.box(.3, .44, .26, MX.glassL, .2, .012, .26); k.box(.34, .03, .3, MX.gold, .2, .45, .26); // стеклянный куб входа
+  for (let q = 0; q < 4; q++) k.box(.03, .6, .03, MX.gold, -.38 + q * .07, .012, .17);
+  k.box(.88, .04, .6, MX.gold, 0, .63, -.12); parapet(k, .84, .56, .67, 0, -.12, MX.white, .03);
+  logo(k, 'БАНК', '#1c2a3a', .3, .07, -.2, .52, .17, 0, '#e8c46a');
+  if (MQ() > 0) { planter(k, -.2, .42, .3); k.box(.06, .12, .04, MX.anth, .43, .012, .42); }
+};
+ROOFA.bank = [.68, .7, .45, 0, -.12]; WALL.bank = [.84, .56, .62, 0, -.12];
+
+B.labor = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.8, .46, .48, MAT.officeF[1], 0, .012, -.1);
+  if (MQ() > 0) for (let q = 0; q < 12; q++) k.box(.02, .46, .04, MX.wood, -.39 + q * .07, .012, .16);
+  parapet(k, .82, .5, .472, 0, -.1, MX.white, .03); canopy(k, 0, .3, .26, .4, .12);
+  logo(k, 'ЦЕНТР ЗАНЯТОСТИ', '#1f5fd0', .5, .07, 0, .4, .2);
+  for (let q = 0; q < 4; q++) k.box(.04, .1, .04, MAT.cloth[q], -.2 + q * .12, .012, .34); planter(k, .3, .42, .22);
+};
+ROOFA.labor = [.48, .7, .4, 0, -.1]; WALL.labor = [.8, .48, .46, 0, -.1];
+
+MX.hotelF = fac2({ W: 256, H: 256, cols: 5, rows: 9, style: 'punch', ww: .82, wh: .72, wall: '#efece5', frame: '#2b2f35', rail: 1, seed: 121 });
+B.hotel = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.92, .32, .5, MX.gfA, 0, .012, .2); k.box(.96, .03, .54, MX.anth, 0, .332, .2); // подиум с рестораном
+  k.box(.7, 2.0, .5, MX.hotelF, 0, .012, -.2);
+  if (MQ() > 0) for (let r = 1; r < 9; r++) glassRail(k, 0, .33 + r * .2, .05, .66);
+  k.box(.74, .03, .54, MX.white, 0, 2.01, -.2); parapet(k, .7, .5, 2.04, 0, -.2, MX.white, .04);
+  k.box(.4, .01, .2, MX.pool, -.08, 2.05, -.2); k.box(.12, .012, .2, MX.deck, .22, 2.05, -.2);
+  logo(k, 'HOTEL', '#1c2a3a', .36, .1, 0, 1.85, .06, 0, '#ffd78a'); k.box(.6, .015, .02, MX.ledW, 0, .35, .47);
+  canopy(k, 0, .28, .55, .5, .16); for (const x of [-.22, .22]) k.box(.02, .28, .02, MX.gold, x, .012, .61);
+  if (MQ() > 0) { planter(k, -.38, .52, .16); planter(k, .38, .52, .16); }
+};
+ROOFA.hotel = [2.05, .7, .5, 0, -.2]; WALL.hotel = [.7, .5, 2.03, 0, -.2]; GH.hotel = 2.2;
+
+B.club = (k, v) => {
+  k.box(.98, .012, .98, MX.anth, 0, 0, 0);
+  k.box(.82, .52, .62, MAT.dark, 0, .012, -.1);
+  const neon = [MX.ledM, MX.led, MX.ledG, MX.ledR];
+  for (let q = 0; q < 5; q++) k.add(new THREE.BoxGeometry(.012, .6, .01), neon[(q + v) % 4], -.34 + q * .17, .3, .215, 0, 0, .5);
+  k.box(.82, .012, .012, neon[v % 4], 0, .52, .215); k.box(.82, .012, .012, neon[(v + 1) % 4], 0, .02, .215);
+  logo(k, 'CLUB', '#0b0b12', .34, .1, 0, .42, .222, 0, ['#ff4fd8', '#53ffb0', '#6fd3ff', '#ffd23f'][v % 4]);
+  parapet(k, .82, .62, .532, 0, -.1, MX.anth, .03); canopy(k, 0, .24, .3, .3, .14);
+  for (let q = 0; q < 5; q++) k.box(.012, .05, .012, MX.gold, -.16 + q * .08, .012, .42); k.box(.33, .008, .008, MAT.awning[0], 0, .05, .42);
+};
+ROOFA.club = [.54, .7, .5, 0, -.1]; WALL.club = [.82, .62, .52, 0, -.1];
+// --- социальные здания
+MAT.schoolF = fac2({ W: 256, H: 128, cols: 8, rows: 3, irr: 1, ww: .6, wh: .62, wall: '#f2efe8', pal: ['#f2a33a', '#7cc06a', '#5ab0d6', '#e85d3c'], palP: .4, seed: 131 });
+B.school = (k, v) => {
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.7, .75, .5, MAT.schoolF, 0, .012, -.65); k.box(.5, .75, .95, MAT.schoolF, -.6, .012, .08);
+  k.box(.42, .82, .42, MX.glassL, -.6, .012, -.6); k.box(.46, .03, .46, MX.white, -.6, .832, -.6); // стеклянный атриум на углу
+  parapet(k, 1.7, .5, .762, 0, -.65, MX.white, .04); parapet(k, .5, .95, .762, -.6, .08, MX.white, .04);
+  for (let q = 0; q < 6; q++) k.add(new THREE.BoxGeometry(.18, .012, .3), MAT.solar, .0 + q * .13, .8, -.65, 0, -.3);
+  // стадион с беговой дорожкой
+  k.box(1.1, .01, .95, MX.track, .38, .012, .3); k.add(new THREE.PlaneGeometry(.95, .78), MAT.fieldT, .38, .024, .3, 0, -Math.PI / 2);
+  logo(k, 'ШКОЛА', '#2f6fd0', .4, .09, .2, .6, -.395);
+  canopy(k, -.3, .3, -.33, .4, .12); flag(k, -.25, .82, .7, MAT.awning[1]);
+  if (MQ() > 0) { k.tree(.92, -.2, .7); k.tree(-.9, .88, .7, 0, 'birch'); k.tree(-.3, .9, .6); for (let q = 0; q < 3; q++) bench(k, -.25 + q * .15, -.25); }
+};
+ROOFA.school = [.78, 1.0, .4, .2, -.65]; WALL.school = [1.7, .5, .76, 0, -.65]; GH.school = .9;
+
+MAT.kinderF = fac2({ W: 128, H: 96, cols: 4, rows: 2, ww: .7, wh: .7, wall: '#fbf7ee', pal: ['#f6d04d', '#ff8a5c', '#7cc06a', '#5ab0d6'], palP: .6, seed: 141 });
+B.kinder = (k, v) => {
+  k.box(.98, .012, .98, MAT.grass, 0, 0, 0);
+  const cols = [MX.wood, MAT.awning[3], MAT.awning[1]];
+  k.box(.36, .42, .44, MAT.kinderF, -.2, .012, -.22); k.box(.34, .3, .4, MAT.kinderF, .16, .012, -.24);
+  k.add(new THREE.BoxGeometry(.38, .03, .48), cols[v % 3], -.2, .45, -.22, 0, 0, .12); k.add(new THREE.BoxGeometry(.36, .03, .44), cols[(v + 1) % 3], .16, .33, -.24, 0, 0, -.15);
+  k.box(.8, .01, .4, MX.rubber, 0, .012, .26); // мягкое покрытие площадки
+  k.add(new THREE.BoxGeometry(.04, .14, .18), MAT.awning[0], -.25, .09, .26, 0, .6); k.box(.06, .12, .06, MAT.awning[1], -.17, .012, .22);
+  k.add(new THREE.TorusGeometry(.06, .012, 6, 14), MAT.awning[2], .1, .07, .28); k.cyl(.07, .07, .03, MAT.sand, .3, .012, .28, 12);
+  for (const x of [-.47, .47]) k.box(.01, .06, .44, MX.white, x, .012, .26); k.box(.95, .06, .01, MX.white, 0, .012, .47);
+  if (MQ() > 0) { k.tree(.4, -.4, .7); bushes(k, -.4, -.45, 3, .7); }
+};
+ROOFA.kinder = [.34, .3, .38, .16, -.24]; WALL.kinder = [.72, .44, .42, -.02, -.22];
+
+MAT.policeF = fac2({ W: 256, H: 128, cols: 6, rows: 3, style: 'ribbon', wh: .5, wall: '#eceff2', frame: '#1d2a3a', seed: 151 });
+B.police = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.84, .66, .56, MAT.policeF, 0, .012, -.16); k.box(.86, .08, .58, MX.glassD, 0, .45, -.16); k.box(.86, .03, .58, MAT.awning[1], 0, .53, -.16);
+  parapet(k, .84, .56, .672, 0, -.16, MX.anth, .04); k.cyl(.012, .012, .2, MX.alu, .3, .67, -.3, 5); hvac(k, -.2, .67, -.3);
+  logo(k, 'ПОЛИЦИЯ', '#1f4fb0', .4, .08, -.1, .36, .126); canopy(k, -.1, .26, .2, .36, .14);
+  for (const x of [-.25, .1, .38]) { k.box(.1, .04, .18, MX.white, x, .012, .4); k.box(.101, .012, .18, MAT.awning[1], x, .032, .4); k.box(.06, .025, .08, MX.glassD, x, .052, .4); k.box(.03, .012, .02, MX.ledR, x - .02, .077, .4); k.box(.03, .012, .02, MX.led, x + .02, .077, .4); }
+};
+ROOFA.police = [.69, .7, .45, 0, -.16]; WALL.police = [.84, .56, .66, 0, -.16];
+
+MAT.fireF = fac2({ W: 128, H: 96, cols: 3, rows: 2, style: 'ribbon', wh: .5, wall: '#b8342a', frame: '#1c2228', seed: 161 });
+B.fire = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.88, .6, .6, MAT.fireF, .04, .012, -.18);
+  for (let q = 0; q < 3; q++) { const x = -.22 + q * .28; k.box(.22, .28, .012, MX.glassL, x, .012, .125); k.box(.24, .012, .02, MX.anth, x, .29, .125); for (let r = 1; r < 4; r++) k.box(.22, .006, .014, MX.alu, x, .012 + r * .07, .128); }
+  k.box(.2, 1.3, .2, MX.anth, -.36, .012, -.32); k.box(.22, .2, .22, MAT.fireF, -.36, 1.12, -.32); k.box(.012, .9, .07, MX.ledR, -.255, .25, -.32); // башня для рукавов
+  parapet(k, .88, .6, .612, .04, -.18, MX.anth, .04); logo(k, '01 ПОЖАРНАЯ', '#b8342a', .5, .07, .1, .45, .125);
+  for (const x of [-.22, .34]) { k.box(.12, .08, .26, MAT.redS, x, .012, .36); k.box(.1, .04, .08, MX.glassD, x, .06, .45); k.box(.03, .015, .2, MX.alu, x, .092, .32); }
+};
+ROOFA.fire = [.63, .7, .5, .1, -.18]; WALL.fire = [.88, .6, .6, .04, -.18]; GH.fire = 1.35;
+
+MAT.hospF = fac2({ W: 256, H: 160, cols: 8, rows: 4, style: 'ribbon', wh: .52, wall: '#f6f7f8', frame: '#2b6f5f', span: '#79c2a8', seed: 171 });
+B.hosp = (k, v) => {
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.6, 1.25, .7, MAT.hospF, 0, .012, -.5); k.box(.62, .8, .92, MAT.hospF, .5, .012, .32);
+  k.box(1.62, .06, .72, MX.glassL, 0, .3, -.5); // остеклённая лента второго света
+  parapet(k, 1.6, .7, 1.262, 0, -.5, MX.white, .04); parapet(k, .62, .92, .812, .5, .32, MX.white, .04);
+  k.add(new THREE.PlaneGeometry(.5, .5), MX.helipad, -.4, 1.29, -.5, 0, -Math.PI / 2);
+  k.box(.14, .045, .02, MX.ledG, -.4, 1.0, -.144); k.box(.045, .14, .02, MX.ledG, -.4, .955, -.144);
+  logo(k, 'КЛИНИКА', '#1f9d55', .4, .08, .15, 1.1, -.142);
+  canopy(k, -.2, .28, .05, .6, .3); for (const x of [-.45, .05]) k.box(.02, .28, .02, MX.anth, x, .012, .18);
+  for (const x of [-.4, -.15]) { k.box(.1, .08, .2, MX.white, x, .012, .45); k.box(.101, .015, .2, MAT.redS, x, .07, .45); }
+  if (MQ() > 0) { k.tree(-.85, .35, .8); k.tree(-.85, .85, .7, 0, 'birch'); for (let q = 0; q < 3; q++) bench(k, -.7 + q * .2, .8); }
+};
+ROOFA.hosp = [1.29, .7, .55, .35, -.5]; WALL.hosp = [1.6, .7, 1.25, 0, -.5];
+
+MAT.univF = fac2({ W: 256, H: 128, cols: 10, rows: 3, ww: .5, wh: .72, wall: '#a65a3a', brick: 1, frame: '#1c2228', seed: 181, noise: 40 });
+MX.univL = fac2({ W: 256, H: 64, cols: 12, rows: 2, style: 'fins', sp: .2, wall: '#e9e4da', fin: '#e9e4da', span: '#e9e4da', seed: 182 });
+B.univ = (k, v) => {
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.7, .95, .6, MAT.univF, 0, .012, -.6);
+  k.box(.7, 1.1, .5, MX.glassL, 0, .012, -.2); k.box(.76, .04, .56, MX.white, 0, 1.11, -.2); // стеклянный атриум
+  for (let q = 0; q < 8; q++) k.box(.02, 1.1, .03, MX.white, -.34 + q * .097, .012, .055);
+  k.cyl(.28, .28, .7, MX.univL, .62, .012, .35, 20); // библиотека-цилиндр
+  k.cyl(.3, .3, .03, MX.white, .62, .71, .35, 20);
+  parapet(k, 1.7, .6, .962, 0, -.6, MX.anth, .04); for (let q = 0; q < 6; q++) k.add(new THREE.BoxGeometry(.2, .012, .3), MAT.solar, -.75 + q * .25, 1.0, -.6, 0, -.3);
+  logo(k, 'УНИВЕРСИТЕТ', '#1c2a3a', .6, .08, 0, .9, .06);
+  k.box(1.0, .012, .5, MAT.grass, -.4, .012, .6); k.box(.12, .013, .5, MX.pave, -.4, .012, .6);
+  if (MQ() > 0) { k.tree(-.8, .45, .9); k.tree(-.05, .8, .8); k.tree(-.8, .85, .8, 0, 'birch'); for (let q = 0; q < 3; q++) bench(k, -.55 + q * .25, .3); }
+};
+ROOFA.univ = [.98, 1.4, .5, 0, -.6]; WALL.univ = [1.7, .6, .95, 0, -.6]; GH.univ = 1.3;
+// --- культура, парки, транспорт малых форм
+B.theater = (k, v) => { // театр: наклонные белые плоскости, как у современных опер
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.3, .6, .9, MX.glassL, 0, .012, -.35);
+  for (let q = 0; q < 12; q++) k.box(.02, .6, .02, MX.white, -.64 + q * .116, .012, .1);
+  k.add(new THREE.BoxGeometry(1.6, .06, 1.2), MX.white, 0, .7, -.3, 0, .18); // наклонная кровля-площадь
+  k.box(.7, .55, .55, MX.white, .2, .62, -.5); k.add(new THREE.BoxGeometry(.72, .04, .6), MX.corten, .2, 1.19, -.5, 0, -.15); // сценическая коробка
+  k.add(new THREE.BoxGeometry(1.9, .03, .5), MX.white, 0, .02, .5, 0, -.05); // ступени
+  for (let q = 0; q < 4; q++) k.box(1.6 - q * .1, .02, .08, MX.conc, 0, .012 + q * .02, .25 + q * .05);
+  logo(k, 'ТЕАТР', '#7a1f2b', .5, .1, -.3, .45, .11, 0, '#ffd78a');
+  if (MQ() > 0) { k.cyl(.15, .17, .05, MAT.granite, -.65, .012, .75, 14); k.cyl(.13, .13, .01, MX.pool, -.65, .062, .75, 14); lampPost(k, .6, .8); lampPost(k, -.2, .8); }
+};
+ROOFA.theater = [1.21, .6, .45, .2, -.5]; WALL.theater = [1.3, .9, .6, 0, -.35]; GH.theater = 1.3;
+
+B.cinema = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.86, .56, .64, MX.anth, 0, .012, -.12);
+  k.box(.7, .32, .015, MX.screen, -.04, .2, .205); // медиафасад
+  k.box(.86, .14, .66, MX.glassL, 0, .012, -.12); k.box(.9, .02, .7, MX.white, 0, .152, -.12);
+  for (let q = 0; q < 4; q++) k.box(.012, .5, .012, MX.ledW, -.42 + q * .28, .06, .215);
+  logo(k, 'КИНО', '#0b0b12', .3, .08, .25, .5, .215, 0, '#ffd23f');
+  parapet(k, .86, .64, .572, 0, -.12, MX.anth, .03); canopy(k, 0, .15, .3, .7, .14);
+  if (MQ() > 0) { planter(k, -.3, .44, .22); planter(k, .3, .44, .22); }
+};
+ROOFA.cinema = [.6, .7, .5, 0, -.12]; WALL.cinema = [.86, .64, .57, 0, -.12];
+
+MX.museumF = fac2({ W: 256, H: 64, cols: 8, rows: 1, style: 'ribbon', wh: .18, wall: '#ece9e2', frame: '#2b2f35', noise: 20, seed: 191 });
+B.museum = (k, v) => { // музей: смещённые объёмы и стеклянная пирамида
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.add(new THREE.BoxGeometry(1.2, .42, .7), MX.museumF, -.2, .222, -.45, .12);
+  k.add(new THREE.BoxGeometry(.9, .36, .6), MX.museumF, .35, .612, -.35, -.2);
+  k.add(new THREE.BoxGeometry(.7, .3, .5), MX.corten, -.35, .582, -.55, .35);
+  k.add(new THREE.ConeGeometry(.36, .4, 4), MX.glassL, .35, .21, .45, Math.PI / 4);
+  k.add(new THREE.CircleGeometry(.6, 20), MX.pool, .35, .014, .45, 0, -Math.PI / 2);
+  logo(k, 'МУЗЕЙ', '#2b2f35', .36, .08, -.4, .32, -.08, .12);
+  if (MQ() > 0) { k.box(.1, .4, .1, MX.corten, -.7, .012, .5); k.add(new THREE.TorusGeometry(.1, .025, 6, 14), MX.alu, -.7, .52, .5); for (let q = 0; q < 3; q++) bench(k, -.5 + q * .2, .2); }
+};
+ROOFA.museum = [.8, .6, .4, .35, -.35]; WALL.museum = [1.2, .7, .43, -.2, -.45]; GH.museum = 1;
+
+B.church = (k, v) => { // храм: белый камень, золотые купола, детальные барабаны
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.5, .5, .6, MX.white, 0, .012, -.08); k.box(.56, .05, .66, MAT.granite, 0, .012, -.08);
+  for (const x of [-.25, .25]) for (let q = 0; q < 3; q++) k.box(.012, .3, .05, MX.glassD, x * 1.01, .12, -.28 + q * .2);
+  k.add(new THREE.CylinderGeometry(.14, .14, .2, 12), MX.white, 0, .6, -.08); k.add(new THREE.SphereGeometry(.15, 14, 10), MX.gold, 0, .78, -.08, 0, 0, 0, 1, 1.35, 1);
+  k.box(.012, .18, .012, MX.gold, 0, .95, -.08); k.box(.08, .012, .012, MX.gold, 0, 1.06, -.08);
+  for (const [x, z] of [[-.2, -.33], [.2, -.33], [-.2, .17], [.2, .17]]) { k.cyl(.05, .05, .1, MX.white, x, .5, z, 8); k.add(new THREE.SphereGeometry(.055, 10, 8), MX.gold, x, .64, z, 0, 0, 0, 1, 1.4, 1); }
+  k.box(.26, .9, .26, MX.white, 0, .012, .3); k.box(.27, .1, .27, MAT.granite, 0, .5, .3); // колокольня
+  for (const a of [0, Math.PI / 2]) k.add(new THREE.BoxGeometry(.27, .14, .05), MX.anth, 0, .74, .3, a);
+  k.add(new THREE.ConeGeometry(.15, .3, 8), MX.gold, 0, 1.07, .3); k.box(.012, .14, .012, MX.gold, 0, 1.22, .3);
+  if (MQ() > 0) { k.tree(-.38, .38, .7); k.tree(.38, -.4, .8, 0, 'birch'); for (const x of [-.4, .4]) lampPost(k, x, .45, .3); }
+};
+ROOFA.church = [.52, .2, .2, .15, -.3]; WALL.church = [.5, .6, .5, 0, -.08]; GH.church = 1.3;
+
+B.stadium = (k, v) => { // арена-чаша с кольцевой крышей
+  k.box(1.98, .012, 1.98, MX.pave, 0, 0, 0);
+  k.add(new THREE.CylinderGeometry(.95, .85, .5, 28, 1, true), MAT.white, 0, .262, 0, 0, 0, 0, 1, 1, .78);
+  k.add(new THREE.CylinderGeometry(.84, .6, .4, 28, 1, true), MAT.awning[1 + v % 2 * 2], 0, .3, 0, 0, 0, 0, 1, 1, .78);
+  k.add(new THREE.CylinderGeometry(.6, .6, .012, 24), MAT.field, 0, .1, 0, 0, 0, 0, 1.15, 1, .75);
+  k.box(1.0, .006, .01, MAT.mark, 0, .106, 0); k.add(new THREE.TorusGeometry(.12, .006, 4, 16), MAT.mark, 0, .108, 0, 0, Math.PI / 2);
+  k.add(new THREE.TorusGeometry(.92, .07, 4, 28), MX.white, 0, .52, 0, 0, Math.PI / 2, 0, 1, .78, 1);
+  k.add(new THREE.TorusGeometry(.94, .012, 4, 28), MX.led, 0, .46, 0, 0, Math.PI / 2, 0, 1, .78, 1);
+  for (let q = 0; q < 16; q++) { const a = q / 16 * Math.PI * 2; k.box(.03, .5, .03, MX.white, Math.cos(a) * .96, .012, Math.sin(a) * .75); }
+  for (const [x, z] of [[-.85, -.85], [.85, .85]]) { k.cyl(.015, .02, 1.0, MX.anth, x, 0, z, 6); k.box(.16, .08, .05, MAT.flood, x, 1.0, z); }
+  logo(k, 'АРЕНА', '#1c2a3a', .5, .1, 0, .35, .78, 0, '#ffffff');
+};
+ROOFA.stadium = [.56, .3, .3, .85, 0]; WALL.stadium = [1.9, 1.5, .5, 0, 0]; GH.stadium = 1.1;
+
+B.post = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.8, .45, .52, fac2Get('postF', () => fac2({ W: 128, H: 64, cols: 4, rows: 1, gf: 1, gfn: 3, wall: '#2a62c8', gfWall: '#f4f3ef', seed: 201 })), 0, .012, -.12);
+  k.box(.82, .1, .54, MAT.awning[1], 0, .37, -.12); k.add(new THREE.BoxGeometry(.5, .1, .02), MAT.signPost, 0, .42, .155);
+  parapet(k, .8, .52, .462, 0, -.12, MX.white, .03); canopy(k, 0, .3, .24, .4, .12);
+  for (let q = 0; q < 3; q++) k.box(.08, .16, .06, MAT.awning[3], .2 + q * .09, .012, .38); // постаматы
+  k.box(.09, .05, .16, MX.white, -.3, .012, .4); k.box(.091, .015, .16, MAT.awning[1], -.3, .04, .4);
+};
+ROOFA.post = [.48, .7, .45, 0, -.12]; WALL.post = [.8, .52, .45, 0, -.12];
+const F2G = new Map(); function fac2Get(k, mk) { if (!F2G.has(k)) F2G.set(k, mk()); return F2G.get(k); }
+
+B.telecom = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0); k.box(.3, .22, .24, MX.alu, .27, .012, .27);
+  k.cyl(.04, .1, 2.6, MX.white, 0, .012, 0, 8);
+  for (let q = 0; q < 3; q++) { const y = 1.6 + q * .35; for (let a = 0; a < 3; a++) { const r = a * 2.09; k.add(new THREE.BoxGeometry(.06, .2, .02), MX.white, Math.sin(r) * .1, y, Math.cos(r) * .1, r); } k.box(.2, .015, .2, MX.anth, 0, y - .02, 0); }
+  k.box(.04, .04, .04, MX.ledR, 0, 2.62, 0); k.add(new THREE.CylinderGeometry(.08, .02, .03, 10), MX.white, .1, 1.2, .05, 0, .7);
+};
+B.bigpark = (k, v) => {
+  k.box(1.98, .03, 1.98, MAT.grass, 0, 0, 0);
+  // извилистые дорожки
+  for (let q = 0; q < 14; q++) { const t = q / 13, x = -.95 + t * 1.9, z = Math.sin(t * 6 + v) * .35; k.add(new THREE.BoxGeometry(.18, .006, .1), MX.pave, x, .033, z, Math.cos(t * 6 + v) * .7); }
+  k.add(new THREE.CircleGeometry(.38, 20), MX.pool, .5, .036, .55, 0, -Math.PI / 2); k.add(new THREE.RingGeometry(.38, .42, 20), MX.conc, .5, .037, .55, 0, -Math.PI / 2);
+  k.box(.3, .01, .14, MX.deck, .25, .04, .55); // мостки
+  k.box(.4, .012, .4, MX.rubber, -.55, .03, .55); k.add(new THREE.BoxGeometry(.04, .14, .2), MAT.awning[0], -.6, .1, .55, 0, .6); k.cyl(.07, .07, .03, MAT.awning[2], -.45, .04, .6, 10);
+  k.box(.3, .2, .3, MX.white, -.55, .03, -.6); k.add(new THREE.BoxGeometry(.36, .02, .36), MX.wood, -.55, .24, -.6, 0, .1); // кафе-павильон
+  for (let q = 0; q < 14; q++) { const x = -.85 + hsh(q, v, 1) * 1.7, z = -.85 + hsh(v, q, 2) * 1.7; if (Math.abs(z - Math.sin((x + .95) / 1.9 * 6 + v) * .35) < .15 || Math.hypot(x - .5, z - .55) < .48 || Math.hypot(x + .55, z - .55) < .3 || Math.hypot(x + .55, z + .6) < .3) continue; k.tree(x, z, .75 + hsh(q, 1, v) * .4, .03, ['round', 'birch', 'spruce'][q % 3]); }
+  if (MQ() > 0) for (let q = 0; q < 4; q++) { const x = -.6 + q * .4; lampPost(k, x, Math.sin((x + .95) / 1.9 * 6 + v) * .35 + .12, .3); bench(k, x + .1, Math.sin((x + 1.05) / 1.9 * 6 + v) * .35 - .1); }
+};
+B.plaza = (k, v) => { // площадь с сухим фонтаном и скульптурой
+  k.box(.98, .03, .98, MX.pave, 0, 0, 0);
+  k.add(new THREE.CircleGeometry(.32, 20), MX.pool, 0, .032, 0, 0, -Math.PI / 2);
+  for (let q = 0; q < 9; q++) k.cyl(.006, .012, .08 + (q % 3) * .04, MX.railG, -.16 + (q % 3) * .16, .03, -.16 + Math.floor(q / 3) * .16, 5);
+  k.add(new THREE.TorusKnotGeometry(.07, .018, 40, 6), MX.gold, 0, .3, 0); k.cyl(.04, .05, .17, MX.conc, 0, .03, 0, 8);
+  for (const [x, z] of [[-.4, -.4], [.4, .4], [-.4, .4], [.4, -.4]]) { lampPost(k, x, z, .4); }
+  for (const a of [0, 1, 2, 3]) bench(k, Math.sin(a * 1.57) * .4, Math.cos(a * 1.57) * .4, a * 1.57);
+};
+B.monument = (k, v) => {
+  k.box(.98, .03, .98, MX.pave, 0, 0, 0); k.box(.5, .04, .5, MAT.granite, 0, .03, 0); k.box(.36, .04, .36, MAT.granite, 0, .07, 0);
+  k.box(.2, .5, .2, MAT.granite, 0, .11, 0); k.box(.22, .03, .22, MX.gold, 0, .6, 0);
+  k.box(.07, .16, .05, MX.gold, 0, .63, 0); k.add(new THREE.SphereGeometry(.035, 10, 8), MX.gold, 0, .83, 0); k.add(new THREE.BoxGeometry(.16, .025, .03), MX.gold, .05, .76, 0, 0, 0, .5);
+  k.box(.12, .04, .005, MX.gold, 0, .3, .101);
+  for (const [x, z] of [[-.38, -.38], [.38, -.38], [-.38, .38], [.38, .38]]) k.tree(x, z, .6, .03, 'spruce');
+  for (const x of [-.12, .12]) k.box(.04, .015, .04, MAT.flower[0], x, .07, .2);
+};
+B.ferris = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  for (const s of [-1, 1]) { k.add(new THREE.BoxGeometry(.04, 1.4, .05), MX.white, .1 * s, .62, .25, 0, .35); k.add(new THREE.BoxGeometry(.04, 1.4, .05), MX.white, .1 * s, .62, -.25, 0, -.35); }
+  k.cyl(.05, .05, .25, MX.alu, 0, 1.3, 0, 8); k.box(.3, .16, .26, MX.glassL, .3, .012, .35); k.box(.34, .02, .3, MAT.awning[0], .3, .17, .35);
+  if (MQ() > 0) { lampPost(k, -.4, .4); bench(k, -.3, .2); }
+};
+B.tvtower = (k, v) => { // телебашня-игла с капсулой и световыми кольцами
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0); k.cyl(.3, .4, .25, MX.glassL, 0, .012, 0, 16);
+  for (let q = 0; q < 3; q++) { const a = q * 2.09; k.add(new THREE.BoxGeometry(.06, 2.6, .06), MX.white, Math.sin(a) * .16, 1.3, Math.cos(a) * .16, 0, Math.cos(a) * .06, -Math.sin(a) * .06); }
+  k.cyl(.07, .13, 6, MX.white, 0, .25, 0, 12);
+  k.cyl(.24, .3, .2, MX.glassD, 0, 4.05, 0, 18); k.cyl(.34, .24, .25, MX.glassL, 0, 4.25, 0, 18); k.cyl(.36, .36, .04, MX.white, 0, 4.5, 0, 18); k.cyl(.28, .18, .2, MX.white, 0, 4.54, 0, 18);
+  for (let q = 0; q < 4; q++) k.add(new THREE.TorusGeometry(.12 - q * .01, .012, 4, 16), MX.led, 0, 2 + q * .55, 0, 0, Math.PI / 2);
+  k.cyl(.02, .05, 1.8, MX.alu, 0, 6.25, 0, 6); k.box(.05, .05, .05, MX.ledR, 0, 8.05, 0);
+};
+B.park = (k, v) => {
+  k.box(.98, .03, .98, MAT.grass, 0, 0, 0);
+  for (let q = 0; q < 6; q++) { const t = q / 5; k.add(new THREE.BoxGeometry(.18, .006, .1), MX.pave, -.45 + t * .9, .033, Math.sin(t * 3.2 + v) * .18, Math.cos(t * 3.2 + v) * .5); }
+  k.add(new THREE.CircleGeometry(.12, 14), MX.pool, .25, .034, .28, 0, -Math.PI / 2);
+  for (const [x, z] of [[-.3, -.3], [.3, -.32], [-.32, .3]]) k.tree(x, z, .85 + hsh(x * 9, z * 7, v) * .35, .03, (x + z) > 0 ? 'birch' : 'round');
+  bench(k, 0, -.12); bench(k, -.12, .18); if (MQ() > 0) { lampPost(k, .1, .1, .3); bushes(k, .35, -.05, 3, .7, .03); }
+};
+B.beach = (k, v) => {
+  k.box(.98, .025, .98, MAT.sand, 0, 0, 0); k.box(.98, .02, .3, MAT.sand, 0, -.04, .5);
+  k.box(.98, .01, .08, MX.deck, 0, .025, -.44); k.box(.06, .4, .06, MX.white, -.38, .025, -.38); k.box(.16, .1, .14, MX.white, -.38, .4, -.38); k.box(.18, .012, .16, MAT.awning[0], -.38, .5, -.38);
+  if (typeof season !== 'function' || season() === 1) for (let q = 0; q < 3; q++) {
+    const x = -.25 + q * .28, z = (q % 2 ? .15 : -.05);
+    k.cyl(.006, .006, .26, MX.white, x, 0, z, 4); k.add(new THREE.ConeGeometry(.15, .06, 8), MAT.awning[(v + q) % 4], x, .27, z);
+    k.add(new THREE.BoxGeometry(.1, .012, .2), MX.wood, x + .1, .035, z + .05, 0, -.15);
+  }
+  k.box(.2, .12, .12, MX.wood, .35, .025, -.35); k.box(.24, .012, .16, MX.white, .35, .145, -.35);
+};
+B.embank = (k, v) => {
+  k.box(.98, .025, .98, MX.pave, 0, 0, 0); k.box(.98, .025, .2, MX.deck, 0, .005, .38);
+  k.box(.98, .14, .14, MAT.granite, 0, -.1, .43);
+  k.box(.98, .01, .01, MX.alu, 0, .1, .47); k.add(new THREE.BoxGeometry(.98, .06, .005), MX.railG, 0, .07, .47);
+  for (const x of [-.25, .25]) { k.box(.2, .05, .08, MX.wood, x, .025, .15); k.box(.2, .06, .02, MX.wood, x, .075, .12); }
+  for (const x of [-.42, .42]) lampPost(k, x, .3, .45);
+  k.box(.6, .04, .24, MX.conc, 0, .025, -.3); k.box(.56, .012, .2, MAT.grass, 0, .065, -.3); k.tree(-.2, -.3, .8, .07); k.tree(.2, -.32, .7, .07, 'birch');
+};
+B.parkade = (k, v) => { // паркинг с перфорированным фасадом и зелёной стеной
+  for (let f = 0; f < 4; f++) k.box(.92, .04, .9, f === 3 ? MAT.roof : MX.conc, 0, f * .22, 0);
+  for (let f = 0; f < 3; f++) { for (let q = 0; q < 9; q++) k.box(.03, .18, .02, [MX.wood, MX.alu, MX.white][v % 3], -.42 + q * .105, f * .22 + .04, .45); k.box(.02, .18, .9, MAT.grassD, -.46, f * .22 + .04, 0); }
+  for (const x of [-.44, 0, .44]) for (const z of [-.43, .43]) k.box(.04, .66, .04, MX.conc, x, 0, z);
+  for (let f = 0; f < 4; f++) for (let q = 0; q < 4; q++) if (hsh(v, f, q) < .7) carAt(k, -.3 + q * .2, (q % 2 ? .25 : -.25), q + f, 0, .9);
+  k.box(.12, .04, .9, MAT.asphalt, .46, 0, 0); k.box(.7, .012, .5, MAT.solar, 0, .7, 0);
+  k.box(.04, .7, .04, MX.anth, .38, 0, .5); k.add(new THREE.PlaneGeometry(.22, .22), MAT.signP, .38, .78, .52);
+};
+B.stop = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.56, .3, .012, MX.railG, 0, .012, .1); k.box(.64, .025, .26, MX.white, 0, .32, .2); k.box(.6, .006, .22, MAT.solar, 0, .345, .2);
+  for (const x of [-.3, .3]) k.box(.02, .3, .02, MX.anth, x, .012, .3);
+  k.box(.36, .025, .06, MX.wood, 0, .09, .16); k.box(.1, .18, .02, MX.screen, -.22, .1, .12);
+  k.box(.012, .45, .012, MX.anth, .38, .012, .4); k.add(new THREE.PlaneGeometry(.12, .12), MAT.signBus, .38, .48, .41);
+  if (MQ() > 0) { k.tree(-.32, -.3, .8); k.tree(.3, -.32, .7, 0, 'birch'); bushes(k, 0, -.3, 3, .7); }
+};
+B.metro = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.add(new THREE.CylinderGeometry(.34, .34, .7, 16, 1, false, 0, Math.PI), MX.glassL, 0, .2, -.05, 0, Math.PI / 2, Math.PI / 2, 1, .55, 1); // стеклянный свод
+  for (let q = 0; q < 5; q++) k.add(new THREE.TorusGeometry(.34, .01, 4, 12, Math.PI), MX.white, 0, .012, -.4 + q * .175, 0, 0, 0, 1, .55, 1);
+  k.box(.3, .012, .22, MX.anth, 0, .012, .32);
+  k.box(.04, .55, .04, MX.anth, .38, .012, .32); k.add(new THREE.PlaneGeometry(.2, .2), MAT.signM, .38, .63, .345);
+  if (MQ() > 0) { planter(k, -.35, .35, .2); bench(k, -.35, -.38); }
+};
+ROOFA.metro = [.21, .3, .3, -.3, -.3]; WALL.metro = [.7, .7, .2, 0, -.05]; GH.metro = .5;
+// --- промышленность, коммуналка, транспорт, еда
+MX.metalF = tex2(128, 64, (g, w, h) => { g.fillStyle = '#9aa3ad'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, 0, 1, h); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 2, 0, 1, h); } }, { r: .5, m: .3 });
+MX.metalB = tex2(128, 64, (g, w, h) => { g.fillStyle = '#2f5f8f'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 1, h); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(x + 2, 0, 1, h); } g.fillStyle = '#e9eef2'; g.fillRect(0, h * .72, w, h * .07); }, { r: .5, m: .3 });
+MX.metalW = tex2(128, 64, (g, w, h) => { g.fillStyle = '#e8eaec'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x, 0, 1, h); } g.fillStyle = '#2e8b57'; g.fillRect(0, h * .78, w, h * .08); }, { r: .5, m: .2 });
+MX.dock = fac2({ W: 256, H: 64, cols: 6, rows: 1, style: 'ribbon', wh: .14, wall: '#d7dadd', frame: '#2b2f35', seed: 211, mt: .05 });
+MAT.factF = fac2({ W: 256, H: 128, cols: 8, rows: 2, style: 'ribbon', wh: .35, wall: '#3f6f9a', frame: '#1c2228', span: '#e9eef2', seed: 221, lit: .45 });
+function dockDoors(k, w, n, x, z, h = .22) { for (let q = 0; q < n; q++) { const xx = x - w / 2 + (q + .5) * w / n; k.box(w / n * .7, h, .012, MX.anth, xx, .012, z); k.box(w / n * .8, .02, .06, MX.anth, xx, h + .02, z + .03); } }
+function truck(k, x, z, c = 1, ry = 0) { k.add(new THREE.BoxGeometry(.1, .1, .26), MX.white, x, .062, z, ry); k.add(new THREE.BoxGeometry(.1, .08, .08), MAT.awning[c % 4], x + Math.sin(ry) * .17, .052, z + Math.cos(ry) * .17, ry); }
+function tank(k, x, z, r, h, m = MX.alu) { k.cyl(r, r, h, m, x, .012, z, 14); k.add(new THREE.SphereGeometry(r, 14, 6, 0, 6.3, 0, 1.4), m, x, h + .012, z, 0, 0, 0, 1, .4, 1); }
+
+B.factory = (k, v) => { // современный завод: пилообразная крыша с солнечными панелями, синие панели
+  k.box(1.96, .012, 1.96, MAT.asphalt, 0, 0, 0);
+  k.box(1.55, .62, 1.05, MAT.factF, -.12, .012, -.28);
+  for (let i = 0; i < 5; i++) { k.add(new THREE.BoxGeometry(.31, .02, 1.05), MAT.solar, -.74 + i * .31, .7, -.28, 0, 0, .45); k.add(new THREE.BoxGeometry(.012, .14, 1.05), MX.glassL, -.6 + i * .31, .64, -.28); }
+  k.box(.5, .8, .4, MX.metalW, .3, .012, -.55); parapet(k, .5, .4, .812, .3, -.55, MX.anth, .03);
+  k.cyl(.07, .1, 1.9, MX.white, .78, .012, -.75, 12); k.cyl(.105, .105, .06, MX.ledR, .78, 1.5, -.75, 12); k.cyl(.075, .075, .05, MX.anth, .78, 1.9, -.75, 12);
+  tank(k, .75, -.25, .14, .5); tank(k, .75, .08, .14, .5);
+  k.box(.8, .04, .03, MX.alu, .4, .55, -.12); // трубопровод
+  dockDoors(k, 1.2, 4, -.2, .245); truck(k, -.55, .5, 1); truck(k, .05, .55, 2);
+  logo(k, 'ЗАВОД', '#2f5f8f', .4, .08, -.5, .5, .25);
+  if (MQ() > 0) { treeRow(k, -.9, .9, .92, 5, .55); lampPost(k, .5, .5, .4); }
+};
+ROOFA.factory = [.82, .4, .3, .3, -.55]; WALL.factory = [1.55, 1.05, .62, -.12, -.28]; GH.factory = 1;
+B.foodplant = (k, v) => {
+  k.box(1.96, .012, 1.96, MAT.asphalt, 0, 0, 0); k.box(1.4, .58, .9, MX.metalW, -.15, .012, -.35); parapet(k, 1.4, .9, .592, -.15, -.35, MX.white, .03);
+  for (const x of [.6, .82]) tank(k, x, -.55, .11, .8, MX.alu);
+  k.box(.6, .4, .4, MX.glassL, -.5, .012, .25); k.box(.64, .03, .44, MX.white, -.5, .412, .25);
+  k.add(new THREE.BoxGeometry(1.0, .12, .03), signMat('ПИЩЕКОМБИНАТ', '#c0392b'), -.15, .46, .11);
+  dockDoors(k, .6, 3, .3, .105, .2); truck(k, .2, .45, 0); truck(k, .55, .45, 2);
+  for (let q = 0; q < 5; q++) k.add(new THREE.BoxGeometry(.2, .012, .3), MAT.solar, -.7 + q * .25, .62, -.45, 0, -.3);
+};
+ROOFA.foodplant = [.6, 1.2, .3, -.15, -.6]; WALL.foodplant = [1.4, .9, .58, -.15, -.35];
+B.warehouse = (k, v) => {
+  k.box(1.96, .012, 1.96, MAT.asphalt, 0, 0, 0); k.box(1.6, .55, 1.1, MX.metalB, 0, .012, -.3); parapet(k, 1.6, 1.1, .562, 0, -.3, MX.white, .03);
+  for (let q = 0; q < 4; q++) k.box(.25, .012, .9, MX.glassL, -.6 + q * .4, .58, -.3);
+  dockDoors(k, 1.4, 5, 0, .255); k.add(new THREE.BoxGeometry(1.1, .12, .03), signMat('СКЛАД ПРОДУКТОВ', '#2e8b57'), 0, .45, .262);
+  for (const x of [-.6, -.2, .3]) truck(k, x, .55, Math.round(x * 10));
+};
+ROOFA.warehouse = [.58, 1.5, 1.0, 0, -.3]; WALL.warehouse = [1.6, 1.1, .55, 0, -.3];
+
+B.power = (k, v) => { // ТЭЦ: градирни-гиперболоиды и чистый корпус
+  k.box(1.96, .012, 1.96, MX.conc, 0, 0, 0);
+  k.box(1.0, .75, .7, MX.metalW, -.4, .012, .35); parapet(k, 1.0, .7, .762, -.4, .35, MX.anth, .03); k.box(1.02, .06, .72, MAT.awning[2], -.4, .55, .35);
+  const hyp = new THREE.LatheGeometry([[.34, 0], [.3, .3], [.24, .7], [.23, .85], [.26, 1.1]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
+  for (const [x, z] of [[.5, .45], [.5, -.2]]) { k.add(hyp.clone(), MX.white, x, .012, z); k.add(new THREE.CylinderGeometry(.24, .24, .01, 16), MX.anth, x, 1.05, z); }
+  hyp.dispose();
+  k.cyl(.06, .09, 2.2, MX.white, -.75, .012, -.65, 10); k.cyl(.095, .095, .12, MAT.redS, -.75, 1.6, -.65, 10); k.cyl(.07, .07, .12, MAT.redS, -.75, 2.05, -.65, 10);
+  for (let q = 0; q < 3; q++) { k.box(.03, .5, .03, MX.alu, -.4 + q * .22, .012, -.6); k.box(.2, .012, .012, MX.alu, -.3 + q * .22, .45, -.6); }
+  tank(k, -.25, -.25, .12, .3);
+};
+ROOFA.power = [.77, .9, .6, -.4, .35]; WALL.power = [1.0, .7, .75, -.4, .35]; GH.power = 2.2;
+B.solar = (k, v) => {
+  k.box(1.96, .012, 1.96, MAT.grass, 0, 0, 0);
+  for (let r = 0; r < 4; r++) { k.box(1.8, .006, .14, MX.gravel, 0, .012, -.62 + r * .42); for (let c = 0; c < 4; c++) { const x = -.66 + c * .44, z = -.7 + r * .42; k.box(.02, .1, .02, MX.alu, x, .012, z); k.add(new THREE.BoxGeometry(.4, .015, .26), MAT.solar, x, .14, z, 0, -.5); if (MQ() > 0) k.add(new THREE.BoxGeometry(.402, .004, .262), MX.alu, x, .136, z, 0, -.5); } }
+  k.box(.22, .2, .14, MX.white, .8, .012, .86); k.box(.1, .12, .1, MX.anth, .55, .012, .86);
+};
+B.wind = (k, v) => {
+  k.box(.98, .012, .98, MAT.grass, 0, 0, 0); k.box(.3, .02, .3, MX.conc, 0, .012, 0);
+  k.cyl(.03, .06, 2.3, MX.white, 0, .03, 0, 12); k.add(new THREE.CapsuleGeometry(.045, .14, 4, 8), MX.white, .0, 2.35, 0, 0, 0, Math.PI / 2);
+  k.box(.18, .12, .1, MX.white, .3, .012, .3); k.box(.012, .012, .3, MX.anth, .3, .012, .0);
+};
+B.pump = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.5, .4, .45, MX.metalB, -.2, .012, -.15); parapet(k, .5, .45, .412, -.2, -.15, MX.white, .03);
+  tank(k, .25, .2, .19, .5, MX.white); k.cyl(.2, .2, .02, MAT.awning[1], .25, .4, .2, 14);
+  k.box(.04, .04, .45, MX.alu, .05, .06, .2); k.box(.3, .04, .04, MX.alu, .05, .2, -.1);
+  k.add(new THREE.CircleGeometry(.12, 14), MX.pool, -.25, .015, .3, 0, -Math.PI / 2);
+};
+B.sewer = (k, v) => {
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  for (const [x, z] of [[.45, .45], [-.45, .45], [.45, -.4]]) { k.cyl(.36, .36, .14, MX.conc, x, .012, z, 22); k.add(new THREE.CylinderGeometry(.33, .33, .01, 22), MX.pool, x, .15, z); k.box(.68, .02, .04, MX.alu, x, .17, z); k.cyl(.04, .04, .06, MX.anth, x, .15, z, 8); }
+  k.box(.6, .5, .45, MX.metalW, -.5, .012, -.5); parapet(k, .6, .45, .512, -.5, -.5, MX.anth, .03); for (let q = 0; q < 3; q++) k.add(new THREE.BoxGeometry(.16, .012, .3), MAT.solar, -.68 + q * .18, .55, -.5, 0, -.3);
+};
+B.dump = (k, v) => { // мусорный полигон: аккуратные террасы, весовая, техника
+  k.box(1.96, .012, 1.96, MAT.sand, 0, 0, 0);
+  for (let q = 0; q < 3; q++) k.box(1.4 - q * .35, .12, 1.3 - q * .3, q % 2 ? MAT.trash : MAT.grassD, -.15, .012 + q * .12, -.15);
+  for (let q = 0; q < 10; q++) k.box(.05, .03, .04, MAT.sign[q % 4], -.6 + hsh(q, v, 1) * 1, .4, -.5 + hsh(v, q, 2) * .6);
+  for (const s of [-.96, .96]) { k.box(1.94, .2, .02, MX.metalF, 0, .012, s); k.box(.02, .2, 1.94, MX.metalF, s, .012, 0); }
+  k.box(.22, .12, .14, MAT.crane, .7, .012, .7); k.box(.08, .08, .12, MX.anth, .62, .13, .7); k.box(.3, .15, .2, MX.metalW, .65, .012, .3);
+};
+B.recycle = (k, v) => {
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0);
+  k.box(.84, .5, .6, MX.metalW, 0, .012, -.12); k.add(new THREE.CylinderGeometry(.3, .3, .84, 14, 1, false, 0, Math.PI), MX.glassL, 0, .51, -.12, 0, 0, Math.PI / 2, .5, 1, 1);
+  k.box(.4, .12, .01, MAT.sign[2], 0, .36, .185); for (let q = 0; q < 3; q++) k.box(.012, .2, .012, MX.ledG, -.3 + q * .3, .1, .19);
+  ['#2e8b57', '#2f6fd0', '#e0a43a', '#c8371e'].forEach((c, q) => { k.box(.08, .1, .08, MAT.bins[q], -.3 + q * .2, .012, .38); k.box(.085, .015, .085, MX.anth, -.3 + q * .2, .112, .38); });
+};
+ROOFA.recycle = [.62, .6, .3, 0, -.12]; WALL.recycle = [.84, .6, .5, 0, -.12];
+B.depot = (k, v) => {
+  k.box(1.96, .012, 1.96, MAT.asphalt, 0, 0, 0);
+  k.box(1.7, .45, .85, MX.metalB, 0, .012, -.5); k.add(new THREE.CylinderGeometry(.6, .6, 1.7, 16, 1, false, 0, Math.PI), MX.metalF, 0, .46, -.5, 0, 0, Math.PI / 2, .45, 1, .7);
+  for (let q = 0; q < 4; q++) { const x = -.6 + q * .4; k.box(.3, .32, .012, MX.glassL, x, .012, -.07); k.box(.13, .12, .46, MAT.awning[q % 2 ? 1 : 3], x, .012, .4); k.box(.131, .04, .3, MX.glassD, x, .08, .42); }
+  for (let q = 0; q < 5; q++) k.add(new THREE.BoxGeometry(.25, .012, .4), MAT.solar, -.7 + q * .35, .62, -.55, 0, 0, 0);
+};
+ROOFA.depot = [.64, 1.5, .4, 0, -.55]; WALL.depot = [1.7, .85, .45, 0, -.5];
+B.tramdepot = (k, v) => {
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.7, .55, .85, MAT.dohodF[0], 0, .012, -.5); k.add(new THREE.CylinderGeometry(.6, .6, 1.72, 16, 1, false, 0, Math.PI), MX.glassL, 0, .56, -.5, 0, 0, Math.PI / 2, .45, 1, .7);
+  for (let q = 0; q < 3; q++) { const x = -.55 + q * .55; k.box(.36, .42, .012, MX.anth, x, .012, -.07); k.box(.02, .01, 1.0, MX.alu, x - .05, .012, .45); k.box(.02, .01, 1.0, MX.alu, x + .05, .012, .45); k.box(.13, .13, .55, MAT.awning[0], x, .03, .35); k.box(.131, .05, .45, MX.glassD, x, .1, .35); }
+};
+ROOFA.tramdepot = [.74, 1.5, .4, 0, -.5]; WALL.tramdepot = [1.7, .85, .55, 0, -.5];
+B.rail = (k, v, full) => { // вокзал с волнистой стеклянной крышей
+  k.box(1.96, .012, 1.96, MX.pave, 0, 0, 0);
+  k.box(1.5, .5, .8, MAT.dohodF[0], 0, .012, -.4);
+  for (let q = 0; q < 3; q++) k.add(new THREE.CylinderGeometry(.27, .27, .86, 14, 1, false, 0, Math.PI), MX.glassL, -.5 + q * .5, .51, -.4, Math.PI / 2, 0, Math.PI / 2, .6, 1, 1);
+  for (let q = 0; q < 4; q++) k.box(.03, .65, .86, MX.white, -.75 + q * .5, .012, -.4);
+  k.box(.06, .7, .06, MX.anth, .85, .012, .1); k.box(.24, .24, .04, MX.white, .85, .7, .1); k.cyl(.1, .1, .045, MX.anth, .85, .72, .12, 16); // часы
+  logo(k, 'ВОКЗАЛ', '#1c2a3a', .5, .09, 0, .42, .005, 0, '#ffd78a'); canopy(k, 0, .28, .1, 1.1, .2);
+  if (full) { const L = zF - zR + 1.4; k.box(.3, .05, L, MX.conc, .6, .9, 1 + L / 2); k.add(new THREE.BoxGeometry(.32, .1, L), MX.railG, .6, 1.0, 1 + L / 2); k.box(.12, .9, .12, MX.conc, .6, -.2, 1.2); k.box(.12, 1.1, .12, MX.conc, .6, -.3, 1 + L / 2); k.box(1.6, .2, .5, MX.pave, .6, 0, 1 + L + .2); }
+};
+ROOFA.rail = [.78, 1.4, .3, 0, -.4]; WALL.rail = [1.5, .8, .5, 0, -.4];
+B.port = (k, v) => {
+  k.box(1.94, .06, 1.94, MX.conc, 0, 0, 0); k.box(1.94, .02, .06, MAT.awning[3], 0, .06, .94);
+  k.box(.7, .45, .6, MX.metalB, -.55, .06, -.6); parapet(k, .7, .6, .51, -.55, -.6, MX.white, .03);
+  for (let q = 0; q < 12; q++) k.box(.3, .12, .12, MAT.bins[q % 4], -.15 + (q % 3) * .32, .06 + Math.floor(q / 6) * .12, -.65 + (q % 6) * .16);
+  for (const x of [.35, .8]) { for (const dz of [-.08, .08]) { k.box(.035, .9, .035, MAT.crane, x - .1, .06, .7 + dz); k.box(.035, .9, .035, MAT.crane, x + .1, .06, .7 + dz); } k.box(.26, .06, .26, MAT.crane, x, .96, .7); k.box(.06, .06, 1.0, MAT.crane, x, 1.0, .95); k.box(.12, .08, .1, MX.anth, x, .9, 1.15); }
+};
+B.airport = (k, v) => {
+  k.box(1.96, .012, 1.96, MAT.grass, 0, 0, 0);
+  k.box(1.9, .012, .45, MAT.asphalt, 0, .012, .55); for (let x = -.8; x < .9; x += .25) k.box(.12, .006, .03, MAT.mark, x, .026, .55);
+  for (let x = -.9; x < .95; x += .3) k.box(.02, .012, .02, MX.ledW, x, .024, .79);
+  k.box(1.1, .3, .45, MX.glassL, -.3, .012, -.45); k.add(new THREE.CylinderGeometry(.6, .6, 1.2, 18, 1, false, 0, Math.PI), MX.white, -.3, .31, -.45, 0, 0, Math.PI / 2, .3, 1, .45);
+  for (let q = 0; q < 6; q++) k.box(.02, .3, .02, MX.white, -.8 + q * .2, .012, -.22);
+  k.cyl(.05, .07, .8, MX.white, .65, .012, -.5, 10); k.cyl(.13, .09, .14, MX.glassD, .65, .8, -.5, 12); k.cyl(.15, .15, .02, MX.white, .65, .94, -.5, 12); k.cyl(.005, .005, .12, MX.alu, .65, .96, -.5, 4);
+  k.add(new THREE.CylinderGeometry(.04, .03, .5, 8), MX.white, .1, .1, .1, 0, 0, Math.PI / 2); k.box(.55, .01, .12, MX.white, .12, .09, .1); k.box(.12, .12, .012, carMats[3], -.12, .12, .1);
+};
+
+// еда и сельское хозяйство
+B.farm = (k, v) => {
+  for (let q = 0; q < 6; q++) k.box(1.94, .03, .28, q % 2 ? MAT.field : MAT.crop, 0, 0, -.7 + q * .3 - .05);
+  k.box(.55, .32, .36, MX.metalF, -.6, .03, .7); k.add(new THREE.CylinderGeometry(.18, .18, .55, 12, 1, false, 0, Math.PI), MX.metalF, -.6, .35, .7, 0, 0, Math.PI / 2);
+  tank(k, -.15, .75, .1, .5); tank(k, .08, .75, .1, .5);
+  k.box(.14, .08, .08, MAT.awning[2], .5, .03, .2); k.cyl(.04, .04, .02, MX.anth, .45, .04, .24, 8); k.box(.06, .07, .07, MX.glassD, .46, .11, .2);
+  for (let q = 0; q < 4; q++) k.add(new THREE.BoxGeometry(.2, .012, .14), MAT.solar, .35 + q * .14, .1, .75, 0, -.4);
+};
+B.sawmill = (k, v) => {
+  k.box(.98, .012, .98, MAT.sand, 0, 0, 0);
+  k.box(.55, .32, .4, MX.wood, -.15, .012, -.2); k.add(new THREE.BoxGeometry(.62, .03, .46), MX.anth, -.15, .36, -.2, 0, 0, .12);
+  for (let q = 0; q < 9; q++) k.add(new THREE.CylinderGeometry(.035, .035, .42, 7), MAT.trunk, .2 + (q % 3) * .075, .05 + Math.floor(q / 3) * .065, .28, 0, Math.PI / 2);
+  for (let q = 0; q < 3; q++) k.box(.25, .04, .14, MX.wood, -.25, .012 + q * .04, .3);
+  k.box(.1, .06, .14, MAT.awning[3], .3, .012, -.3);
+};
+B.mine = (k, v) => {
+  k.box(.98, .012, .98, MX.conc, 0, 0, 0);
+  k.box(.25, .9, .25, MX.metalB, 0, .012, -.2); k.box(.3, .15, .3, MX.anth, 0, .91, -.2); k.cyl(.08, .08, .04, MX.anth, .16, .95, -.2, 10);
+  k.add(new THREE.BoxGeometry(.06, .06, .7), MX.alu, .25, .5, .05, 0, .7);
+  k.box(.35, .28, .28, MX.metalW, -.28, .012, .25); k.add(new THREE.ConeGeometry(.2, .18, 7), MAT.burnt, .3, .1, .3);
+};
+B.greenhouse = (k, v) => {
+  k.box(.96, .012, .96, MX.pave, 0, 0, 0);
+  for (const x of [-.24, .24]) { k.box(.42, .26, .84, MAT.glassH, x, .012, 0); k.add(new THREE.CylinderGeometry(.21, .21, .84, 10, 1, false, 0, Math.PI), MAT.glassH, x, .27, 0, 0, Math.PI / 2, Math.PI / 2); for (let q = 0; q < 4; q++) k.box(.3, .06, .15, MAT.crop || MAT.field, x, .02, -.3 + q * .2); for (let q = 0; q < 5; q++) k.add(new THREE.TorusGeometry(.21, .006, 3, 10, Math.PI), MX.white, x, .27, -.42 + q * .21); }
+  k.box(.1, .2, .1, MX.metalW, .42, .012, .42);
+};
+B.dairy = (k, v) => {
+  k.box(1.94, .02, 1.94, MAT.field, 0, 0, 0);
+  k.box(.9, .38, .5, MX.metalW, -.4, .02, -.55); k.add(new THREE.BoxGeometry(.96, .03, .3), MX.anth, -.4, .44, -.68, 0, .35); k.add(new THREE.BoxGeometry(.96, .03, .3), MX.anth, -.4, .44, -.42, 0, -.35);
+  tank(k, .3, -.6, .12, .65, MX.alu); tank(k, .55, -.6, .1, .5, MX.alu);
+  for (let q = 0; q < 9; q++) { const x = -.7 + (q % 3) * .5 + (q > 4 ? .2 : 0), z = .15 + Math.floor(q / 3) * .3; k.box(.14, .07, .06, MAT.cow, x, .06, z); k.box(.05, .05, .062, MAT.cowS, x - .02, .09, z); k.box(.04, .05, .05, MAT.cow, x + .09, .09, z); }
+  for (let q = 0; q < 8; q++) k.box(.02, .08, .02, MX.white, -.9 + q * .25, .02, .9); k.box(1.8, .015, .015, MX.white, 0, .08, .9);
+};
+B.poultry = (k, v) => {
+  k.box(1.94, .02, 1.94, MX.pave, 0, 0, 0);
+  for (const z of [-.55, 0, .55]) { k.box(1.6, .22, .36, MX.metalW, -.1, .02, z); k.add(new THREE.CylinderGeometry(.18, .18, 1.6, 10, 1, false, 0, Math.PI), MX.metalF, -.1, .24, z, 0, 0, Math.PI / 2, .5, 1, 1); for (let q = 0; q < 3; q++) k.box(.08, .03, .08, MX.anth, -.6 + q * .5, .3, z); }
+  tank(k, .82, -.7, .1, .5); tank(k, .82, -.4, .1, .5);
+};
+B.fishery = (k, v) => {
+  k.box(.9, .03, .5, MX.deck, 0, .02, .1); for (const x of [-.4, 0, .4]) k.cyl(.03, .03, .4, MAT.trunk, x, -.35, .3, 5);
+  k.box(.45, .3, .35, MX.metalB, -.2, .02, -.25); k.add(new THREE.BoxGeometry(.5, .03, .4), MX.anth, -.2, .35, -.25, 0, 0, .15);
+  k.box(.32, .08, .12, MX.white, .25, -.1, .55); k.box(.1, .1, .08, MAT.redS, .2, -.03, .55); k.cyl(.005, .005, .3, MX.alu, .3, -.03, .55, 4);
+  for (let q = 0; q < 3; q++) k.box(.1, .06, .08, MAT.bins[q % 4], .15 + q * .11, .05, -.25);
+};
+B.orchard = (k, v) => {
+  k.box(1.94, .02, 1.94, MAT.grassD, 0, 0, 0);
+  for (let x = -.75; x <= .76; x += .3) for (let z = -.75; z <= .76; z += .3) { k.cyl(.015, .02, .12, MAT.trunk, x, .02, z, 5); k.add(new THREE.IcosahedronGeometry(.09, 0), MAT.maple || MAT.crownL, x, .18, z, (x * 7 + z * 3) % 3); if (MQ() > 0) k.add(new THREE.SphereGeometry(.02, 5, 4), MAT.awning[0], x + .05, .2, z + .04); }
+  for (let z = -.6; z <= .6; z += .3) k.box(1.9, .004, .06, MAT.sand, 0, .02, z);
+  k.box(.2, .15, .15, MX.wood, .85, .02, .85);
+};
+B.market = (k, v) => { // крытый рынок: деревянная кровля на колоннах и прилавки
+  k.box(1.94, .012, 1.94, MX.pave, 0, 0, 0);
+  k.box(1.6, .03, 1.1, MX.wood, 0, .5, 0); k.box(1.64, .03, .02, MX.anth, 0, .5, .55);
+  for (const x of [-.75, -.25, .25, .75]) for (const z of [-.5, .5]) k.box(.035, .5, .035, MX.anth, x, .012, z);
+  for (let q = 0; q < 8; q++) { const x = -.6 + (q % 4) * .4, z = q < 4 ? -.25 : .25; k.box(.3, .1, .18, MX.wood, x, .012, z); for (let f = 0; f < 3; f++) k.box(.07, .02, .1, MAT.flower[(q + f) % 4], x - .09 + f * .09, .112, z); k.box(.32, .012, .2, MAT.awning[q % 4], x, .3, z); }
+  k.add(new THREE.BoxGeometry(.8, .12, .03), signMat('РЫНОК', '#c0392b'), 0, .62, .56);
+  if (MQ() > 0) { treeRow(k, -.9, .9, .85, 4, .55); lampPost(k, -.85, -.85); }
+};
+Object.assign(SIGNTR, {
+  'ТЦ ГОРИЗОНТ': ['ТЦ ГОРИЗОНТ', 'HORIZON MALL', 'OC HORIZONT'], 'ШКОЛА': ['ШКОЛА', 'SCHOOL', 'ŠKOLA'], 'ПОЛИЦИЯ': ['ПОЛІЦІЯ', 'POLICE', 'POLICIE'],
+  '01 ПОЖАРНАЯ': ['101 ПОЖЕЖНА', 'FIRE STATION', 'HASIČI'], 'КЛИНИКА': ['КЛІНІКА', 'CLINIC', 'KLINIKA'], 'УНИВЕРСИТЕТ': ['УНІВЕРСИТЕТ', 'UNIVERSITY', 'UNIVERZITA'],
+  'ТЕАТР': ['ТЕАТР', 'THEATRE', 'DIVADLO'], 'КИНО': ['КІНО', 'CINEMA', 'KINO'], 'МУЗЕЙ': ['МУЗЕЙ', 'MUSEUM', 'MUZEUM'], 'АРЕНА': ['АРЕНА', 'ARENA', 'ARÉNA'],
+  'БАНК': ['БАНК', 'BANK', 'BANKA'], 'ЦЕНТР ЗАНЯТОСТИ': ['ЦЕНТР ЗАЙНЯТОСТІ', 'JOB CENTER', 'ÚŘAD PRÁCE'], 'ЗАВОД': ['ЗАВОД', 'FACTORY', 'TOVÁRNA'], 'ВОКЗАЛ': ['ВОКЗАЛ', 'STATION', 'NÁDRAŽÍ'],
+});
+try { signRedraw(); } catch (e) { console.warn(e); }
+
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
