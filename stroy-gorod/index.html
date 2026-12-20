@@ -6428,15 +6428,54 @@ const RW = {
   curb: new THREE.Color('#a19e97'), top: new THREE.Color('#ffffff'),
   tact: M('#e0ad22', { roughness: .7 }), hyd: M('#c42a1e', { roughness: .45 }), hydC: M('#d8d5cc', { roughness: .5 }),
   bin: M('#2d4637', { roughness: .6 }), news: M('#2a5cb0', { roughness: .45 }), pit: M('#3d2c20', { roughness: 1 }),
+  holeW: M('#3e3b36', { roughness: 1, side: THREE.DoubleSide }), holeB: M('#2a2723', { roughness: 1, side: THREE.DoubleSide }), pud: M('#2c363b', { roughness: .04, metalness: .35 }), chunk: M('#3c3e42', { roughness: .95 }), crack: M('#151618', { roughness: 1 }),
   pole: M('#3a3f3a', { roughness: .5, metalness: .4 }), blade: M('#1f6b3a', { roughness: .5 }), bollard: M('#d8d6cf', { roughness: .6 }),
 };
 RW.walk.map.wrapS = RW.walk.map.wrapT = THREE.RepeatWrapping;
-seasonMat(RW.road, 0, .3); seasonMat(RW.walk, 0, .75); gloss(RW.road, .2);
+seasonMat(RW.road, 0, .3); seasonMat(RW.walk, 0, .75); gloss(RW.road, .2); gloss(RW.pud, 1.2);
 // поворот (x, z) на r четвертей; тот же поворот применяется к связям и к вершинам плитки
 const rqT = (x, z, r) => { for (let q = 0; q < r; q++) [x, z] = [-z, x]; return [x, z]; };
 const RDIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const rmask = (m, r) => { let o = 0; RDIR.forEach(([a, b], d) => { if (m & (1 << d)) { const [x, z] = rqT(a, b, r); o |= 1 << RDIR.findIndex(([p, q]) => p === x && q === z); } }); return o; };
 const RFIT = (() => { const t = []; const canon = [[0, 'O'], [1, 'E'], [3, 'S'], [5, 'C'], [7, 'T'], [15, 'X']]; for (let m = 0; m < 16; m++) for (const [cm, nm] of canon) { let hit = -1; for (let r = 0; r < 4; r++) if (rmask(cm, r) === m) { hit = r; break; } if (hit >= 0) { t[m] = [nm, hit]; break; } } return t; })();
+const PH_SLOT = [[-.2, .17], [.19, -.16], [.12, .2], [-.12, -.2]];
+function phList(i, j, n) { // ямы клетки: место, форма (рваный край), глубина
+  const L = [];
+  for (let p = 0; p < Math.min(n, 4); p++) {
+    const [sx, sz] = PH_SLOT[p], x = sx + (hsh(i, j, p) - .5) * .04, z = sz + (hsh(j, i, p + 3) - .5) * .04, rr = .06 + hsh(i, p, j) * .03, pts = [];
+    for (let q = 0; q < 13; q++) { const a = q / 13 * Math.PI * 2, f = .72 + hsh(i * 3 + q, j, p * 5) * .4; pts.push([x + Math.cos(a) * rr * 1.3 * f, z + Math.sin(a) * rr * f]); }
+    L.push({ x, z, rr, pts, wet: hsh(p, i, j) < .5 });
+  }
+  return L;
+}
+function rdHoleTile(k, x, z, idx, r, holes) { // плитка с настоящими дырами в асфальте
+  const col = idx % RDN, row = idx / RDN | 0, e = .004, ri = (4 - r) % 4;
+  const sh = new THREE.Shape([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(([a, b]) => new THREE.Vector2(a, -b)));
+  for (const h of holes) sh.holes.push(new THREE.Path(h.pts.map(([a, b]) => new THREE.Vector2(a, -b))));
+  const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
+  const P = geo.attributes.position, uv = geo.attributes.uv;
+  for (let q = 0; q < P.count; q++) {
+    const wx0 = P.getX(q), wz0 = P.getZ(q), [lx, lz] = rqT(wx0, wz0, ri);
+    const u = Math.min(1 - e, Math.max(e, lx + .5)), v = Math.min(1 - e, Math.max(e, lz + .5));
+    uv.setXY(q, (col + u) / RDN, 1 - (row + v) / RDN); P.setXYZ(q, x + wx0, .02, z + wz0);
+  }
+  k.add(geo, RW.road);
+  for (const h of holes) { // стенки, дно, лужа, обломки
+    const n = h.pts.length, pos = [], bot = .003;
+    for (let q = 0; q < n; q++) {
+      const [ax, az] = h.pts[q], [bx, bz] = h.pts[(q + 1) % n];
+      const ix = (p) => h.x + (p - h.x) * .78, iz = (p) => h.z + (p - h.z) * .78;
+      pos.push(x + ax, .02, z + az, x + ix(ax), bot, z + iz(az), x + bx, .02, z + bz, x + bx, .02, z + bz, x + ix(ax), bot, z + iz(az), x + ix(bx), bot, z + iz(bz));
+    }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); wg.computeVertexNormals();
+    wg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); k.add(wg, RW.holeW);
+    const bp = []; for (let q = 0; q < n; q++) { const [ax, az] = h.pts[q], [bx, bz] = h.pts[(q + 1) % n]; bp.push(x + h.x, bot, z + h.z, x + h.x + (bx - h.x) * .78, bot, z + h.z + (bz - h.z) * .78, x + h.x + (ax - h.x) * .78, bot, z + h.z + (az - h.z) * .78); }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.computeVertexNormals(); bg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(bp.length / 3 * 2), 2)); k.add(bg, RW.holeB);
+    if (h.wet) k.add(new THREE.CircleGeometry(h.rr * .62, 10), RW.pud, x + h.x, .009, z + h.z, 0, -Math.PI / 2, 0, 1.3, 1, 1);
+    for (let q = 0; q < 4; q++) { const a = hsh(q, h.x * 99 | 0, h.z * 99 | 0) * 6.28, d = h.rr * (1.35 + hsh(h.z * 77 | 0, q, 3) * .4), s0 = .012 + hsh(q, 5, h.x * 50 | 0) * .012; k.add(new THREE.BoxGeometry(s0, .006, s0 * .8), RW.chunk, x + h.x + Math.cos(a) * d * 1.2, .023, z + h.z + Math.sin(a) * d, a); }
+    for (let q = 0; q < 4; q++) { const a = hsh(h.x * 40 | 0, q, 9) * 6.28, l = .05 + hsh(q, h.z * 40 | 0, 2) * .07, d = h.rr * 1.15 + l / 2; k.add(new THREE.BoxGeometry(l, .001, .005), RW.crack, x + h.x + Math.cos(a) * d * 1.3, .0205, z + h.z - Math.sin(a) * d, a); }
+  }
+}
 function rdTile(k, x, z, idx, r) {
   const col = idx % RDN, row = idx / RDN | 0, e = .004, pos = [], uv = [];
   for (const [lx, lz] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) {
@@ -6488,7 +6527,7 @@ buildRoads = function () {
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const c = cell(i, j); if (c.t !== 1) continue;
     const x = wx(i), z = wx(j);
-    k.box(1, .018, 1, MAT.asphalt, x, 0, z);
+    if (!c.ph) k.box(1, .018, 1, MAT.asphalt, x, 0, z);
     if (c.wat) { // мост
       k.box(1, .1, .9, MAT.granite, x, -.1, z); k.cyl(.09, .11, .7, MAT.granite, x, -.75, z, 8);
       for (const [a, b] of D) if (!isRoad(i + a, j + b)) { k.box(a ? .03 : 1, .1, a ? 1 : .03, MAT.metal, x + a * .49, .05, z + b * .49); }
@@ -6507,7 +6546,7 @@ buildRoads = function () {
       else idx = [RDT.S0, RDT.S1, RDT.S2, RDT.S0, RDT.S3][hv * 5 | 0];
       if (hsh(i, j, 22) < .5 && idx !== RDT.SJ1 && idx !== RDT.SJ1b) r = (r + 2) % 4; // разнообразие: тот же рисунок, повёрнутый на 180°
     } else idx = nm === 'C' ? (hsh(i, j, 23) < .4 ? RDT.C2 : RDT.C) : nm === 'X' ? (hsh(i, j, 23) < .4 ? RDT.X2 : RDT.X) : RDT[nm];
-    rdTile(k, x, z, idx, r);
+    if (c.ph > 0) rdHoleTile(k, x, z, idx, r, phList(i, j, c.ph)); else rdTile(k, x, z, idx, r);
     if (c.rt && str) { k.box(hz ? 1 : .09, .045, hz ? .09 : 1, MAT.granite, x, 0, z); k.box(hz ? 1 : .075, .048, hz ? .075 : 1, MAT.grassD, x, 0, z); k.tree(x + (hz ? .3 : 0), z + (hz ? 0 : .3), .45, .05); k.tree(x - (hz ? .3 : 0), z - (hz ? 0 : .3), .45, .05); }
     // тротуары с бордюром вдоль свободных краёв, угловые площадки с жёлтыми тактильными плитками
     D.forEach(([a, b], d) => {
@@ -6546,13 +6585,6 @@ buildRoads = function () {
     if (n >= 3 && MQ() >= 1) for (const [a, b] of [[1, -1], [-1, 1]]) if (con[a > 0 ? 0 : 1] && con[b > 0 ? 2 : 3]) k.cyl(.008, .008, .05, RW.bollard, x + a * .47, .05, z + b * .4, 5);
     camDraw(k, c, i, j, x, z);
     lampDraw(k, c, i, j, x, z);
-    for (let p = 0; p < c.ph; p++) {
-      const px = x + (hsh(i, j, p) - .5) * .5, pz = z + (hsh(j, i, p + 3) - .5) * .5, sc = .8 + hsh(i, p, j);
-      k.add(new THREE.CircleGeometry(.11, 10), MAT.rim, px, .021, pz, 0, -Math.PI / 2, 0, sc * 1.35, sc, 1);
-      k.add(new THREE.CircleGeometry(.085, 10), MAT.hole, px, .023, pz, 0, -Math.PI / 2, 0, sc * 1.35, sc, 1);
-      for (let q = 0; q < 4; q++) { const a = hsh(i, j, p * 7 + q) * 6.28, l = .08 + hsh(j, p, q) * .1; k.add(new THREE.BoxGeometry(l, .003, .008), MAT.hole, px + Math.cos(a) * (.1 * sc + l / 2), .0215, pz - Math.sin(a) * (.08 * sc + l / 2), a); }
-      if (hsh(p, i, j) < .5) k.add(new THREE.CircleGeometry(.06, 10), MAT.puddle, px, .0245, pz, 0, -Math.PI / 2, 0, sc * 1.2, sc * .85, 1);
-    }
   }
   if (k.p.length) { const g = k.build(false); g.children.forEach(m => { m.castShadow = m.material === MAT.dark || m.material === RW.walk || m.material === RW.pole || m.material.name === 'crown'; if (m.material === RW.road) m.castShadow = false; }); roadLayer.add(g); }
   lampUpdate();
@@ -6685,6 +6717,63 @@ body.photo #miniBig,body.front #miniBig{display:none!important}`;
   const placeBig = () => { const r = cv.getBoundingClientRect(), z = parseFloat(getComputedStyle(bigB).zoom) || 1; bigB.hidden = cv.hidden || !GX.mini || !r.width; bigB.style.left = (r.right - 30 * (parseFloat(getComputedStyle(cv).zoom) || 1)) / z + 'px'; bigB.style.top = (r.bottom - 30 * (parseFloat(getComputedStyle(cv).zoom) || 1)) / z + 'px'; };
   bigB.onclick = e => { e.stopPropagation(); mm.big = !mm.big; cv.classList.toggle('big', mm.big); bigB.textContent = mm.big ? '⤡' : '⤢'; requestAnimationFrame(placeBig); };
   setInterval(placeBig, 500); addEventListener('resize', placeBig);
+}
+// ---------- оптимизация: склейка готовых зданий по участкам карты
+// Готовые здания одного участка 16×16 клеток склеиваются в один меш на материал: вместо тысяч вызовов отрисовки — десятки.
+// Сами здания остаются в сцене невидимыми (для нажатий и рамки выбора); их буферы на видеокарте освобождаются.
+const BAT = { C: 16, chunks: new Map(), layer: new THREE.Group(), t: 0, on: true };
+scene.add(BAT.layer);
+const batOK = b => b.born === -1 && b.obj && b.obj.scale.y === 1 && !b.obj.userData.rotor && !b.noBatch;
+function batKey(b) { const o = b.obj; return o.uuid + ':' + o.position.x.toFixed(2) + ',' + o.position.z.toFixed(2) + ',' + o.rotation.y.toFixed(2); }
+function batBuild(ch) {
+  for (const m of ch.meshes) { BAT.layer.remove(m); m.geometry.dispose(); }
+  ch.meshes = [];
+  for (const b of ch.list) b.obj.visible = true;
+  const ok = [];
+  for (const b of ch.list) {
+    if (!batOK(b)) continue;
+    let plain = true; b.obj.traverse(o => { if (o !== b.obj && !o.isMesh && !o.isGroup) plain = false; if (o.isInstancedMesh || o.isSkinnedMesh) plain = false; });
+    if (plain) ok.push(b);
+  }
+  if (ok.length < 2) return;
+  const by = new Map();
+  for (const b of ok) {
+    b.obj.updateMatrixWorld(true);
+    b.obj.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      const g = o.geometry, at = Object.keys(g.attributes).sort().join('|'), key = o.material.uuid + '|' + at + '|' + (o.castShadow ? 1 : 0);
+      if (!by.has(key)) by.set(key, { m: o.material, cs: o.castShadow, rs: o.receiveShadow, gs: [] });
+      const c = (g.index ? g.toNonIndexed() : g.clone()); c.applyMatrix4(o.matrixWorld); c.morphAttributes = {}; by.get(key).gs.push(c);
+    });
+  }
+  for (const { m, cs, rs, gs } of by.values()) {
+    const geo = mergeGeometries(gs, false); gs.forEach(g => g.dispose()); if (!geo) continue;
+    const mesh = new THREE.Mesh(geo, m); mesh.castShadow = cs; mesh.receiveShadow = rs; mesh.matrixAutoUpdate = false;
+    BAT.layer.add(mesh); ch.meshes.push(mesh);
+  }
+  for (const b of ok) { b.obj.visible = false; b.obj.traverse(o => o.geometry?.dispose()); } // CPU-копии остаются для нажатий
+}
+function batUpdate() {
+  const want = new Map();
+  if (BAT.on) for (const b of blds) { const k = Math.floor(b.i / BAT.C) + ',' + Math.floor(b.j / BAT.C); if (!want.has(k)) want.set(k, []); want.get(k).push(b); }
+  for (const [k, ch] of BAT.chunks) if (!want.has(k)) { for (const m of ch.meshes) { BAT.layer.remove(m); m.geometry.dispose(); } for (const b of ch.list) if (b.obj) b.obj.visible = true; BAT.chunks.delete(k); }
+  for (const [k, list] of want) {
+    const sig = list.map(b => batOK(b) ? batKey(b) : 'x' + b.id).join(';');
+    let ch = BAT.chunks.get(k);
+    if (!ch) BAT.chunks.set(k, ch = { list: [], meshes: [], sig: '' });
+    for (const b of ch.list) if (!list.includes(b) && b.obj) b.obj.visible = true; // здание ушло с участка или снесено
+    if (ch.sig === sig) continue;
+    ch.list = list; ch.sig = sig; batBuild(ch);
+  }
+}
+{
+  const old = updSel;
+  updSel = function (now) { old(now); if (now - BAT.t > 400) { BAT.t = now; batUpdate(); } };
+}
+// тени на слабой и средней графике пересчитываются через кадр-два: солнце и машины движутся медленно, разницы не видно
+{
+  let fr = 0; const old = updSel;
+  updSel = function (now) { old(now); fr++; const k = GX.q >= 2 ? 1 : GX.q === 1 ? 2 : 3; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = fr % k === 0; };
 }
 // ---------- цикл
 const clock = new THREE.Clock();
