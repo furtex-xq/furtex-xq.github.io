@@ -6844,6 +6844,36 @@ function batUpdate() {
   let fr = 0; const old = updSel;
   updSel = function (now) { old(now); fr++; const k = GX.q >= 2 ? 1 : GX.q === 1 ? 2 : 3; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = fr % k === 0; };
 }
+// ---------- природа 2.0: настоящая трава на острове, мягкий рельеф, живые кроны, реалистичная вода
+{
+  const tl = new THREE.TextureLoader(), rep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+  // земля: фактура травы (из примеров three.js, MIT) умножается на цвет биома, плюс рельеф травинок; сглаженное освещение склонов
+  const gd = rep(tl.load('tex/grass_d.jpg')), gn = rep(tl.load('tex/grass_n.jpg'));
+  gd.colorSpace = THREE.SRGBColorSpace;
+  const tm = terrain.material; Object.assign(tm, { map: gd, normalMap: gn, flatShading: false }); tm.normalScale.set(.6, .6); tm.needsUpdate = true;
+  const fit = () => { const r = TL * 2 / 1.6; gd.repeat.set(r, r); gn.repeat.set(r, r); };
+  const old = updTerrain;
+  updTerrain = function () { const res = old.apply(this, arguments); fit(); terrain.geometry.computeVertexNormals(); return res; };
+  fit(); terrain.geometry.computeVertexNormals();
+  // вода: настоящая карта волн (three.js waternormals) вместо синусоид
+  tl.load('tex/waternormals.jpg', t => { rep(t); OU.uN.value = t; if (oceanMat.uniforms.uN) oceanMat.uniforms.uN.value = t; if (typeof lakeMat !== 'undefined' && lakeMat.uniforms.uN) lakeMat.uniforms.uN.value = t; });
+  // кроны деревьев: мягкие (сглаженные) и с фактурой листвы
+  const leaf = canvasTex(128, 128, (g, w) => {
+    let sd = 99; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, w, w);
+    for (let q = 0; q < 900; q++) { const x = r() * w, y = r() * w, s = 2 + r() * 5, v = r(); g.fillStyle = v < .5 ? `rgba(40,60,30,${.15 + r() * .3})` : `rgba(255,255,235,${.1 + r() * .3})`; g.beginPath(); g.ellipse(x, y, s, s * .6, r() * 3, 0, 7); g.fill(); }
+  });
+  leaf.wrapS = leaf.wrapT = THREE.RepeatWrapping; leaf.repeat.set(3, 3);
+  for (const m of [...MAT.crown, MAT.crownL, MAT.spruce]) { if (!m) continue; m.map = leaf; m.roughness = .8; m.needsUpdate = true; }
+  const PT = Kit.prototype.tree, BLOB = new Set(['IcosahedronGeometry', 'DodecahedronGeometry', 'OctahedronGeometry']), _b = new THREE.Box3(), _cv = new THREE.Vector3();
+  Kit.prototype.tree = function (...a) { // те же деревья, но кроны со сглаженными нормалями — мягкий объём вместо граней
+    const n0 = this.p.length; PT.apply(this, a);
+    for (let q = n0; q < this.p.length; q++) { const geo = this.p[q][0]; if (!BLOB.has(geo.type)) continue;
+      _b.setFromBufferAttribute(geo.attributes.position).getCenter(_cv); const p = geo.attributes.position, nn = geo.attributes.normal;
+      for (let v = 0; v < p.count; v++) { _p.set(p.getX(v) - _cv.x, (p.getY(v) - _cv.y) * 1.2, p.getZ(v) - _cv.z).normalize(); nn.setXYZ(v, _p.x, _p.y, _p.z); } }
+    return this;
+  };
+}
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
