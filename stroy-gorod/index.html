@@ -6340,31 +6340,36 @@ const RDK = { // цвет | шероховатость (0..255) | металл (
 };
 const RDT = { O: 0, E: 1, S0: 2, S1: 3, S2: 4, SZ: 5, SJ1: 6, SJ2: 7, C: 8, T: 9, X: 10, SA: 11, S3: 12, C2: 13, X2: 14, SJ1b: 15 };
 const rdAtlas = (() => {
-  const W = RDS * RDN, cc = document.createElement('canvas'), rc = document.createElement('canvas');
-  cc.width = cc.height = W; rc.width = rc.height = W / 2;
-  const g = cc.getContext('2d'), h = rc.getContext('2d');
-  let sd = 9137; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const W = RDS * RDN, cc = document.createElement('canvas'), rc = document.createElement('canvas'), nc = document.createElement('canvas');
+  cc.width = cc.height = W; rc.width = rc.height = nc.width = nc.height = W / 2;
+  const g = cc.getContext('2d'), h = rc.getContext('2d'), nn = nc.getContext('2d');
+  let sd, I = null, cur = 'road';
+  const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   const P = {
-    k: (key, a = 1) => { const [c, r, m] = RDK[key]; g.fillStyle = g.strokeStyle = c; h.fillStyle = h.strokeStyle = `rgba(0,${r},${m},${a})`; },
-    rect(key, x, z, w, d) { P.k(key); g.fillRect(x, z, w, d); h.fillRect(x, z, w, d); },
-    circ(key, x, z, r, sx = 1) { P.k(key); for (const c of [g, h]) { c.beginPath(); c.ellipse(x, z, r * sx, r, 0, 0, 7); c.fill(); } },
-    poly(key, pts) { P.k(key); for (const c of [g, h]) { c.beginPath(); pts.forEach(([x, z], n) => n ? c.lineTo(x, z) : c.moveTo(x, z)); c.closePath(); c.fill(); } },
-    line(key, pts, lw, dash) { P.k(key); for (const c of [g, h]) { c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); pts.forEach(([x, z], n) => n ? c.lineTo(x, z) : c.moveTo(x, z)); c.stroke(); c.setLineDash([]); } },
-    arc(key, cx, cz, r, a0, a1, lw, dash) { P.k(key); for (const c of [g, h]) { c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); c.arc(cx, cz, r, a0, a1); c.stroke(); c.setLineDash([]); } },
+    k: (key) => { const [c, r, m] = RDK[key], paint = key === 'y' || key === 'w'; g.globalAlpha = paint && I ? .86 : 1; g.fillStyle = g.strokeStyle = c; h.fillStyle = h.strokeStyle = `rgb(0,${r},${m})`; nn.fillStyle = nn.strokeStyle = '#8080ff'; P.nOn = paint || key === 'mh' || key === 'mh2' || key === 'gr'; },
+    cs: () => P.nOn ? [g, h, nn] : [g, h],
+    rect(key, x, z, w, d) { P.k(key); for (const c of P.cs()) c.fillRect(x, z, w, d); },
+    circ(key, x, z, r, sx = 1) { P.k(key); for (const c of P.cs()) { c.beginPath(); c.ellipse(x, z, r * sx, r, 0, 0, 7); c.fill(); } },
+    poly(key, pts) { P.k(key); for (const c of P.cs()) { c.beginPath(); pts.forEach(([x, z], n) => n ? c.lineTo(x, z) : c.moveTo(x, z)); c.closePath(); c.fill(); } },
+    line(key, pts, lw, dash) { P.k(key); for (const c of P.cs()) { c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); pts.forEach(([x, z], n) => n ? c.lineTo(x, z) : c.moveTo(x, z)); c.stroke(); c.setLineDash([]); } },
+    arc(key, cx, cz, r, a0, a1, lw, dash) { P.k(key); for (const c of P.cs()) { c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); c.arc(cx, cz, r, a0, a1); c.stroke(); c.setLineDash([]); } },
   };
-  const tile = (idx, fn) => {
-    const col = idx % RDN, row = idx / RDN | 0;
-    for (const [c, s] of [[g, RDS], [h, RDS / 2]]) { c.save(); c.setTransform(s, 0, 0, s, (col + .5) * s, (row + .5) * s); c.beginPath(); c.rect(-.5, -.5, 1, 1); c.clip(); }
-    fn(); g.restore(); h.restore();
+  const tile = (idx, worn, fn) => {
+    const col = idx % RDN, row = idx / RDN | 0; cur = worn ? 'road2' : 'road';
+    for (const [c, s] of [[g, RDS], [h, RDS / 2], [nn, RDS / 2]]) { c.save(); c.setTransform(s, 0, 0, s, (col + .5) * s, (row + .5) * s); c.beginPath(); c.rect(-.5, -.5, 1, 1); c.clip(); }
+    fn(); for (const c of [g, h, nn]) c.restore(); g.globalAlpha = 1;
   };
   // общие элементы
   const base = (ruts) => {
-    P.rect('a', -.5, -.5, 1, 1);
-    for (let q = 0; q < 3; q++) { const x = rnd() - .5, z = rnd() - .5, w = .1 + rnd() * .25, d = .08 + rnd() * .18; if (rnd() < .55) { P.rect(rnd() < .5 ? 'a2' : 'a3', x, z, w, d); P.k('seam'); for (const c of [g, h]) { c.lineWidth = .006; c.strokeRect(x, z, w, d); } } }
+    if (I) { const t = I[cur]; g.drawImage(t.c, -.5, -.5, 1, 1); h.drawImage(t.r, -.5, -.5, 1, 1); nn.drawImage(t.n, -.5, -.5, 1, 1); }
+    else {
+      P.rect('a', -.5, -.5, 1, 1); nn.fillStyle = '#8080ff'; nn.fillRect(-.5, -.5, 1, 1);
+      for (let q = 0; q < 3; q++) { const x = rnd() - .5, z = rnd() - .5, w = .1 + rnd() * .25, d = .08 + rnd() * .18; if (rnd() < .55) { P.rect(rnd() < .5 ? 'a2' : 'a3', x, z, w, d); P.k('seam'); for (const c of [g, h]) { c.lineWidth = .006; c.strokeRect(x, z, w, d); } } }
+    }
     if (ruts) for (const zc of [-.17, .17]) for (const o of [-.045, .045]) P.rect('rut', -.5, zc + o - .018, 1, .036);
   };
-  const cracks = (n) => { for (let q = 0; q < n; q++) { let x = rnd() - .5, z = rnd() - .5, a = rnd() * 6.28; const pts = [[x, z]]; for (let s = 0; s < 7; s++) { a += (rnd() - .5) * 1.4; x += Math.cos(a) * .035; z += Math.sin(a) * .035; pts.push([x, z]); } P.line('crk', pts, .004 + rnd() * .003); } };
-  const manhole = (x, z) => { P.circ('mh2', x, z, .05); P.circ('mh', x, z, .043); P.k('mh2'); for (const c of [g, h]) { c.lineWidth = .004; for (let q = -3; q <= 3; q++) { c.beginPath(); c.moveTo(x - .04, z + q * .011); c.lineTo(x + .04, z + q * .011); c.stroke(); } c.beginPath(); c.arc(x, z, .03, 0, 7); c.stroke(); } };
+  const cracks = (n) => { if (I) n = n >> 1; for (let q = 0; q < n; q++) { let x = rnd() - .5, z = rnd() - .5, a = rnd() * 6.28; const pts = [[x, z]]; for (let s = 0; s < 7; s++) { a += (rnd() - .5) * 1.4; x += Math.cos(a) * .035; z += Math.sin(a) * .035; pts.push([x, z]); } P.line('crk', pts, .003 + rnd() * .003); } };
+  const manhole = (x, z) => { P.circ('mh2', x, z, .05); P.circ('mh', x, z, .043); P.k('mh2'); for (const c of P.cs()) { c.lineWidth = .004; for (let q = -3; q <= 3; q++) { c.beginPath(); c.moveTo(x - .04, z + q * .011); c.lineTo(x + .04, z + q * .011); c.stroke(); } c.beginPath(); c.arc(x, z, .03, 0, 7); c.stroke(); } };
   const grate = (x, z, rot) => { const w = rot ? .025 : .075, d = rot ? .075 : .025; P.rect('gr', x - w / 2, z - d / 2, w, d); P.k('mh'); for (let q = 1; q < 6; q++) { const f = q / 6; if (rot) { g.fillRect(x - w / 2 + .004, z - d / 2 + f * d - .002, w - .008, .004); } else { g.fillRect(x - w / 2 + f * w - .002, z - d / 2 + .004, .004, d - .008); } } };
   const oil = (x, z) => P.circ('oil', x, z, .035 + rnd() * .03, 1.6 + rnd());
   const dbl = (x0, x1) => { for (const o of [-.014, .014]) P.rect('y', x0, o - .006, x1 - x0, .012); }; // двойная сплошная вдоль x
@@ -6378,43 +6383,48 @@ const rdAtlas = (() => {
   };
   const stop = (x, z0, z1) => P.rect('w', x - .014, Math.min(z0, z1), .028, Math.abs(z1 - z0));
   const straight = (ruts = true) => { base(ruts); cracks(2 + (rnd() * 3 | 0)); edges(-.5, .5); };
-  tile(RDT.O, () => { base(false); cracks(4); manhole(.1, -.05); });
-  tile(RDT.E, () => { base(false); cracks(3); dbl(-.05, .5); P.rect('w', -.33, -.33, .01, .66); edges(-.33, .5); grate(-.31, .25, 1); });
-  tile(RDT.S0, () => { straight(); dbl(-.5, .5); grate(.2, .345, 0); oil(-.2, .17); });
-  tile(RDT.S1, () => { straight(); dbl(-.5, .5); manhole(-.12, -.17); oil(.25, -.17); grate(-.3, -.345, 0); });
-  tile(RDT.S2, () => { straight(); P.rect('a2', -.32, .04, .5, .26); P.k('seam'); for (const c of [g, h]) { c.lineWidth = .006; c.strokeRect(-.32, .04, .5, .26); } dbl(-.5, .5); manhole(.3, .17); cracks(3); });
-  tile(RDT.S3, () => { straight(); dbl(-.5, .5); P.rect('w', -.08, -.09, .16, .04); P.rect('w', -.08, .05, .16, .04); grate(.35, .345, 0); oil(0, .17); oil(.3, -.15); }); // «ромб»-полосы торможения
-  tile(RDT.SA, () => { straight(); for (const s of [-1, 1]) P.rect('y', -.5, s * .052 - .006, 1, .012); for (const s of [-1, 1]) P.rect('w', -.5, s * .245 - .005, 1, .01); grate(-.2, .345, 0); });
-  tile(RDT.SZ, () => { straight(); dbl(-.5, -.21); dbl(.21, .5); zebraX(-.12, .12); stop(-.19, 0, .34); stop(.19, -.34, 0); arrow(-.32, .17, 0); arrow(.32, -.17, 0); });
-  const sj = (left) => { straight(); dbl(-.5, .4); stop(.405, 0, .34); arrow(.2, .17, left ? -1 : 0); P.rect('w', .15, -.05, .25, .01); };
-  tile(RDT.SJ1, () => sj(false));
-  tile(RDT.SJ1b, () => sj(true));
-  tile(RDT.SJ2, () => { straight(); dbl(-.4, .4); stop(.405, 0, .34); stop(-.405, -.34, 0); arrow(.2, .17, 0); arrow(-.2, -.17, 0); });
-  const corner = (patch) => { base(false); if (patch) { P.rect('a2', -.2, -.25, .3, .3); } cracks(3);
+  const corner = (patch) => { base(false); if (patch && !I) { P.rect('a2', -.2, -.25, .3, .3); } cracks(3);
     for (const o of [-.014, .014]) P.arc('y', .5, .5, .5 + o, Math.PI, Math.PI * 1.5, .012);
     P.arc('w', .5, .5, .825, Math.PI, Math.PI * 1.5, .01); P.arc('w', .5, .5, .175, Math.PI, Math.PI * 1.5, .01); grate(-.31, -.31, 1); };
-  tile(RDT.C, () => corner(false));
-  tile(RDT.C2, () => { corner(true); manhole(-.05, -.05); });
   const junction = (arms, mh) => { base(false); cracks(4); if (mh) { manhole(-.1, .12); manhole(.15, -.2); } else manhole(0, 0);
-    for (let r = 0; r < 4; r++) { g.save(); h.save(); for (const c of [g, h]) c.rotate(r * Math.PI / 2); if (arms[r]) zebraEdge(); else { P.rect('w', -.36, -.33, .72, .01); grate(0, -.345, 0); } g.restore(); h.restore(); } };
-  // порядок поворотов в junction: 0 восток, 1 юг, 2 запад, 3 север (поворот канвы по часовой)
-  tile(RDT.T, () => junction([1, 1, 1, 0]));
-  tile(RDT.X, () => junction([1, 1, 1, 1]));
-  tile(RDT.X2, () => junction([1, 1, 1, 1], true));
-  // зерно асфальта и износ краски: пиксельный шум + пятна
-  const id = g.getImageData(0, 0, W, W), d = id.data;
-  const blot = new Float32Array(65 * 65); for (let q = 0; q < blot.length; q++) blot[q] = (rnd() - .5) * 18;
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const o = (y * W + x) * 4, fx = x / 16, fy = y / 16, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
-    const b = blot[iy * 65 + ix] * (1 - tx) * (1 - ty) + blot[iy * 65 + ix + 1] * tx * (1 - ty) + blot[(iy + 1) * 65 + ix] * (1 - tx) * ty + blot[(iy + 1) * 65 + ix + 1] * tx * ty;
-    const r = rnd(); let m = 1 + (rnd() - .5) * .16; if (r < .05) m = .62; else if (r > .975) m = 1.3;
-    const bright = d[o] > 150; if (bright && rnd() < .1) m = .55; // стёртая краска
-    for (let c = 0; c < 3; c++) d[o + c] = Math.max(0, Math.min(255, d[o + c] * m + b));
+    for (let r = 0; r < 4; r++) { for (const c of [g, h, nn]) { c.save(); c.rotate(r * Math.PI / 2); } if (arms[r]) zebraEdge(); else { P.rect('w', -.36, -.33, .72, .01); grate(0, -.345, 0); } for (const c of [g, h, nn]) c.restore(); } };
+  const sj = (left) => { straight(); dbl(-.5, .4); stop(.405, 0, .34); arrow(.2, .17, left ? -1 : 0); P.rect('w', .15, -.05, .25, .01); };
+  function draw() {
+    sd = 9137;
+    tile(RDT.O, 1, () => { base(false); cracks(4); manhole(.1, -.05); });
+    tile(RDT.E, 0, () => { base(false); cracks(3); dbl(-.05, .5); P.rect('w', -.33, -.33, .01, .66); edges(-.33, .5); grate(-.31, .25, 1); });
+    tile(RDT.S0, 0, () => { straight(); dbl(-.5, .5); grate(.2, .345, 0); oil(-.2, .17); });
+    tile(RDT.S1, 0, () => { straight(); dbl(-.5, .5); manhole(-.12, -.17); oil(.25, -.17); grate(-.3, -.345, 0); });
+    tile(RDT.S2, 1, () => { straight(); if (!I) { P.rect('a2', -.32, .04, .5, .26); P.k('seam'); for (const c of [g, h]) { c.lineWidth = .006; c.strokeRect(-.32, .04, .5, .26); } } dbl(-.5, .5); manhole(.3, .17); cracks(3); });
+    tile(RDT.S3, 0, () => { straight(); dbl(-.5, .5); P.rect('w', -.08, -.09, .16, .04); P.rect('w', -.08, .05, .16, .04); grate(.35, .345, 0); oil(0, .17); oil(.3, -.15); });
+    tile(RDT.SA, 0, () => { straight(); for (const s of [-1, 1]) P.rect('y', -.5, s * .052 - .006, 1, .012); for (const s of [-1, 1]) P.rect('w', -.5, s * .245 - .005, 1, .01); grate(-.2, .345, 0); });
+    tile(RDT.SZ, 0, () => { straight(); dbl(-.5, -.21); dbl(.21, .5); zebraX(-.12, .12); stop(-.19, 0, .34); stop(.19, -.34, 0); arrow(-.32, .17, 0); arrow(.32, -.17, 0); });
+    tile(RDT.SJ1, 0, () => sj(false));
+    tile(RDT.SJ1b, 1, () => sj(true));
+    tile(RDT.SJ2, 0, () => { straight(); dbl(-.4, .4); stop(.405, 0, .34); stop(-.405, -.34, 0); arrow(.2, .17, 0); arrow(-.2, -.17, 0); });
+    tile(RDT.C, 0, () => corner(false));
+    tile(RDT.C2, 1, () => { corner(true); manhole(-.05, -.05); });
+    tile(RDT.T, 0, () => junction([1, 1, 1, 0]));
+    tile(RDT.X, 0, () => junction([1, 1, 1, 1]));
+    tile(RDT.X2, 1, () => junction([1, 1, 1, 1], true));
+    if (!I) { // зерно асфальта и износ краски, пока не загрузились настоящие текстуры
+      const id = g.getImageData(0, 0, W, W), d = id.data;
+      for (let q = 0; q < d.length; q += 4) { const r = rnd(); let m = 1 + (rnd() - .5) * .16; if (r < .05) m = .62; else if (r > .975) m = 1.3; if (d[q] > 150 && rnd() < .1) m = .55; for (let c = 0; c < 3; c++) d[q + c] = Math.max(0, Math.min(255, d[q + c] * m)); }
+      g.putImageData(id, 0, 0);
+    }
   }
-  g.putImageData(id, 0, 0);
+  draw();
   const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const rm = new THREE.CanvasTexture(rc); rm.anisotropy = 4;
-  return { map, rm };
+  const nm = new THREE.CanvasTexture(nc); nm.anisotropy = 4;
+  // настоящие текстуры асфальта (из образца Generated NYC City, abhayexe, Sketchfab Standard): подгружаются после старта
+  const load = (u) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = u; });
+  const set = async (n) => { const [c, r, nrm] = await Promise.all(['c', 'r', 'n'].map(k => load(`tex/${n}_${k}.jpg`))); return { c, r, n: nrm }; };
+  Promise.all([set('road'), set('road2')]).then(([a, b]) => {
+    I = { road: a, road2: b }; g.clearRect(0, 0, W, W); draw(); map.needsUpdate = rm.needsUpdate = nm.needsUpdate = true;
+    if (!RW.road.normalMap) { RW.road.normalMap = nm; RW.road.normalScale.set(.8, .8); RW.road.needsUpdate = true; }
+  }).catch(() => {});
+  return { map, rm, nm };
 })();
 const RW = {
   road: new THREE.MeshStandardMaterial({ map: rdAtlas.map, roughnessMap: rdAtlas.rm, metalnessMap: rdAtlas.rm, roughness: 1, metalness: 1, color: '#ffffff' }),
@@ -6432,6 +6442,30 @@ const RW = {
   pole: M('#3a3f3a', { roughness: .5, metalness: .4 }), blade: M('#1f6b3a', { roughness: .5 }), bollard: M('#d8d6cf', { roughness: .6 }),
 };
 RW.walk.map.wrapS = RW.walk.map.wrapT = THREE.RepeatWrapping;
+RW.lot = new THREE.MeshStandardMaterial({ roughness: .9, map: RW.walk.map, color: '#d8d6d0' }); // мощение под зданиями: кварталы без газонов, как в настоящем городе
+{ // настоящие плиты тротуара и бордюр
+  const tl = new THREE.TextureLoader(), T = (u, srgb) => { const t = tl.load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const c = T('tex/tiles_c.jpg', 1), n = T('tex/tiles_n.jpg'), r = T('tex/tiles_r.jpg');
+  for (const m of [RW.walk, RW.lot]) { Object.assign(m, { map: c, normalMap: n, roughnessMap: r, roughness: 1 }); m.needsUpdate = true; }
+  RW.lot.normalScale.set(.7, .7);
+}
+seasonMat(RW.lot, 0, .75);
+function rdLots(layer) { // мощёные участки под городскими зданиями
+  const skip = new Set(['house', 'park', 'bigpark', 'farm', 'orchard', 'greenhouse', 'dairy', 'poultry', 'beach', 'embank', 'wind', 'solar', 'sawmill', 'mine', 'fishery', 'port', 'airport', 'rail', 'dump', 'stadium']);
+  const pos = [], uv = [], idx = [], kw = new Kit();
+  for (const b of blds) { if (skip.has(b.type)) continue; const s = T[b.type].s;
+    for (const [i, j] of footprint(b.i, b.j, s)) { if (cell(i, j)?.wat) continue; const x = wx(i), z = wx(j), o = pos.length / 3;
+      for (const [a, c] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { pos.push(x + a, .012, z + c); uv.push((x + a) * 2, -(z + c) * 2); }
+      idx.push(o, o + 2, o + 1, o, o + 3, o + 2); } }
+  // пустые клетки у дорог внутри застройки тоже мощёные: площадки и широкие тротуары вместо газона
+  const urb = (i, j) => { let n = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const c = cell(i + a, j + b); if (c?.b && !skip.has(c.b.type)) n++; } return n >= 3; };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const c = cell(i, j); if (c.t !== 0 || c.b || c.tree || c.wat || c.sea || c.lake) continue;
+    if (!DIRS.some(([a, b]) => isRoad(i + a, j + b)) || !urb(i, j)) continue;
+    const x = wx(i), z = wx(j); rdWalk(kw, x - .5, x + .5, z - .5, z + .5); }
+  layer.traverse(o => o.geometry?.dispose()); layer.clear(); if (kw.p.length) { const g = kw.build(false); g.children.forEach(m => m.castShadow = false); layer.add(g); } if (!pos.length) return;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, RW.lot); m.receiveShadow = true; layer.add(m);
+}
 seasonMat(RW.road, 0, .3); seasonMat(RW.walk, 0, .75); gloss(RW.road, .2); gloss(RW.pud, 1.2);
 // поворот (x, z) на r четвертей; тот же поворот применяется к связям и к вершинам плитки
 const rqT = (x, z, r) => { for (let q = 0; q < r; q++) [x, z] = [-z, x]; return [x, z]; };
@@ -6589,6 +6623,7 @@ buildRoads = function () {
   if (k.p.length) { const g = k.build(false); g.children.forEach(m => { m.castShadow = m.material === MAT.dark || m.material === RW.walk || m.material === RW.pole || m.material.name === 'crown'; if (m.material === RW.road) m.castShadow = false; }); roadLayer.add(g); }
   lampUpdate();
   countHoles();
+  if (typeof lotLayer !== 'undefined') rdLots(lotLayer);
 };
 // мокрый асфальт: шероховатость и цвет следуют за погодой; в лужах отражается небо
 {
@@ -6722,7 +6757,7 @@ body.photo #miniBig,body.front #miniBig{display:none!important}`;
 // Готовые здания одного участка 16×16 клеток склеиваются в один меш на материал: вместо тысяч вызовов отрисовки — десятки.
 // Сами здания остаются в сцене невидимыми (для нажатий и рамки выбора); их буферы на видеокарте освобождаются.
 const BAT = { C: 16, chunks: new Map(), layer: new THREE.Group(), t: 0, on: true };
-scene.add(BAT.layer);
+const lotLayer = new THREE.Group(); scene.add(BAT.layer, lotLayer); let lotSig = '';
 const batOK = b => b.born === -1 && b.obj && b.obj.scale.y === 1 && !b.obj.userData.rotor && !b.noBatch;
 function batKey(b) { const o = b.obj; return o.uuid + ':' + o.position.x.toFixed(2) + ',' + o.position.z.toFixed(2) + ',' + o.rotation.y.toFixed(2); }
 function batBuild(ch) {
@@ -6754,6 +6789,7 @@ function batBuild(ch) {
   for (const b of ok) { b.obj.visible = false; b.obj.traverse(o => o.geometry?.dispose()); } // CPU-копии остаются для нажатий
 }
 function batUpdate() {
+  const ls = blds.map(b => b.type + b.i + ',' + b.j).join(';'); if (ls !== lotSig) { lotSig = ls; rdLots(lotLayer); }
   const want = new Map();
   if (BAT.on) for (const b of blds) { const k = Math.floor(b.i / BAT.C) + ',' + Math.floor(b.j / BAT.C); if (!want.has(k)) want.set(k, []); want.get(k).push(b); }
   for (const [k, ch] of BAT.chunks) if (!want.has(k)) { for (const m of ch.meshes) { BAT.layer.remove(m); m.geometry.dispose(); } for (const b of ch.list) if (b.obj) b.obj.visible = true; BAT.chunks.delete(k); }
