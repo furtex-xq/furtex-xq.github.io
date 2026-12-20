@@ -6262,7 +6262,7 @@ function k5wallMat(wall, cxs, wwF, seed) { // штукатурка с окнам
   });
   const emissiveMap = canvasTex(W, H, g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); lay.forEach(([x, y, w, h], n) => { if (rnd() < .62) k5pane(g, x, y, w, h, kinds[n] === 'blue' ? 'sheer' : kinds[n], rnd, true); }); });
   const rm = k5rm(W, H, lay, .92);
-  const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: rm, metalnessMap: rm }); m.userData.o2 = { wall, k5: 1 }; emiMats.push(m); gloss(m, 1.4); return m;
+  const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: rm, metalnessMap: rm }); m.userData.o2 = { wall, k5: 1 }; m.userData.k5 = { holes: lay.map(([x, y, w, h]) => [x - 14, y - 11, w + 28, h + 26]), kind: 'plaster' }; emiMats.push(m); gloss(m, 1.4); return m;
 }
 MAT.khrF = K5.pl.map((w, i) => k5wallMat(w, K5L.side, K5L.ww, 301 + i));
 MX.k5wing = K5.pl.map((w, i) => k5wallMat(w, [.5], .36, 311 + i));
@@ -6283,7 +6283,7 @@ MX.k5bay = K5.br.map((bc, i) => {
   });
   const emissiveMap = canvasTex(W, H, g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); for (const [x, y, w, h, kind] of ops) if (kind === 'door' || rnd() < .65) { if (kind === 'door') { g.fillStyle = '#ffb060'; g.fillRect(x + 5, y + 6, w - 10, h * .55); } else k5pane(g, x, y, w, h, kind, rnd, true); } });
   const rm = k5rm(W, H, ops.filter(o => o[4] !== 'door'), .9);
-  const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: rm, metalnessMap: rm }); emiMats.push(m); gloss(m, 1.4); return m;
+  const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: rm, metalnessMap: rm }); m.userData.k5 = { holes: ops.map(([x, y, w, h]) => [x - 4, y - 12, w + 8, h + 15]), kind: 'brick' }; emiMats.push(m); gloss(m, 1.4); return m;
 });
 MX.k5dent = tex2(256, 24, (g, w, h) => { g.fillStyle = '#f4f0e8'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.3)'; for (let x = 0; x < w; x += 8) g.fillRect(x + 5, h * .5, 3, h * .5); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h * .42, w, 2); g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 4, w, 2); });
 MX.k5rail = new THREE.MeshStandardMaterial({ color: '#1f2226', metalness: .5, roughness: .45, transparent: true, alphaTest: .4, side: THREE.DoubleSide, map: canvasTex(128, 48, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 3); g.fillRect(0, h * .78, w, 2); for (let x = 2; x < w; x += 5) g.fillRect(x, 0, 1.6, h); g.strokeStyle = '#fff'; g.lineWidth = 1.5; for (let x = 0; x < w; x += 20) { g.beginPath(); g.arc(x + 10, h * .78, 4, Math.PI, 0); g.stroke(); } }) });
@@ -6898,6 +6898,36 @@ function batUpdate() {
       const t = k.build(G.shadows); while (t.children.length) g.add(t.children[0]);
     }
     return g;
+  };
+}
+// ---------- пятиэтажка: настоящая штукатурка и кирпич поверх рисунка, рельеф стен (окна остаются гладкими)
+{
+  const post = (m) => {
+    const u = m.userData.k5, cv = m.map.image, W = cv.width, H = cv.height, g = cv.getContext('2d');
+    const im = FACI[u.kind === 'brick' ? 'brick1' : 'plaster'], nm = FACI[u.kind === 'brick' ? 'brick1_n' : 'plaster_n'];
+    const clip = (c, s) => { c.beginPath(); c.rect(0, 0, W * s, H * s); for (const [x, y, w, h] of u.holes) c.rect(x * s, y * s, w * s, h * s); c.clip('evenodd'); };
+    const th = u.kind === 'brick' ? H / 5 * 2.2 : H / 5 * 3, tw = th * im.width / im.height;
+    g.save(); clip(g, 1); g.globalCompositeOperation = u.kind === 'brick' ? 'soft-light' : 'multiply'; g.globalAlpha = u.kind === 'brick' ? .85 : 1;
+    for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) g.drawImage(im, x, y, tw + 1, th + 1);
+    g.restore(); m.map.needsUpdate = true;
+    const nc = document.createElement('canvas'); nc.width = W / 2; nc.height = H / 2; const n = nc.getContext('2d');
+    n.fillStyle = '#8080ff'; n.fillRect(0, 0, W, H); n.save(); clip(n, .5); for (let y = 0; y < H / 2; y += th / 2) for (let x = 0; x < W / 2; x += tw / 2) n.drawImage(nm, x, y, tw / 2 + 1, th / 2 + 1); n.restore();
+    const nt = new THREE.CanvasTexture(nc); nt.anisotropy = 4; m.normalMap = nt; m.normalScale.set(.8, .8); m.needsUpdate = true;
+  };
+  const list = [...(MAT.khrF || []), ...(MX.k5wing || []), ...(MX.k5bay || [])].filter(m => m?.userData?.k5);
+  const wait = () => { if (!FACI.ok) return setTimeout(wait, 500); list.forEach(post); };
+  wait();
+}
+// ---------- деревья пышнее на высокой графике: вторая шапка листвы у лиственных
+{
+  const PT = Kit.prototype.tree;
+  Kit.prototype.tree = function (x, z, sc = 1, y = 0, kind = 'mixed') {
+    const n0 = this.p.length; PT.call(this, x, z, sc, y, kind);
+    if (MQ() >= 2) for (let q = n0, e = this.p.length; q < e; q++) { const [geo, m] = this.p[q]; if (geo.type !== 'IcosahedronGeometry' || this._extra) continue;
+      const c = geo.clone(); geo.computeBoundingSphere(); const s = geo.boundingSphere, r = this.rnd || R, a = r() * 6.28;
+      c.translate(-s.center.x, -s.center.y, -s.center.z); c.scale(.62, .62, .62); c.rotateY(a); c.translate(s.center.x + Math.cos(a) * s.radius * .45, s.center.y + s.radius * .35, s.center.z + Math.sin(a) * s.radius * .45);
+      this.p.push([c, m]); }
+    return this;
   };
 }
 // ---------- цикл
