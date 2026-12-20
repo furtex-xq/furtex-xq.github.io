@@ -5421,9 +5421,11 @@ function fac2(o) {
           const wide = o.irr ? ((c + r * (o.irr | 0)) % 3 === 0) : false, ww = cw * (wide ? Math.min(.92, (o.ww ?? .6) * 1.45) : (o.ww ?? .6)), wh = rh * (o.wh ?? .62);
           const x = mx + c * cw + (cw - ww) * (o.irr ? ((r + c) % 2 ? .15 : .85) : .5), y = y0 + (rh - wh) * .6;
           if (pal && rnd() < (o.palP ?? .35)) { g.fillStyle = pal[Math.floor(rnd() * pal.length)]; g.fillRect(mx + c * cw + 2, y0 + 3, cw - 4, rh - 6); }
+          if (o.trim) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x - 6, y - 5, ww + 13, wh + 12); g.fillStyle = o.trim; g.fillRect(x - 7, y - 7, ww + 14, wh + 12); g.fillStyle = o.sill || '#b9b4aa'; g.fillRect(x - 9, y + wh + 3, ww + 18, 5); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 9, y + wh + 8, ww + 18, 2); }
           g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - 3, y - 3, ww + 6, wh + 6);
           g.fillStyle = o.frame || '#1c2228'; g.fillRect(x - 2, y - 2, ww + 4, wh + 4);
           pane(g, x, y, ww, wh); cells.push([x, y, ww, wh]);
+          if (o.mull) { g.fillStyle = o.frame || '#1c2228'; g.fillRect(x + ww / 2 - 1.5, y, 3, wh); g.fillRect(x, y + wh * .28, ww, 2.5); }
           if (o.rail && r < rows - (o.gf ? 1 : 0)) { g.fillStyle = 'rgba(210,235,245,.45)'; g.fillRect(x - 2, y + wh * .55, ww + 4, wh * .45); g.fillStyle = '#e8eef2'; g.fillRect(x - 2, y + wh * .55, ww + 4, 2); }
         }
         if (o.bands) { g.fillStyle = o.bands; g.fillRect(0, y0, W, 3); }
@@ -5524,25 +5526,6 @@ B.house = (k, v) => {
 };
 ROOFA.house = [.5, .5, .4, 0, -.04]; WALL.house = [.56, .44, .5, 0, -.04]; delete PITCHED.house; GH.house = .7;
 
-MAT.khrF = [
-  fac2({ W: 256, H: 192, cols: 6, rows: 5, irr: 1, ww: .5, wh: .64, wall: '#d9c6a8', pal: ['#c0643f', '#a8703f', '#e9dcc4'], palP: .35, rail: 1, seed: 31, frame: '#2b2f35' }),
-  fac2({ W: 256, H: 192, cols: 6, rows: 5, irr: 2, ww: .5, wh: .64, wall: '#3c4047', pal: ['#a8703f', '#8b5a35'], palP: .45, rail: 1, seed: 32, frame: '#c9b48c' }),
-  fac2({ W: 256, H: 192, cols: 6, rows: 5, irr: 1, ww: .5, wh: .64, wall: '#f1efe9', pal: ['#f2c230', '#5ab0d6', '#7cc06a'], palP: .3, rail: 1, seed: 33 }),
-];
-B.khr = (k, v) => {
-  const f = MAT.khrF[v % 3];
-  k.box(.9, .26, .56, MX.gfA, 0, 0, 0);
-  k.box(.9, 1.04, .56, f, 0, .26, 0); slabs(k, .9, .56, .26, .26, 3, 0, 0, MX.white, .006);
-  parapet(k, .9, .56, 1.3, 0, 0, MX.anth, .04);
-  // лоджии со стеклянными ограждениями — шахматный порядок
-  for (let r = 1; r < 5; r++) for (let c = 0; c < 3; c++) if ((r + c + v) % 2 === 0) glassRail(k, -.3 + c * .3, .26 * r + .005, .28, .22);
-  canopy(k, 0, .25, .33, .34, .1); k.box(.012, .25, .012, MX.anth, -.16, 0, .37); k.box(.012, .25, .012, MX.anth, .16, 0, .37);
-  // крыша: терраса с перголой
-  k.box(.34, .012, .3, MX.deck, -.2, 1.32, 0); if (MQ() > 0) { for (let q = 0; q < 5; q++) k.box(.012, .012, .3, MX.wood, -.34 + q * .07, 1.52, 0); for (const x of [-.36, -.04]) for (const z of [-.14, .14]) k.box(.012, .2, .012, MX.anth, x, 1.32, z); }
-  hvac(k, .25, 1.32, -.1); hvac(k, .25, 1.32, .1); k.box(.12, .14, .12, MX.anth, .05, 1.32, -.12);
-  if (MQ() > 0) { planter(k, -.3, .44, .22); planter(k, .3, .44, .22); k.tree(-.42, -.42, .8); k.tree(.42, -.4, .8, 0, 'birch'); }
-};
-ROOFA.khr = [1.32, .86, .52, 0, 0]; WALL.khr = [.9, .56, 1.3, 0, 0]; GH.khr = 1.45;
 
 MAT.dohodF = [['#8b4a32', 41], ['#5a4a42', 42], ['#c9b79a', 43], ['#3b3f45', 44], ['#a35d3c', 45]].map(([w, s]) => fac2({ W: 256, H: 256, cols: 5, rows: 4, ww: .5, wh: .78, wall: w, brick: 1, frame: s === 44 ? '#c9b48c' : '#1c2228', rail: 1, seed: s, noise: 60 }));
 B.dohod = (k, v) => {
@@ -6191,6 +6174,74 @@ B.market = (k, v) => { // крытый рынок: деревянная кров
   k.add(new THREE.BoxGeometry(.8, .12, .03), signMat('РЫНОК', '#c0392b'), 0, .62, .56);
   if (MQ() > 0) { treeRow(k, -.9, .9, .85, 4, .55); lampPost(k, -.85, -.85); }
 };
+// --- пятиэтажка по образцу Давыда (five_story_building_v2.blend): кремовая штукатурка, кирпичный эркер с балконами, карниз с сухариками
+const K5 = { pl: ['#d6c8b0', '#d3d4cf', '#e0cfa6'], br: ['#9a4632', '#7c4434', '#a55a3a'] };
+const K5H = 1.0, K5Y = .045, K5W = .92; // высота стен, цоколь, ширина
+MAT.khrF = K5.pl.map((w, i) => fac2({ W: 256, H: 320, cols: 2, rows: 5, mx: .15, ww: .34, wh: .56, wall: w, trim: '#f2eee5', sill: '#bdb8ad', frame: '#2a2e33', mull: 1, seed: 301 + i, noise: 260, mt: .01, mb: .01, lit: .55 }));
+MX.k5wing = K5.pl.map((w, i) => fac2({ W: 96, H: 320, cols: 1, rows: 5, mx: .12, ww: .42, wh: .56, wall: w, trim: '#f2eee5', sill: '#bdb8ad', frame: '#2a2e33', mull: 1, seed: 311 + i, noise: 120, mt: .01, mb: .01, lit: .55 }));
+MX.k5bay = K5.br.map((bc, i) => {
+  const W = 128, H = 320, rh = H / 5, cells = [], rnd = mrand(321 + i);
+  const pane = (g, x, y, w, h) => { const gr = g.createLinearGradient(x, y, x + w * .6, y + h); gr.addColorStop(0, '#a9c9dc'); gr.addColorStop(.55, '#3f6580'); gr.addColorStop(1, '#2a465c'); g.fillStyle = gr; g.fillRect(x, y, w, h); };
+  const open = (g, x, y, w, h, door) => {
+    g.fillStyle = 'rgba(60,20,10,.9)'; for (let q = 0; q < w + 4; q += 4) g.fillRect(x - 2 + q, y - 7, 3, 6); // рядовая перемычка из кирпича на ребро
+    g.fillStyle = '#2a2e33'; g.fillRect(x - 2, y - 1, w + 4, h + 2); pane(g, x + 1, y + 1, w - 2, h - 2);
+    g.fillStyle = '#2a2e33'; g.fillRect(x + w / 2 - 1, y, 2, h); if (!door) g.fillRect(x, y + h * .3, w, 2); else g.fillRect(x, y + h * .55, w, 2);
+    cells.push([x, y, w, h]);
+  };
+  const map = canvasTex(W, H, g => {
+    g.fillStyle = bc; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 4) for (let x = (y / 4 % 2) * 4; x < W; x += 8) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,220,200'},${rnd() * .14})`; g.fillRect(x, y, 7, 3); }
+    g.fillStyle = 'rgba(235,225,210,.22)'; for (let y = 3; y < H; y += 4) g.fillRect(0, y, W, 1);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 5, H); g.fillRect(W - 5, 0, 5, H); // пилястры
+    for (let r = 0; r < 5; r++) {
+      const y0 = r * rh;
+      if (r === 4) open(g, W * .39, y0 + rh * .2, W * .22, rh * .8, 1); // вход
+      else { open(g, W * .2, y0 + rh * .14, W * .2, rh * .74, 1); open(g, W * .44, y0 + rh * .24, W * .36, rh * .64); }
+    }
+  });
+  const emissiveMap = canvasTex(W, H, g => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); for (const [x, y, w, h] of cells) if (rnd() < .6) { g.fillStyle = rnd() < .7 ? '#ffc678' : '#ffe2a6'; g.fillRect(x, y, w, h); } });
+  const m = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: .88 }); emiMats.push(m); return m;
+});
+MX.k5dent = tex2(128, 16, (g, w, h) => { g.fillStyle = '#f2eee5'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.28)'; for (let x = 0; x < w; x += 8) g.fillRect(x + 5, h * .45, 3, h * .55); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, h * .4, w, 2); });
+MX.k5rail = new THREE.MeshStandardMaterial({ color: '#2b2f33', metalness: .4, roughness: .5, transparent: true, alphaTest: .4, side: THREE.DoubleSide, map: canvasTex(64, 32, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); for (let x = 1; x < w; x += 4) g.fillRect(x, 0, 1.4, h); }) });
+MX.k5plinth = M('#8e8f8c', { roughness: .95 }); MX.k5felt = M('#3a3b3d', { roughness: 1 }); MX.k5zinc = M('#9ba1a6', { roughness: .45, metalness: .5 }); MX.k5trim = M('#f2eee5', { roughness: .7 });
+B.khr = (k, v) => {
+  const n = v % 3, H = K5H, Y = K5Y, W = K5W, hw = W / 2, fh = H / 5, bw = .28;
+  k.box(.98, .012, .98, MX.pave, 0, 0, 0); k.box(W + .05, .006, W + .05, MAT.asphalt, 0, .012, 0); // тротуар и отмостка
+  k.box(W + .02, Y, W + .02, MX.k5plinth, 0, 0, 0); k.box(W + .025, .006, W + .025, MX.k5zinc, 0, Y - .006, 0);
+  k.box(W, H, W - .02, MAT.khrF[n], 0, Y, -.01); // штукатурка: бока и задний фасад — по два окна на этаж
+  const wl = (W - bw) / 2;
+  for (const s of [-1, 1]) k.box(wl, H, .012, MX.k5wing[n], s * (bw / 2 + wl / 2), Y, hw - .006); // крылья главного фасада — одно окно
+  k.box(bw, H, .02, MX.k5bay[n], 0, Y, hw + .004); // кирпичный эркер
+  for (const s of [-1, 1]) k.box(.012, H + .01, .024, MX.k5bay[n], s * (bw / 2 + .002), Y, hw + .005);
+  // балконы 2–5 этажей
+  const bx = .025, bwid = .145, bd = .06;
+  for (let r = 1; r < 5; r++) {
+    const y = Y + r * fh;
+    k.box(bwid, .012, bd, MX.k5trim, bx, y - .004, hw + .016 + bd / 2);
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(.008, .025, .04), MX.k5trim, bx + s * bwid * .38, y - .02, hw + .035, 0, .6);
+    k.add(new THREE.PlaneGeometry(bwid, .05), MX.k5rail, bx, y + .033, hw + .016 + bd);
+    for (const s of [-1, 1]) k.add(new THREE.PlaneGeometry(bd, .05), MX.k5rail, bx + s * bwid / 2, y + .033, hw + .016 + bd / 2, Math.PI / 2);
+    k.box(bwid + .004, .004, .004, MX.anth, bx, y + .058, hw + .016 + bd);
+  }
+  // вход: козырёк, фонари, ступени, дорожка
+  k.box(.15, .007, .05, MX.k5zinc, 0, Y + fh * .97, hw + .03); k.box(.14, .002, .045, MX.railG, 0, Y + fh * .97 + .007, hw + .03);
+  for (const s of [-1, 1]) { k.box(.008, .012, .008, MX.anth, s * .045, Y + fh * .72, hw + .018); k.box(.006, .008, .006, MAT.lamp, s * .045, Y + fh * .72 - .006, hw + .022); }
+  k.box(.16, .015, .05, MX.conc, 0, .012, hw + .03); k.box(.12, .015, .03, MX.conc, 0, .027, hw + .022);
+  for (const s of [-1, 1]) k.box(.004, .04, .05, MX.anth, s * .075, .027, hw + .03);
+  k.box(.1, .004, .5 - hw - .05, MX.pave, 0, .012, (hw + .055 + .5) / 2);
+  // водостоки
+  if (MQ() > 0) for (const [x, z] of [[-hw - .006, hw + .006], [hw + .006, hw + .006], [-hw - .006, -hw - .006], [hw + .006, -hw - .006], [-bw / 2 - .012, hw + .01], [bw / 2 + .012, hw + .01]]) k.cyl(.005, .005, H + .03, MX.k5zinc, x, Y - .02, z, 5);
+  // карниз с сухариками и парапет
+  const top = Y + H;
+  k.box(W + .03, .022, W + .03, MX.k5dent, 0, top - .004, 0); k.box(W - .02, .008, W - .02, MX.k5felt, 0, top + .018, 0);
+  for (const s of [-1, 1]) { k.box(W + .045, .016, .03, MX.k5trim, 0, top + .018, s * (W / 2 + .0075)); k.box(.03, .016, W - .015, MX.k5trim, s * (W / 2 + .0075), top + .018, 0); }
+  // крыша: вентшахты из кирпича, трубы, люк, лестница
+  for (const s of [-1, 1]) { k.box(.05, .06, .045, MX.k5bay[n], s * .2, top + .03, -.28); k.box(.058, .008, .052, MX.conc, s * .2, top + .09, -.28); }
+  if (MQ() > 0) { for (const [x, z] of [[-.08, .07], [.08, .07], [0, -.06]]) k.cyl(.007, .007, .035, MX.k5zinc, x, top + .03, z, 6); k.box(.06, .02, .06, MX.conc, -.3, top + .03, -.1); k.box(.064, .004, .064, MX.k5zinc, -.3, top + .05, -.1);
+    for (const s of [-1, 1]) k.box(.004, H + .07, .004, MX.anth, s * .016, Y + .05, -hw - .025); for (let q = 0; q < 12; q++) k.box(.032, .003, .003, MX.anth, 0, Y + .1 + q * .085, -hw - .025); }
+};
+ROOFA.khr = [K5Y + K5H + .026, .8, .8, 0, 0]; WALL.khr = [K5W, K5W, K5Y + K5H, 0, 0]; GH.khr = 1.25;
 Object.assign(SIGNTR, {
   'ТЦ ГОРИЗОНТ': ['ТЦ ГОРИЗОНТ', 'HORIZON MALL', 'OC HORIZONT'], 'ШКОЛА': ['ШКОЛА', 'SCHOOL', 'ŠKOLA'], 'ПОЛИЦИЯ': ['ПОЛІЦІЯ', 'POLICE', 'POLICIE'],
   '01 ПОЖАРНАЯ': ['101 ПОЖЕЖНА', 'FIRE STATION', 'HASIČI'], 'КЛИНИКА': ['КЛІНІКА', 'CLINIC', 'KLINIKA'], 'УНИВЕРСИТЕТ': ['УНІВЕРСИТЕТ', 'UNIVERSITY', 'UNIVERZITA'],
