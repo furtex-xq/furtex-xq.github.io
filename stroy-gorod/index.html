@@ -6874,6 +6874,32 @@ function batUpdate() {
     return this;
   };
 }
+// ---------- крыши как в Нью-Йорке: деревянные водонапорные башни на ногах, вентиляция
+{
+  const staves = canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#7b5a3c'; g.fillRect(0, 0, w, h); let sd = 5; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    for (let x = 0; x < w; x += 6) { g.fillStyle = `rgba(${r() < .5 ? '30,18,8' : '200,170,130'},${.1 + r() * .2})`; g.fillRect(x, 0, 5, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 5, 0, 1, h); }
+    g.fillStyle = '#2b2b2b'; for (const y of [.18, .5, .82]) g.fillRect(0, y * h - 1.5, w, 3); for (let q = 0; q < 160; q++) { g.fillStyle = `rgba(20,30,20,${r() * .15})`; g.fillRect(r() * w, r() * h, 3, 5); } });
+  const WT = { wood: new THREE.MeshStandardMaterial({ map: staves, roughness: .9 }), steel: M('#3a3a3c', { roughness: .6, metalness: .5 }), roof: M('#4a4038', { roughness: .8 }) };
+  function waterTower(k, x, y, z, s = 1) {
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.add(new THREE.CylinderGeometry(.005 * s, .006 * s, .1 * s, 4), WT.steel, x + a * .045 * s, y + .05 * s, z + b * .045 * s);
+    k.add(new THREE.BoxGeometry(.13 * s, .008 * s, .13 * s), WT.steel, x, y + .1 * s, z);
+    k.add(new THREE.CylinderGeometry(.06 * s, .065 * s, .11 * s, 14, 1, true), WT.wood, x, y + .159 * s, z);
+    k.add(new THREE.ConeGeometry(.068 * s, .05 * s, 14), WT.roof, x, y + .239 * s, z);
+    k.add(new THREE.BoxGeometry(.004 * s, .14 * s, .01 * s), WT.steel, x + .07 * s, y + .1 * s, z);
+  }
+  const SPOT = { dohod: [.3, -.3, 0], office: [.2, -.2, 1], labor: [.25, -.25, 0], bank: [.3, -.3, 1], hotel: [-.22, .05, 0] };
+  const old = makeObj;
+  makeObj = function (b) {
+    const g = old(b);
+    const sp = SPOT[b.type], w = WALL[b.type];
+    if (sp && w && !b.burnt && (b.v % 4) !== 3 && MQ() >= 1) {
+      const k = new Kit(); const y = sp[2] && ROOFA[b.type] ? Math.max(ROOFA[b.type][0], w[2]) : w[2]; waterTower(k, sp[0] + (w[3] || 0), y, sp[1] + (w[4] || 0), b.type === 'office' ? 1.2 : 1);
+      if (MQ() >= 1) for (let q = 0; q < 2; q++) k.box(.07, .04, .05, MAT.metal, -sp[0] * .6 + q * .09, y, -sp[1] * .5);
+      const t = k.build(G.shadows); while (t.children.length) g.add(t.children[0]);
+    }
+    return g;
+  };
+}
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
