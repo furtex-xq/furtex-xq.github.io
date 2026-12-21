@@ -1624,6 +1624,8 @@ const WAGEC = { com:.55, ind:.6, off:1.3 };
 const SHOPCAP = { shop:220, mall:1800 };
 
 // ---------- симуляция
+// игровой час: 5 с при обычных сутках (вдвое медленнее прежнего); настройка «Длина суток» — множитель скорости
+const INC_K = 2.5, hourSec = () => 5 * 2.5 / gx('dl', 2.5);
 function simHour(quiet) {
   SKc = cityMerge(shopK()); AIDc = aidK(); elTick();
   let up = 0, pop = 0, wh = 0, roads = 0; const upCat = {};
@@ -2930,7 +2932,7 @@ function econHour(income, live, pop, cap, fill) {
   const tgt = clamp(.04 + pop / 20000 - (law('anticorr') ? .1 : 0) - k('police') * .01, 0, .3);
   G.corr = (G.corr ?? .03) + (tgt - (G.corr ?? .03)) * .05;
   G.corrLoss = Math.round(income * G.corr * .5);
-  G.income = Math.round((income + G.trade + (G.incB || 0) * (AIDc.biz + (SKc.biz || 0))) * dk().inc);
+  G.income = Math.round((income + G.trade + (G.incB || 0) * (AIDc.biz + (SKc.biz || 0))) * dk().inc * INC_K); // доходы ×2.5: сутки длятся вдвое дольше
   G.upkeep = G.upB + G.upR + G.upL + G.pens + G.foodImp + G.corrLoss + G.loanPay + aidHour(pop);
   G.upkeep = Math.round(G.upkeep * dk().up * (1 - (SKc.upk || 0)));
   G.delta = G.income - G.upkeep;
@@ -3947,7 +3949,7 @@ function ratingsHTML() {
 
 // ---------- настройки игры
 const GSET = [
-  ['dl', 'Длина суток', [[4, 'Быстрые'], [2.5, 'Обычные'], [1.5, 'Медленные'], [.8, 'Очень медленные']], 2.5, 'Сколько длится игровой час при обычной скорости'],
+  ['dl', 'Длина суток', [[4, 'Быстрые'], [2.5, 'Обычные'], [1.5, 'Медленные'], [.8, 'Очень медленные']], 2.5, 'Обычные сутки: игровой час 5 секунд, медленные — дольше, быстрые — короче'],
   ['traf', 'Машины на дорогах', [[.3, 'Мало'], [.6, 'Средне'], [1, 'Много'], [1.4, 'Очень много']], 1, 'Меньше машин: игра быстрее на слабых телефонах'],
   ['peds', 'Пешеходы', [[0, 'Нет'], [.5, 'Мало'], [1, 'Много']], 1, ''],
   ['ui', 'Размер интерфейса', [[0, 'Авто'], [.75, 'Мелкий'], [1, 'Обычный'], [1.15, 'Крупный']], 0, 'Авто: подбирается под экран телефона, в том числе горизонтально'],
@@ -7015,8 +7017,8 @@ function frame() {
   const dt = Math.min(clock.getDelta(), .1);
   const now = performance.now();
   if (G.speed) {
-    G.hour += dt * G.speed / gx('dl', 2.5);
-    acc += dt * G.speed / gx('dl', 2.5);
+    G.hour += dt * G.speed / hourSec();
+    acc += dt * G.speed / hourSec();
     while (acc >= 1) { acc -= 1; simHour(); }
     if (G.hour >= 24) { G.hour -= 24; newDay(); }
   }
