@@ -7408,6 +7408,86 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const lvUpDeco = lvUp;
 lvUp = function (l) { const r = lvUpDeco.apply(this, arguments); const nw = Object.keys(DECO).filter(k => DECO[k].lvl === l).map(k => DECO[k].name); if (nw.length) setTimeout(() => toast(`Открыт новый декор: ${nw.join(', ')}. Вкладка «Декор»`, 'gold'), 1200); if (cat === 'deco') renderCards(); return r; };
 I18.set('Открыт новый декор:', ['Відкрито новий декор:', 'New decor unlocked:', 'Nová dekorace odemčena:']); I18.set('. Вкладка «Декор»', ['. Вкладка «Декор»', '. "Decor" tab', '. Karta „Dekorace"']);
+// ---------- машины детальнее + «сочность» интерфейса
+function vgeo2(parts) {
+  const gs = []; let body = null;
+  const col = (g, c) => { g = g.index ? g.toNonIndexed() : g; const cc = new THREE.Color(c === 'b' ? '#ffffff' : c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let q = 0; q < n; q++) a.set([cc.r, cc.g, cc.b], q * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); gs.push(g); };
+  parts.forEach(([w, h, d, x, y, z, c, rz = 0], n) => {
+    if (c === DKc && Math.abs(w - h) < 1e-6 && w >= .03) { // колесо
+      const r = w / 2 * .96, g = new THREE.CylinderGeometry(r, r, d, 12); g.rotateX(Math.PI / 2); g.translate(x, y + w / 2, z); col(g, '#1a1a1a');
+      const hb = new THREE.CylinderGeometry(r * .5, r * .5, d + .004, 8); hb.rotateX(Math.PI / 2); hb.translate(x, y + w / 2, z); col(hb, '#9aa0a8'); return;
+    }
+    if (n === 0 && c === 'b' && w > .1 && h > .03) { // кузов со скруглёнными краями
+      const rr = Math.min(h, w) * .32, s = new THREE.Shape(), x0 = -w / 2, y0 = 0, x1 = w / 2, y1 = h;
+      s.moveTo(x0 + rr, y0); s.lineTo(x1 - rr, y0); s.quadraticCurveTo(x1, y0, x1, y0 + rr); s.lineTo(x1, y1 - rr); s.quadraticCurveTo(x1, y1, x1 - rr, y1); s.lineTo(x0 + rr, y1); s.quadraticCurveTo(x0, y1, x0, y1 - rr); s.lineTo(x0, y0 + rr); s.quadraticCurveTo(x0, y0, x0 + rr, y0);
+      const bv = Math.min(.01, d * .1), g = new THREE.ExtrudeGeometry(s, { depth: d - bv * 2, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 1, curveSegments: 3 });
+      g.translate(x, y, z - d / 2 + bv); col(g, 'b'); body = [w, h, d, x, y, z]; return;
+    }
+    const g = new THREE.BoxGeometry(w, h, d); if (rz) g.rotateZ(rz);
+    if (c === GLc && h > .02 && w > .06) { const p = g.attributes.position; for (let q = 0; q < p.count; q++) if (p.getY(q) > 0) { p.setX(q, p.getX(q) * .78 + (p.getX(q) > 0 ? -w * .04 : 0)); p.setZ(q, p.getZ(q) * .94); } g.computeVertexNormals(); }
+    g.translate(x, y + h / 2, z); col(g, c === GLc ? '#1c2a36' : c);
+  });
+  if (body) { const [w, h, d, x, y, z] = body, fx = x + w / 2, bx = x - w / 2;
+    for (const s of [-1, 1]) { const hl = new THREE.BoxGeometry(.008, .014, .024); hl.translate(fx + .001, y + h * .62, z + s * d * .32); col(hl, '#fff3c4'); const tl = new THREE.BoxGeometry(.008, .012, .026); tl.translate(bx - .001, y + h * .66, z + s * d * .32); col(tl, '#c0202a');
+      const mr = new THREE.BoxGeometry(.012, .01, .016); mr.translate(x + w * .1, y + h + .004, z + s * (d / 2 + .006)); col(mr, '#222222'); }
+    for (const [bxx, cc] of [[fx + .003, '#2a2a2a'], [bx - .003, '#2a2a2a']]) { const bp = new THREE.BoxGeometry(.008, .014, d * .94); bp.translate(bxx, y + .009, z); col(bp, cc); }
+    const gr = new THREE.BoxGeometry(.004, .016, d * .4); gr.translate(fx + .002, y + h * .45, z); col(gr, '#202428');
+  }
+  for (const g of gs) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+  return mergeGeometries(gs);
+}
+try {
+  for (const v of [...Object.values(VK), ...Object.values(typeof NVK !== 'undefined' ? NVK : {})]) { if (!v.m || !v.p || v.len < .15) continue; const g = vgeo2(v.p); if (g) { v.m.geometry.dispose(); v.m.geometry = g; } }
+} catch (e) { console.warn('vgeo2', e); }
+// ---- монеты летят в кошелёк
+const flyL = document.createElement('div'); flyL.id = 'flyL'; document.body.append(flyL);
+function flyCoins(x, y, n = 3, ic = '₰', to = '#money') {
+  const t = $(to)?.getBoundingClientRect(); if (!t) return;
+  const tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+  for (let q = 0; q < n; q++) {
+    const c = document.createElement('i'); c.className = 'flyc' + (ic === '💎' ? ' gem' : ic === '♥' ? ' hrt' : ''); c.textContent = ic;
+    const ox = x + (Math.random() - .5) * 30, oy = y + (Math.random() - .5) * 20; c.style.transform = `translate(${ox}px,${oy}px)`; flyL.append(c);
+    setTimeout(() => { c.style.transition = `transform ${.55 + q * .06}s cubic-bezier(.5,-0.3,.7,1), opacity .2s ${.5 + q * .06}s`; c.style.transform = `translate(${tx}px,${ty}px) scale(.6)`; c.style.opacity = '0'; }, 20 + q * 40);
+    setTimeout(() => { c.remove(); const m = $(to); if (m) { m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); } }, 700 + q * 70);
+  }
+}
+const bubTakeJ = bubTake;
+bubTake = function (b, quiet) {
+  const k = b.bub, el = b.bubEl; let x = 0, y = 0; if (el) { const r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+  const v = bubTakeJ.apply(this, arguments);
+  if (el && x && !quiet) { if (k === 'c') flyCoins(x, y, 4); else if (k === 'g') flyCoins(x, y, 2, '💎', '#lvB'); else if (k === 'h') flyCoins(x, y, 2, '♥', '#lvB'); }
+  else if (el && x && quiet && Math.random() < .35) flyCoins(x, y, 1, k === 'h' ? '♥' : '₰', k === 'h' ? '#lvB' : '#money');
+  return v;
+};
+// ---- конфетти на новый уровень и собранную коллекцию
+function confetti(n = 60) {
+  const box = document.createElement('div'); box.className = 'conf'; document.body.append(box);
+  const cs = ['#ffd34d', '#ff5c9a', '#5ccfff', '#3ee08f', '#ff8a3c', '#a77bff'];
+  for (let q = 0; q < n; q++) { const p = document.createElement('i'); p.style.left = (Math.random() * 100) + 'vw'; p.style.background = cs[q % cs.length]; p.style.animationDelay = (Math.random() * .5) + 's'; p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; p.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); p.style.setProperty('--x', (Math.random() * 120 - 60) + 'px'); box.append(p); }
+  setTimeout(() => box.remove(), 3600);
+}
+const lvUpJ = lvUp;
+lvUp = function () { const r = lvUpJ.apply(this, arguments); confetti(70); return r; };
+const showPopJ = showPop;
+showPop = function (html) { const r = showPopJ.apply(this, arguments); if (/Коллекция собрана/.test(html)) confetti(50); return r; };
+// ---- здание «подпрыгивает», когда достроено
+const bounceL = [];
+const endConstructionJ = endConstruction;
+endConstruction = function (b, fx) { const r = endConstructionJ.apply(this, arguments); if (fx && b.obj) bounceL.push({ b, t: 0 }); return r; };
+const renderFrameJ = renderFrame;
+renderFrame = function (dt, now) {
+  for (let q = bounceL.length - 1; q >= 0; q--) { const o = bounceL[q]; o.t += dt; const k = Math.min(1, o.t / .6), s = 1 + Math.sin(k * Math.PI * 2.5) * .12 * (1 - k); if (o.b.obj) o.b.obj.scale.set(2 - s, s, 2 - s); if (k >= 1) { if (o.b.obj) o.b.obj.scale.set(1, 1, 1); bounceL.splice(q, 1); } }
+  return renderFrameJ.apply(this, arguments);
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+#flyL{position:fixed;left:0;top:0;width:0;height:0;z-index:30;pointer-events:none}
+.flyc{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 system-ui;font-style:normal;color:#5a3b00;background:radial-gradient(circle at 35% 30%,#fff6c4,#ffcf33 55%,#e09a00);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.flyc.gem{background:none;box-shadow:none;font-size:18px}.flyc.hrt{color:#fff;background:radial-gradient(circle at 35% 30%,#ffd1e4,#ff5c9a 60%,#d6336f)}
+.bump{animation:bump .3s ease-out}@keyframes bump{40%{transform:scale(1.18)}}
+#lvB.bump{animation:bump .3s ease-out}
+.conf{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:cf linear forwards}
+@keyframes cf{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+</style>`);
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
