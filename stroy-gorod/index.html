@@ -7731,7 +7731,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
  ['бесплатно', 'безкоштовно', 'free', 'zdarma'], ['Новогодняя награда: собрано', 'Новорічна нагорода: зібрано', 'New Year reward: collected', 'Novoroční odměna: sebráno'], ['Открыт праздничный декор:', 'Відкрито святковий декор:', 'Festive decor unlocked:', 'Odemčena sváteční dekorace:'], ['Откройте в окне «Мэр» → «Новый год» за', 'Відкрийте у вікні «Мер» → «Новий рік» за', 'Unlock in "Mayor" → "New Year" for', 'Odemkněte v okně „Starosta" → „Nový rok" za']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- окно «Что нового» (один раз после обновления)
-const WN_V = 47, WN_KEY = 'stroy-gorod-news';
+const WN_V = 48, WN_KEY = 'stroy-gorod-news';
 let wnDone = false;
 function wnCheck() {
   if (wnDone || document.body.classList.contains('front')) return; wnDone = true;
@@ -7745,6 +7745,7 @@ function wnCheck() {
     <li><b>🐚 Коллекции находок</b> и <b>⛵ морские экспедиции</b> с причала</li>
     <li><b>⭐ Пять звёзд города</b> с целями и бонусом к доходу</li>
     <li><b>🌙 Доход, пока вас не было</b>, и <b>🎄 новогоднее событие</b> со снежинками</li>
+    <li><b>☁️ Новое небо:</b> живые облака, закаты и дымка у горизонта</li>
   </ul><button class="btn pri" data-x>Играть</button>`);
 }
 const renderFrameWN = renderFrame;
@@ -7752,6 +7753,62 @@ let wnT = 0;
 renderFrame = function (dt, now) { if (!wnDone && now - wnT > 1200) { wnT = now; try { wnCheck(); } catch (e) {} } return renderFrameWN.apply(this, arguments); };
 document.head.insertAdjacentHTML('beforeend', '<style>.wn{text-align:left;margin:0;padding-left:4px;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mut)}.wn b{color:var(--ink)}</style>');
 [['Что нового', 'Що нового', "What's new", 'Co je nového'], ['Играть', 'Грати', 'Play', 'Hrát'], ['Уровень мэра.', 'Рівень мера.', 'Mayor level.', 'Úroveň starosty.'], ['Значок наверху: опыт, награды, кристаллы 💎', 'Значок угорі: досвід, нагороди, кристали 💎', 'Badge at the top: XP, rewards, crystals 💎', 'Odznak nahoře: zkušenosti, odměny, krystaly 💎'], ['над зданиями: нажимайте, чтобы собрать', 'над будівлями: натискайте, щоб зібрати', 'above buildings: tap to collect', 'nad budovami: klepněte a seberte'], ['каждый день и', 'щодня і', 'every day and', 'každý den a'], ['3 задания дня', '3 завдання дня', '3 daily tasks', '3 denní úkoly'], ['12 украшений, открываются уровнями', '12 прикрас, відкриваються рівнями', '12 decorations unlocked by level', '12 dekorací, odemykají se úrovněmi'], ['с целями и бонусом к доходу', 'з цілями й бонусом до доходу', 'with goals and an income bonus', 's cíli a bonusem k příjmu'], ['со снежинками', 'зі сніжинками', 'with snowflakes', 's vločkami']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+I18.set('Новое небо:', ['Нове небо:', 'New sky:', 'Nová obloha:']); I18.set('живые облака, закаты и дымка у горизонта', ['живі хмари, заходи сонця й серпанок на обрії', 'living clouds, sunsets and horizon haze', 'živé mraky, západy slunce a opar na obzoru']);
+// ---------- небо 2.0: облака в куполе неба, дымка у горизонта, закатное свечение
+Object.assign(skyU, { uT: { value: 0 }, uCov: { value: .35 }, uNight: { value: 0 }, uQ: { value: 1 } });
+skyMat.fragmentShader = `uniform vec3 top, hor, sunDir, sunCol; uniform float sunVis, uT, uCov, uNight, uQ; varying vec3 vD;
+  float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
+  float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * nz(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }
+  void main(){ vec3 d = normalize(vD); float h = d.y; vec3 sd = normalize(sunDir);
+    vec3 c = mix(hor, top, smoothstep(-.02, .5, h));
+    float s = max(dot(d, sd), 0.);
+    // закатное свечение у горизонта со стороны солнца
+    float low = 1. - smoothstep(-.05, .35, sd.y); c += vec3(1., .45, .2) * pow(s, 4.) * low * .55 * sunVis * (1. - smoothstep(0., .35, h));
+    // дымка у горизонта
+    c = mix(c, hor * 1.04 + vec3(.03), (1. - smoothstep(0., .1, h)) * .35 * (1. - uNight * .7));
+    c += sunCol * (pow(s, 900.) * 6. + pow(s, 12.) * .35) * sunVis;
+    if (h > 0. && uQ > .5) {
+      vec2 uv = d.xz / (h + .1) * .55 + vec2(uT * .006, uT * .002);
+      float n = fbm(uv * 1.1) * .65 + fbm(uv * 3.7 + 3.1) * .35;
+      float cov = 1. - uCov;
+      float den = smoothstep(cov - .08, cov + .22, n) * smoothstep(0., .05, h);
+      float lit = clamp(.55 + .6 * (fbm(uv * 1.1 + sd.xz * .25) - n + .2) + .25 * s, 0., 1.);
+      vec3 cDay = mix(vec3(.62, .66, .74), vec3(1.02), lit) * mix(vec3(1.), sunCol * 1.1 + .25, .35);
+      vec3 cSet = mix(vec3(.45, .32, .38), vec3(1., .62, .42), lit);
+      vec3 cNight = mix(vec3(.05, .07, .12), vec3(.2, .24, .32), lit);
+      vec3 cc = mix(mix(cDay, cSet, low * sunVis * .8), cNight, uNight);
+      cc = mix(cc, vec3(.55, .57, .62) * (1. - uNight * .8), smoothstep(.55, 1., uCov) * .5);
+      c = mix(c, cc, den * .92);
+      c += sunCol * pow(s, 30.) * den * .4 * sunVis;
+    }
+    gl_FragColor = vec4(c, 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+  }`;
+skyMat.needsUpdate = true;
+// плоские облака заменяем объёмными «шапками» из спрайтов (на высоком качестве)
+const puffTex = canvasTex(128, 128, g => { const gr = g.createRadialGradient(56, 50, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(240,243,248,.85)'); gr.addColorStop(.8, 'rgba(200,207,220,.35)'); gr.addColorStop(1, 'rgba(190,198,212,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+const puffMat = new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, fog: false, opacity: .9 }), puffMatB = puffMat.clone();
+const puffs = new THREE.Group(); scene.add(puffs);
+for (let n = 0; n < 12; n++) { const cg = new THREE.Group(), k = 6 + Math.floor(R() * 5), w = 14 + R() * 12;
+  for (let q = 0; q < k; q++) { const lowP = q < k / 2, sp = new THREE.Sprite(lowP ? puffMatB : puffMat), sz = 6 + R() * 7; sp.scale.set(sz * 1.3, sz, 1); sp.position.set((R() - .5) * w, (R() - .3) * 3 + (q < k / 2 ? 0 : 2.5), (R() - .5) * w * .5); cg.add(sp); }
+  cg.position.set((R() - .5) * 240, 34 + R() * 12, (R() - .5) * 240); puffs.add(cg); }
+const updSkyS = updSky, _skT = new THREE.Color();
+updSky = function (a, el, day, high, col) {
+  const r = updSkyS.apply(this, arguments);
+  const dusk = day * (1 - high); skyU.top.value.lerp(_skT.set('#3f64ad'), dusk * .65).lerp(_skT.set('#3a7ad4'), high * .3); skyU.hor.value.lerp(_skT.set('#ffb27a'), dusk * .25);
+  skyU.uNight.value = THREE.MathUtils.smoothstep(nightF, .2, .9); skyU.uCov.value = .44 + (WF.cloud || 0) * .55; skyU.uQ.value = GX.q >= 1 ? 1 : 0;
+  puffMat.color.copy(cloudMat.color); puffMatB.color.copy(cloudMat.color).multiplyScalar(.82); puffMatB.opacity = puffMat.opacity = (.55 + .35 * day) * (1 - skyU.uNight.value * .5);
+  return r;
+};
+const renderFrameSky = renderFrame;
+renderFrame = function (dt, now) {
+  skyU.uT.value += dt * (1 + (WF.cloud || 0)) * (G.speed ? 1 : .3);
+  const hq = GX.q >= 2; clouds.visible = false; puffs.visible = hq && !(typeof ride !== 'undefined' && ride === 'x');
+  if (hq) for (const c of puffs.children) { c.position.x += dt * 1.1; if (c.position.x > 130) c.position.x = -130; }
+  return renderFrameSky.apply(this, arguments);
+};
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
