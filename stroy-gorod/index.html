@@ -7731,7 +7731,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
  ['бесплатно', 'безкоштовно', 'free', 'zdarma'], ['Новогодняя награда: собрано', 'Новорічна нагорода: зібрано', 'New Year reward: collected', 'Novoroční odměna: sebráno'], ['Открыт праздничный декор:', 'Відкрито святковий декор:', 'Festive decor unlocked:', 'Odemčena sváteční dekorace:'], ['Откройте в окне «Мэр» → «Новый год» за', 'Відкрийте у вікні «Мер» → «Новий рік» за', 'Unlock in "Mayor" → "New Year" for', 'Odemkněte v okně „Starosta" → „Nový rok" za']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- окно «Что нового» (один раз после обновления)
-const WN_V = 48, WN_KEY = 'stroy-gorod-news';
+const WN_V = 49, WN_KEY = 'stroy-gorod-news';
 let wnDone = false;
 function wnCheck() {
   if (wnDone || document.body.classList.contains('front')) return; wnDone = true;
@@ -7746,6 +7746,7 @@ function wnCheck() {
     <li><b>⭐ Пять звёзд города</b> с целями и бонусом к доходу</li>
     <li><b>🌙 Доход, пока вас не было</b>, и <b>🎄 новогоднее событие</b> со снежинками</li>
     <li><b>☁️ Новое небо:</b> живые облака, закаты и дымка у горизонта</li>
+    <li><b>🚶 Люди</b> с руками, ногами и походкой, <b>🚗 машины</b> с фарами и колёсами</li>
   </ul><button class="btn pri" data-x>Играть</button>`);
 }
 const renderFrameWN = renderFrame;
@@ -7754,6 +7755,7 @@ renderFrame = function (dt, now) { if (!wnDone && now - wnT > 1200) { wnT = now;
 document.head.insertAdjacentHTML('beforeend', '<style>.wn{text-align:left;margin:0;padding-left:4px;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mut)}.wn b{color:var(--ink)}</style>');
 [['Что нового', 'Що нового', "What's new", 'Co je nového'], ['Играть', 'Грати', 'Play', 'Hrát'], ['Уровень мэра.', 'Рівень мера.', 'Mayor level.', 'Úroveň starosty.'], ['Значок наверху: опыт, награды, кристаллы 💎', 'Значок угорі: досвід, нагороди, кристали 💎', 'Badge at the top: XP, rewards, crystals 💎', 'Odznak nahoře: zkušenosti, odměny, krystaly 💎'], ['над зданиями: нажимайте, чтобы собрать', 'над будівлями: натискайте, щоб зібрати', 'above buildings: tap to collect', 'nad budovami: klepněte a seberte'], ['каждый день и', 'щодня і', 'every day and', 'každý den a'], ['3 задания дня', '3 завдання дня', '3 daily tasks', '3 denní úkoly'], ['12 украшений, открываются уровнями', '12 прикрас, відкриваються рівнями', '12 decorations unlocked by level', '12 dekorací, odemykají se úrovněmi'], ['с целями и бонусом к доходу', 'з цілями й бонусом до доходу', 'with goals and an income bonus', 's cíli a bonusem k příjmu'], ['со снежинками', 'зі сніжинками', 'with snowflakes', 's vločkami']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 I18.set('Новое небо:', ['Нове небо:', 'New sky:', 'Nová obloha:']); I18.set('живые облака, закаты и дымка у горизонта', ['живі хмари, заходи сонця й серпанок на обрії', 'living clouds, sunsets and horizon haze', 'živé mraky, západy slunce a opar na obzoru']);
+I18.set('Люди', ['Люди', 'People', 'Lidé']); I18.set('с руками, ногами и походкой,', ['з руками, ногами й ходою,', 'with arms, legs and a walk,', 's rukama, nohama a chůzí,']); I18.set('машины', ['машини', 'cars', 'auta']); I18.set('с фарами и колёсами', ['з фарами й колесами', 'with headlights and wheels', 's reflektory a koly']);
 // ---------- небо 2.0: облака в куполе неба, дымка у горизонта, закатное свечение
 Object.assign(skyU, { uT: { value: 0 }, uCov: { value: .35 }, uNight: { value: 0 }, uQ: { value: 1 } });
 skyMat.fragmentShader = `uniform vec3 top, hor, sunDir, sunCol; uniform float sunVis, uT, uCov, uNight, uQ; varying vec3 vD;
@@ -7808,6 +7810,49 @@ renderFrame = function (dt, now) {
   const hq = GX.q >= 2; clouds.visible = false; puffs.visible = hq && !(typeof ride !== 'undefined' && ride === 'x');
   if (hq) for (const c of puffs.children) { c.position.x += dt * 1.1; if (c.position.x > 130) c.position.x = -130; }
   return renderFrameSky.apply(this, arguments);
+};
+// ---------- люди 2.0: фигуры с руками, ногами, волосами и походкой
+function pgeo(parts) {
+  const gs = [];
+  for (const [g0, c, sw] of parts) { const g = g0.index ? g0.toNonIndexed() : g0; const cc = new THREE.Color(c === 'b' ? '#ffffff' : c), n = g.attributes.position.count, a = new Float32Array(n * 3), s = new Float32Array(n).fill(sw || 0); for (let q = 0; q < n; q++) a.set([cc.r, cc.g, cc.b], q * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('aSw', new THREE.BufferAttribute(s, 1)); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color', 'aSw'].includes(k)) g.deleteAttribute(k); gs.push(g); }
+  return mergeGeometries(gs);
+}
+const pc = (rt, rb, h, x, y, z, seg = 7) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg); g.translate(x, y + h / 2, z); return g; };
+const ps = (r, x, y, z, sy = 1, ws = 8, hs = 6, ph = Math.PI) => { const g = new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, 0, ph); g.scale(1, sy, 1); g.translate(x, y, z); return g; };
+const pb = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y + h / 2, z); return g; };
+const PSKIN = '#e6c09a', PHAIR = '#3a2a1a', PPANTS = '#2b3140';
+const pedBodyGeo = pgeo([
+  [pc(.0135, .012, .046, 0, .05, 0, 8), 'b'], [ps(.0138, 0, .096, 0, .45, 8, 5, Math.PI / 2), 'b'],
+  [pc(.0048, .0042, .04, 0, .056, .0185, 5), 'b', 2], [pc(.0048, .0042, .04, 0, .056, -.0185, 5), 'b', -2],
+]);
+const pedRestGeo = pgeo([
+  [pc(.0062, .0055, .052, 0, 0, .0068, 6), PPANTS, 1], [pc(.0062, .0055, .052, 0, 0, -.0068, 6), PPANTS, -1],
+  [pb(.016, .006, .009, .003, 0, .0068), '#1e1e1e', 1], [pb(.016, .006, .009, .003, 0, -.0068), '#1e1e1e', -1],
+  [pc(.0045, .005, .006, 0, .096, 0, 6), PSKIN], [ps(.0125, 0, .114, 0, 1.08, 10, 8, Math.PI), PSKIN],
+  [ps(.0132, -.001, .117, 0, 1, 10, 6, Math.PI * .55), PHAIR],
+  [ps(.0042, 0, .054, .0185, 1, 5, 4), PSKIN, 2], [ps(.0042, 0, .054, -.0185, 1, 5, 4), PSKIN, -2],
+]);
+const pedPh = new THREE.InstancedBufferAttribute(new Float32Array(PED), 1); pedPh.setUsage(THREE.DynamicDrawUsage);
+const pedMat = vehMat.clone(); pedMat.roughness = .8; pedMat.metalness = 0;
+pedMat.onBeforeCompile = sh => {
+  sh.vertexShader = 'attribute float aSw; attribute float aPh;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    { float sg = sign(aSw), arm = step(1.5, abs(aSw)), sw = sin(aPh) * sg * (arm > .5 ? -1. : 1.);
+      float pv = arm > .5 ? .097 : .052, k = max(0., pv - transformed.y);
+      if (aSw != 0.) { transformed.x += sw * k * (arm > .5 ? .55 : .75); transformed.y += abs(sw) * k * .08; } }`);
+};
+pedMat.customProgramCacheKey = () => 'ped2';
+try {
+  pedBody.geometry.dispose(); pedRest.geometry.dispose();
+  pedBody.geometry = pedBodyGeo; pedRest.geometry = pedRestGeo;
+  pedBodyGeo.setAttribute('aPh', pedPh); pedRestGeo.setAttribute('aPh', pedPh);
+  pedBody.material = pedMat; pedRest.material = pedMat;
+} catch (e) { console.warn('ped2', e); }
+const updPedsP = updPeds;
+updPeds = function (dt, ext) {
+  const r = updPedsP.apply(this, arguments);
+  let n = 0; const a = pedPh.array;
+  for (const p of peds) { if (p.done) continue; if (n >= PED) break; const moving = (p.ni !== p.i || p.nj !== p.j || p.cross > 0) && G.speed; a[n] = moving ? p.ph * .55 : 0; n++; }
+  pedPh.needsUpdate = true; return r;
 };
 // ---------- цикл
 const clock = new THREE.Clock();
