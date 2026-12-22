@@ -7164,9 +7164,11 @@ function taskName(t) { const d = TASKS.find(x => x.k === t.k); return d.n; }
 // ---- награда за вход
 const DKEY = 'stroy-gorod-daily';
 function dayState() { let s = null; try { s = JSON.parse(localStorage.getItem(DKEY)); } catch (e) {} return s || { last: '', streak: 0 }; }
-function dailyCheck() {
+let dailyAsked = '';
+function dailyCheck(force) {
+  if (!force && dailyAsked === today()) return;
   if (G.sandbox || document.body.classList.contains('front') || ($('#funPop') && !$('#funPop').hidden) || !$('#ask').hidden || !$('#isle').hidden || !$('#start').hidden) return;
-  const s = dayState(), d = today(); if (s.last === d) return;
+  const s = dayState(), d = today(); if (s.last === d) return; dailyAsked = d;
   const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
   const streak = s.last === yd ? s.streak % 7 + 1 : 1, k = 1 + funF().lv * .1;
   const cells = DAYREW.map((r, n) => `<div class="dcell${n + 1 < streak ? ' got' : n + 1 === streak ? ' now' : ''}"><small>День ${n + 1}</small><b>${r.g ? r.g + ' 💎' : ''}${r.g && r.m ? '<br>' : ''}${r.m ? fmt(Math.round(r.m * k)) + ' ₰' : ''}</b></div>`).join('');
@@ -7185,7 +7187,7 @@ function renderFun() {
   const F = funF(), tk = tasksFor(), need = xpNeed(F.lv), rw = LVREW(F.lv + 1), nowH = G.day * 24 + G.hour;
   let body = '';
   if (funTab === 'lv') body = `<div class="flv"><div class="fbadge">${F.lv}</div><div><b>Уровень мэра ${F.lv}</b><div class="xpbar"><i style="width:${Math.min(100, F.xp / need * 100).toFixed(1)}%"></i></div><small>${fmt(F.xp)} / ${fmt(need)} опыта</small></div></div>
-    <p class="cap">Следующий уровень</p><div class="frew"><span>+${fmt(rw.m)} ₰</span><span>+${rw.g} 💎</span></div>
+    ${dayState().last !== today() && !G.sandbox ? '<button class="btn pri" id="dOpen">🎁 Забрать награду за вход</button>' : ''}<p class="cap">Следующий уровень</p><div class="frew"><span>+${fmt(rw.m)} ₰</span><span>+${rw.g} 💎</span></div>
     <p class="cap">Как получать опыт</p><ul><li>Собирайте монеты ₰ над работающими зданиями и сердечки ♥ над домами</li><li>Стройте и улучшайте здания</li><li>Выполняйте задания дня и кампании</li><li>Ищите подарки 🎁 над городом</li></ul>
     <p class="cap">Статистика</p><p>Монет собрано: ${fmt(F.tot.c)} раз, на ${fmt(F.tot.m)} ₰. Кристаллов сейчас: ${F.gem} 💎</p>`;
   if (funTab === 'tk') body = `<p>Каждый день новые три задания. За все три сразу бонус +1 000 ₰ и +3 💎.</p><div class="ups">${tk.list.map(t => `<div class="up${t.done ? ' got' : ''}"><div><b>${taskName(t)}</b><div class="xpbar"><i style="width:${(t.n / t.g * 100).toFixed(0)}%"></i></div><small>${fmt(t.n)} / ${fmt(t.g)} · награда ${1 + t.tier} 💎</small></div>${t.done ? '<span class="ok">Готово</span>' : ''}</div>`).join('')}</div>`;
@@ -7195,6 +7197,7 @@ function renderFun() {
   funSheet.querySelectorAll('.itabs button').forEach(x => x.onclick = () => { funTab = x.dataset.t; renderFun(); });
   funSheet.querySelectorAll('[data-b]').forEach(x => x.onclick = () => boostBuy(x.dataset.b));
   $('#funClose').onclick = () => { funSheet.hidden = true; };
+  const dO = funSheet.querySelector('#dOpen'); if (dO) dO.onclick = () => { funSheet.hidden = true; dailyCheck(true); };
 }
 // ---- значок в верхней панели
 $('#money').parentElement.insertAdjacentHTML('afterend', `<button class="stat" id="lvB" aria-label="Мэр: уровень и задания"><b><span id="lvN">1</span> <em>ур.</em> · <span id="gemN">0</span> 💎</b><span class="xpbar"><i id="lvX"></i></span></button>`);
@@ -7281,12 +7284,130 @@ document.head.insertAdjacentHTML('beforeend', `<style>
  ['Довольство +8% на 2 игровых дня, жители чаще дарят опыт', 'Задоволення +8% на 2 ігрові дні, мешканці частіше дарують досвід', 'Happiness +8% for 2 game days, residents give XP more often', 'Spokojenost +8 % na 2 herní dny, obyvatelé častěji dávají zkušenosti'],
  ['Все стройки идут в 3 раза быстрее. 1 игровой день', 'Усі будівництва йдуть утричі швидше. 1 ігровий день', 'All construction is 3× faster. 1 game day', 'Všechny stavby jsou 3× rychlejší. 1 herní den'], ['Весь опыт мэра ×2. 1 игровой день', 'Увесь досвід мера ×2. 1 ігровий день', 'All mayor XP ×2. 1 game day', 'Veškeré zkušenosti ×2. 1 herní den'],
  ['Награда за вход', 'Нагорода за вхід', 'Login reward', 'Odměna za přihlášení'], ['Заходите каждый день: на седьмой день будет большой приз. Пропустите день, и счёт начнётся заново.', 'Заходьте щодня: на сьомий день буде великий приз. Пропустите день, і відлік почнеться заново.', 'Come back every day: day seven brings a big prize. Miss a day and the count starts over.', 'Přicházejte každý den: sedmý den čeká velká cena. Vynecháte-li den, počítání začne znovu.'],
- ['Забрать', 'Забрати', 'Claim', 'Vyzvednout'], ['Отлично', 'Чудово', 'Great', 'Skvělé'], ['Город растёт, и область это замечает.', 'Місто росте, і область це помічає.', 'The city is growing and the region has noticed.', 'Město roste a kraj si toho všiml.'], ['Готово', 'Готово', 'Done', 'Hotovo'],
+ ['Забрать', 'Забрати', 'Claim', 'Vyzvednout'], ['Забрать награду за вход', 'Забрати нагороду за вхід', 'Claim login reward', 'Vyzvednout odměnu za přihlášení'], ['Отлично', 'Чудово', 'Great', 'Skvělé'], ['Город растёт, и область это замечает.', 'Місто росте, і область це помічає.', 'The city is growing and the region has noticed.', 'Město roste a kraj si toho všiml.'], ['Готово', 'Готово', 'Done', 'Hotovo'],
  ['Над городом появился подарок 🎁 Найдите его!', 'Над містом з\'явився подарунок 🎁 Знайдіть його!', 'A gift 🎁 appeared over the city. Find it!', 'Nad městem se objevil dárek 🎁 Najděte ho!'], ['Включить', 'Увімкнути', 'Turn on', 'Zapnout'], ['Достроить', 'Добудувати', 'Finish', 'Dostavět'],
  ['Собрать всё', 'Зібрати все', 'Collect all', 'Sebrat vše'], ['опыта', 'досвіду', 'XP', 'zkušeností'], ['Достроить сразу за', 'Добудувати одразу за', 'Finish now for', 'Dostavět hned za'], ['Задание дня выполнено!', 'Завдання дня виконано!', 'Daily task done!', 'Denní úkol splněn!'], ['Награда дня', 'Нагорода дня', 'Daily reward', 'Denní odměna'], ['Подарок:', 'Подарунок:', 'Gift:', 'Dárek:'], ['Не хватает кристаллов: нужно', 'Бракує кристалів: потрібно', 'Not enough crystals: you need', 'Nedostatek krystalů: potřebujete'],
  ['награда', 'нагорода', 'reward', 'odměna'], ['Собрано', 'Зібрано', 'Collected', 'Sebráno'], ['День', 'День', 'Day', 'Den'], ['Все задания дня выполнены! Бонус +1 000 ₰ и +3 💎', 'Усі завдання дня виконано! Бонус +1 000 ₰ і +3 💎', 'All daily tasks done! Bonus +1 000 ₰ and +3 💎', 'Všechny denní úkoly splněny! Bonus +1 000 ₰ a +3 💎'],
  ['Монет собрано:', 'Монет зібрано:', 'Coins collected:', 'Sebráno mincí:'], ['раз, на', 'разів, на', 'times, worth', 'krát, za'], ['Кристаллов сейчас:', 'Кристалів зараз:', 'Crystals now:', 'Krystalů teď:'], ['ещё', 'ще', 'left', 'ještě'], ['опыта', 'досвіду', 'XP', 'zkušeností'], ['Мэр получил уровень', 'Мер отримав рівень', 'The mayor reached level', 'Starosta dosáhl úrovně']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+// ---------- декор (открывается уровнем мэра) и коллекции
+const DM = { pink: M('#f4a6c8'), pinkD: M('#e27aa8'), wood: M('#9a6a42'), woodD: M('#6e4a2c'), red: M('#d8463c'), blue: M('#3f7fd8'), yel: M('#f2c230'), stone: M('#c9c3b6'), bronze: M('#8a6a3a', { metalness: .6, roughness: .4 }), lightW: S('#fff2c0', .6), white: M('#f2f0ea'), soil: M('#5a3f2a'), shell: M('#f2f0ea', { side: THREE.DoubleSide }) };
+const DECO = {
+  flowerbed: { name: 'Клумба', cost: 60, r: 1.8, lvl: 1, up: 0, h: .1 },
+  benches: { name: 'Скамейки с фонарём', cost: 90, r: 2, lvl: 2, up: 0, h: .4 },
+  fountain2: { name: 'Фонтанчик', cost: 250, r: 2.6, lvl: 3, up: 1, h: .3, tour: 1 },
+  playground: { name: 'Детская площадка', cost: 300, r: 3, lvl: 4, up: 1, h: .35 },
+  gazebo: { name: 'Беседка', cost: 350, r: 2.6, lvl: 5, up: 1, h: .5 },
+  statue: { name: 'Статуя', cost: 600, r: 3, lvl: 6, up: 1, h: .7, tour: 3 },
+  heartart: { name: 'Арт-объект «Сердце»', cost: 500, r: 3, lvl: 7, up: 1, h: .55, tour: 4 },
+  clock: { name: 'Городские часы', cost: 400, r: 2.5, lvl: 8, up: 1, h: .8 },
+  sakura: { name: 'Аллея сакур', cost: 450, r: 2.6, lvl: 9, up: 1, h: .5, tour: 2 },
+  stage: { name: 'Летняя сцена', cost: 900, r: 3.5, lvl: 10, up: 2, h: .5, tour: 5 },
+  lighthouse: { name: 'Маяк', cost: 1200, r: 3, lvl: 12, up: 2, h: 1.6, tour: 8 },
+  carousel: { name: 'Карусель', cost: 1000, r: 3.2, lvl: 14, up: 2, h: .5, tour: 6 },
+};
+for (const [k, d] of Object.entries(DECO)) { T[k] = { cat: 'svc', tab: 'deco', name: d.name, cost: d.cost, up: d.up, s: 1, r: d.r, unlock: 0, svc: 'park', lvl: d.lvl, need: '', ...(d.tour ? { tour: d.tour } : {}) }; GH[k] = d.h; FLOORS[k] = 0; ROOFA[k] = ROOFA.park; WALL[k] = WALL.park; }
+const dBase = k => { k.box(.96, .025, .96, MAT.grass, 0, 0, 0); };
+const dBench = (k, x, z, ry = 0) => { k.add(new THREE.BoxGeometry(.18, .015, .05), DM.wood, x, .07, z, ry); k.add(new THREE.BoxGeometry(.18, .05, .012), DM.wood, x - Math.sin(ry) * .025, .1, z - Math.cos(ry) * .025, ry); for (const s of [-.07, .07]) k.add(new THREE.BoxGeometry(.012, .06, .04), MAT.dark, x + Math.cos(ry) * s, .035, z - Math.sin(ry) * s, ry); };
+const dLamp = (k, x, z) => { k.cyl(.008, .012, .32, MAT.dark, x, .02, z, 6); k.add(new THREE.SphereGeometry(.03, 8, 6), DM.lightW, x, .36, z); };
+const dFlowers = (k, x, z, w, d, n = 10) => { k.box(w, .04, d, DM.soil, x, .02, z); for (let q = 0; q < n; q++) k.add(new THREE.IcosahedronGeometry(.025, 0), MAT.flower[q % 4], x + (R() - .5) * w * .85, .07, z + (R() - .5) * d * .85); };
+Object.assign(B, {
+  flowerbed(k) { dBase(k); k.cyl(.36, .38, .05, DM.stone, 0, .02, 0, 18); k.cyl(.33, .33, .06, DM.soil, 0, .03, 0, 18); for (let q = 0; q < 26; q++) { const a = q / 26 * 6.283 * 2.3, r = .05 + (q / 26) * .27; k.add(new THREE.IcosahedronGeometry(.03, 0), MAT.flower[q % 4], Math.cos(a) * r, .1, Math.sin(a) * r); } k.add(new THREE.IcosahedronGeometry(.06, 0), MAT.bush, 0, .13, 0); },
+  benches(k) { dBase(k); k.box(.96, .028, .3, MAT.walk, 0, 0, 0); dBench(k, -.22, -.2); dBench(k, .22, -.2); dBench(k, -.22, .2, Math.PI); dBench(k, .22, .2, Math.PI); dLamp(k, 0, -.25); dLamp(k, 0, .25); dFlowers(k, -.32, .38, .26, .12, 6); dFlowers(k, .32, -.38, .26, .12, 6); },
+  fountain2(k) { dBase(k); k.cyl(.44, .44, .03, MAT.walk, 0, .02, 0, 20); k.cyl(.3, .32, .1, DM.stone, 0, .04, 0, 20); k.cyl(.27, .27, .1, MAT.water, 0, .05, 0, 20); k.cyl(.04, .06, .18, DM.stone, 0, .12, 0, 10); k.cyl(.12, .08, .03, DM.stone, 0, .3, 0, 14); k.cyl(.02, .01, .1, MAT.water, 0, .33, 0, 8); for (let q = 0; q < 4; q++) dBench(k, Math.cos(q * 1.571) * .4, Math.sin(q * 1.571) * .4, -q * 1.571 + Math.PI / 2); },
+  playground(k) { k.box(.96, .025, .96, MAT.sand, 0, 0, 0); k.box(.96, .03, .03, DM.woodD, 0, 0, -.465); k.box(.96, .03, .03, DM.woodD, 0, 0, .465);
+    for (const x of [-.36, -.14]) k.add(new THREE.CylinderGeometry(.01, .01, .32, 5), DM.red, x, .17, -.25, 0, 0, x < -.2 ? .25 : -.25); k.box(.26, .012, .012, DM.red, -.25, .32, -.25); for (const x of [-.31, -.19]) { k.box(.004, .2, .004, MAT.dark, x, .12, -.25); k.box(.06, .01, .04, DM.wood, x, .11, -.25); }
+    k.box(.2, .02, .2, DM.blue, .22, .2, -.2); for (const [x, z] of [[.13, -.29], [.31, -.29], [.13, -.11], [.31, -.11]]) k.box(.02, .2, .02, DM.blue, x, .02, z); k.add(new THREE.BoxGeometry(.1, .01, .3), DM.yel, .22, .12, .05, 0, -.75);
+    k.cyl(.14, .14, .03, DM.yel, -.22, .03, .24, 14); k.cyl(.01, .01, .12, MAT.dark, -.22, .05, .24, 5); k.box(.24, .012, .03, DM.red, -.22, .15, .24); k.cyl(.12, .12, .04, MAT.sand, .25, .03, .27, 12); k.box(.24, .03, .03, DM.wood, .25, .03, .14); },
+  gazebo(k) { dBase(k); k.cyl(.36, .38, .05, DM.stone, 0, .02, 0, 8); for (let q = 0; q < 8; q++) { const a = q * .785; k.cyl(.014, .014, .3, MAT.white, Math.cos(a) * .3, .07, Math.sin(a) * .3, 6); } k.add(new THREE.ConeGeometry(.42, .2, 8), DM.red, 0, .47, 0, .39); k.add(new THREE.SphereGeometry(.03, 8, 6), MAT.gold, 0, .58, 0); k.cyl(.12, .12, .02, DM.wood, 0, .14, 0, 10); k.cyl(.015, .015, .08, DM.wood, 0, .07, 0, 6); dFlowers(k, -.38, -.38, .16, .16, 5); dFlowers(k, .38, .38, .16, .16, 5); },
+  statue(k) { dBase(k); k.box(.6, .03, .6, MAT.walk, 0, 0, 0); k.box(.22, .2, .22, DM.stone, 0, .03, 0); k.box(.26, .03, .26, DM.stone, 0, .23, 0);
+    k.cyl(.035, .045, .16, DM.bronze, 0, .26, 0, 8); k.add(new THREE.SphereGeometry(.035, 10, 8), DM.bronze, 0, .48, 0); k.cyl(.05, .04, .1, DM.bronze, 0, .4, 0, 8); k.add(new THREE.CylinderGeometry(.012, .012, .14), DM.bronze, .06, .48, 0, 0, 0, -.6); k.add(new THREE.CylinderGeometry(.012, .012, .1), DM.bronze, -.05, .38, 0, 0, 0, .3);
+    for (const [x, z] of [[-.38, -.38], [.38, -.38], [-.38, .38], [.38, .38]]) k.tree(x, z, .7, .02, 'round'); },
+  heartart(k) { dBase(k); k.box(.7, .03, .5, MAT.walk, 0, 0, 0); const s = new THREE.Shape(); s.moveTo(0, -.18); s.bezierCurveTo(-.05, -.12, -.2, -.04, -.2, .07); s.bezierCurveTo(-.2, .16, -.1, .2, 0, .12); s.bezierCurveTo(.1, .2, .2, .16, .2, .07); s.bezierCurveTo(.2, -.04, .05, -.12, 0, -.18);
+    k.add(new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2, curveSegments: 10 }), S('#ff3a6a', .45), 0, .3, -.02); k.box(.16, .1, .1, DM.stone, 0, .03, 0); dFlowers(k, -.3, .32, .24, .14, 7); dFlowers(k, .3, .32, .24, .14, 7); dBench(k, -.3, -.3); dBench(k, .3, -.3); },
+  clock(k) { dBase(k); k.cyl(.3, .3, .03, MAT.walk, 0, .02, 0, 18); k.cyl(.06, .08, .06, DM.stone, 0, .04, 0, 10); k.cyl(.02, .025, .6, MAT.dark, 0, .1, 0, 8); k.box(.2, .2, .07, MAT.dark, 0, .64, 0);
+    const face = new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, g => { g.fillStyle = '#fffbea'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 3; for (let q = 0; q < 12; q++) { const a = q / 12 * 6.283; g.beginPath(); g.moveTo(32 + Math.cos(a) * 24, 32 + Math.sin(a) * 24); g.lineTo(32 + Math.cos(a) * 28, 32 + Math.sin(a) * 28); g.stroke(); } g.lineWidth = 4; g.beginPath(); g.moveTo(32, 32); g.lineTo(32, 12); g.moveTo(32, 32); g.lineTo(46, 36); g.stroke(); }), emissive: '#fff4d0', emissiveIntensity: .25 });
+    for (const z of [.036, -.036]) k.add(new THREE.CircleGeometry(.08, 20), face, 0, .74, z, z > 0 ? 0 : Math.PI); k.add(new THREE.ConeGeometry(.04, .06, 8), MAT.gold, 0, .87, 0); for (let q = 0; q < 3; q++) dBench(k, Math.cos(q * 2.09) * .36, Math.sin(q * 2.09) * .36, -q * 2.09 + Math.PI / 2); },
+  sakura(k) { dBase(k); k.box(.25, .028, .96, MAT.walk, 0, 0, 0); for (const z of [-.33, 0, .33]) for (const x of [-.3, .3]) { k.cyl(.02, .03, .2, MAT.trunk, x, .02, z, 6); k.add(new THREE.IcosahedronGeometry(.15, 1), (z + x) > 0 ? DM.pink : DM.pinkD, x, .3, z, R() * 3, 0, 0, 1, .8, 1); } for (let q = 0; q < 16; q++) k.box(.02, .003, .02, DM.pink, (R() - .5) * .9, .03, (R() - .5) * .9); dBench(k, -.12, 0, Math.PI / 2); dLamp(k, .1, -.18); dLamp(k, .1, .18); },
+  stage(k) { dBase(k); k.box(.8, .08, .45, DM.woodD, 0, .02, -.2); k.box(.8, .02, .03, MAT.dark, 0, .1, -.42); for (const x of [-.38, .38]) k.box(.03, .4, .03, MAT.dark, x, .1, -.42); k.box(.8, .03, .03, MAT.dark, 0, .5, -.42); k.add(new THREE.SphereGeometry(.4, 16, 8, 0, Math.PI, 0, Math.PI / 2), DM.shell, 0, .1, -.4, Math.PI, 0, 0, 1, 1.1, .8);
+    for (const x of [-.25, 0, .25]) k.add(new THREE.ConeGeometry(.03, .05, 8), DM.lightW, x, .47, -.38); k.box(.12, .14, .08, MAT.dark, -.3, .1, -.05); k.box(.12, .14, .08, MAT.dark, .3, .1, -.05); for (let r = 0; r < 2; r++) for (let q = -2; q <= 2; q++) dBench(k, q * .17, .2 + r * .16, Math.PI); },
+  lighthouse(k) { k.box(.96, .025, .96, MAT.sand, 0, 0, 0); k.cyl(.3, .34, .08, DM.stone, 0, .02, 0, 14);
+    for (let q = 0; q < 5; q++) k.cyl(.17 - q * .015, .18 - q * .015, .24, q % 2 ? DM.red : MAT.white, 0, .1 + q * .24, 0, 14); k.cyl(.17, .17, .03, MAT.dark, 0, 1.3, 0, 14); k.cyl(.1, .1, .14, S('#fff4b0', .9), 0, 1.33, 0, 10); k.add(new THREE.ConeGeometry(.13, .12, 12), DM.red, 0, 1.53, 0); k.box(.12, .16, .1, MAT.white, .22, .1, .14); k.pyr(.11, .07, DM.red, .22, .26, .14); },
+  carousel(k) { dBase(k); k.cyl(.44, .44, .03, MAT.walk, 0, .02, 0, 20); k.cyl(.36, .36, .05, DM.wood, 0, .05, 0, 18); k.cyl(.04, .04, .34, MAT.gold, 0, .1, 0, 8); k.add(new THREE.ConeGeometry(.42, .16, 16), DM.red, 0, .52, 0); k.cyl(.42, .42, .03, MAT.white, 0, .42, 0, 16);
+    for (let q = 0; q < 8; q++) { const a = q * .785, x = Math.cos(a) * .28, z = Math.sin(a) * .28; k.cyl(.006, .006, .32, MAT.gold, x, .1, z, 4); k.add(new THREE.BoxGeometry(.04, .05, .1), [DM.white, DM.yel, DM.blue, DM.pink][q % 4], x, .2, z, -a); } k.add(new THREE.SphereGeometry(.03, 8, 6), MAT.gold, 0, .62, 0); },
+});
+// вкладка «Декор»
+$('#tabs [data-c=cult]')?.insertAdjacentHTML('afterend', '<button data-c="deco">Декор</button>');
+const renderCardsDeco = renderCards;
+renderCards = function () {
+  renderCardsDeco.apply(this, arguments);
+  if (cat !== 'deco' || G.sandbox) return;
+  const lv = funF().lv;
+  for (const c of document.querySelectorAll('#cards .card[data-t]')) { const t = T[c.dataset.t]; if (t?.lvl > lv) { c.disabled = true; c.classList.add('lock'); const s = c.querySelector('small'); if (s) s.textContent = `с ${t.lvl} ур. мэра`; } }
+};
+const setToolDeco = setTool;
+setTool = function (t) { if (t && T[t]?.lvl > funF().lv && !G.sandbox) { toast(`Откроется на ${T[t].lvl} уровне мэра`); return; } return setToolDeco.apply(this, arguments); };
+// ---------- коллекции
+const COLL = [
+  { id: 'sea', n: 'Морские находки', it: [['🐚', 'Ракушка'], ['🦀', 'Краб'], ['⚓', 'Якорь'], ['🧭', 'Компас'], ['🗺️', 'Карта сокровищ']] },
+  { id: 'old', n: 'Старый город', it: [['🏺', 'Амфора'], ['🪙', 'Старинная монета'], ['📜', 'Грамота'], ['🗝️', 'Ключ от города'], ['🕰️', 'Часы основателя']] },
+  { id: 'nat', n: 'Природа острова', it: [['🌸', 'Цветок'], ['🍄', 'Гриб'], ['🦋', 'Бабочка'], ['🐿️', 'Белка'], ['🪶', 'Перо чайки']] },
+  { id: 'cty', n: 'Городская жизнь', it: [['🎫', 'Билет'], ['📰', 'Газета'], ['☕', 'Кофе'], ['🚲', 'Велосипед'], ['🎈', 'Шарик']] },
+];
+const collF = () => { const F = funF(); F.col = F.col || {}; F.cd = F.cd || {}; F.cb = F.cb || 0; return F; };
+function collDrop(p, b) {
+  if (G.sandbox || Math.random() > p) return;
+  const F = collF(), set = COLL[Math.floor(Math.random() * COLL.length)], n = Math.floor(Math.random() * 5), key = set.id + n;
+  F.col[key] = (F.col[key] || 0) + 1;
+  const [ic, nm] = set.it[n];
+  if (b) floatAt(b, ic, '#fff'); toast(`Находка для коллекции «${set.n}»: ${ic} ${nm}`, '');
+  if (!F.cd[set.id] && set.it.every((_, q) => F.col[set.id + q])) {
+    F.cd[set.id] = 1; F.cb++; const m = 1500 * F.cb; G.money += m; addGem(5);
+    setTimeout(() => showPop(`<div class="fbig">${set.it.map(x => x[0]).join('')}</div><h2>Коллекция собрана!</h2><p>«${set.n}». Монеты над зданиями теперь дают на 10% больше, навсегда.</p><div class="frew"><span>+${fmt(m)} ₰</span><span>+5 💎</span></div><button class="btn pri" data-x>Отлично</button>`), 600);
+    beep('ach');
+  }
+}
+function collHTML() {
+  const F = collF(); const dup = Object.values(F.col).reduce((s, v) => s + Math.max(0, v - 1), 0);
+  return `<p>Предметы выпадают из монет, сердечек, подарков и заданий дня. За собранную коллекцию монеты над зданиями навсегда дают на 10% больше.</p>
+  ${COLL.map(s => `<div class="cset${F.cd[s.id] ? ' done' : ''}"><b>${s.n}${F.cd[s.id] ? ' ✓' : ''}</b><div class="citems">${s.it.map((x, q) => { const c = F.col[s.id + q] || 0; return `<span class="${c ? '' : 'no'}" title="${x[1]}">${c ? x[0] : '?'}${c > 1 ? `<i>${c}</i>` : ''}</span>`; }).join('')}</div></div>`).join('')}
+  <div class="up"><div><b>Обмен повторов</b><small>Повторов: ${dup}. 4 повтора = 1 💎</small></div><button class="btn${dup >= 4 ? ' pri' : ''}" id="colX">Обменять</button></div>`;
+}
+function collBind(el) {
+  const x = el.querySelector('#colX'); if (!x) return;
+  x.onclick = () => { const F = collF(); let need = 4; const keys = Object.keys(F.col).filter(k => F.col[k] > 1); const tot = keys.reduce((s, k) => s + F.col[k] - 1, 0); if (tot < 4) { toast('Нужно хотя бы 4 повтора'); return; } for (const k of keys) while (F.col[k] > 1 && need) { F.col[k]--; need--; } addGem(1); toast('Обмен: +1 💎', 'gold'); sfx(); renderFun(); save(); };
+}
+// подключение к окну «Мэр» и к сбору
+const renderFunC = renderFun;
+renderFun = function () {
+  if (funTab !== 'col') { renderFunC.apply(this, arguments); }
+  else { funTab = 'lv'; renderFunC.apply(this, arguments); funTab = 'col'; const body = collHTML(); [...funSheet.children].slice(2).forEach(e => e.remove()); funSheet.insertAdjacentHTML('beforeend', body); collBind(funSheet); }
+  const tabs = funSheet.querySelector('.itabs');
+  tabs.insertAdjacentHTML('beforeend', `<button data-t="col" class="${funTab === 'col' ? 'on' : ''}">Коллекции</button>`);
+  tabs.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x.dataset.t === funTab); x.onclick = () => { funTab = x.dataset.t; renderFun(); }; });
+};
+const bubTakeC = bubTake;
+bubTake = function (b, quiet) { const k = b.bub; const r = bubTakeC.apply(this, arguments); try { collDrop(k === 'x' ? .6 : k === 'h' ? .07 : k === 'c' ? .05 : .2, quiet ? null : b); } catch (e) { console.warn(e); } return r; };
+const bubValC = bubVal;
+bubVal = function (b) { const v = bubValC.apply(this, arguments); return b.bub === 'c' ? Math.round(v * (1 + .1 * (collF().cb || 0))) : v; };
+const taskDoneC = taskDone;
+taskDone = function (t) { const r = taskDoneC.apply(this, arguments); collDrop(.35); return r; };
+document.head.insertAdjacentHTML('beforeend', `<style>
+.card.lock{opacity:.55}.card.lock img{filter:grayscale(1)}
+.cset{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px}.cset.done{background:#f1fbf4;border-color:#9edbb4}
+.citems{display:flex;gap:6px}.citems span{position:relative;flex:1;aspect-ratio:1;max-width:46px;display:grid;place-items:center;font-size:22px;background:#f4f5f8;border-radius:10px}.citems span.no{color:#b8bcc6;font-size:16px;font-weight:800}
+.citems i{position:absolute;right:-3px;top:-4px;font:700 10px system-ui;font-style:normal;background:#2f55e4;color:#fff;border-radius:7px;padding:0 4px}
+#fun .itabs{flex-wrap:wrap}
+</style>`);
+[['Декор', 'Декор', 'Decor', 'Dekorace'], ['Клумба', 'Клумба', 'Flowerbed', 'Záhon'], ['Скамейки с фонарём', 'Лавки з ліхтарем', 'Benches with a lamp', 'Lavičky s lampou'], ['Фонтанчик', 'Фонтанчик', 'Small fountain', 'Fontánka'], ['Беседка', 'Альтанка', 'Gazebo', 'Altán'], ['Статуя', 'Статуя', 'Statue', 'Socha'], ['Арт-объект «Сердце»', 'Арт-об\'єкт «Серце»', 'Heart art piece', 'Umělecký objekt „Srdce"'], ['Городские часы', 'Міський годинник', 'City clock', 'Městské hodiny'], ['Аллея сакур', 'Алея сакур', 'Sakura alley', 'Sakurová alej'], ['Летняя сцена', 'Літня сцена', 'Summer stage', 'Letní pódium'], ['Маяк', 'Маяк', 'Lighthouse', 'Maják'], ['Карусель', 'Карусель', 'Carousel', 'Kolotoč'],
+ ['ур. мэра', 'рів. мера', 'mayor lv', 'úr. starosty'], ['Откроется на', 'Відкриється на', 'Unlocks at', 'Odemkne se na'], ['уровне мэра', 'рівні мера', 'mayor level', 'úrovni starosty'], ['Коллекции', 'Колекції', 'Collections', 'Sbírky'], ['Морские находки', 'Морські знахідки', 'Sea finds', 'Mořské nálezy'], ['Старый город', 'Старе місто', 'Old town', 'Staré město'], ['Природа острова', 'Природа острова', 'Island nature', 'Příroda ostrova'], ['Городская жизнь', 'Міське життя', 'City life', 'Městský život'],
+ ['Коллекция собрана!', 'Колекцію зібрано!', 'Collection complete!', 'Sbírka kompletní!'], ['Обмен повторов', 'Обмін повторів', 'Swap duplicates', 'Výměna duplikátů'], ['Обменять', 'Обміняти', 'Swap', 'Vyměnit'], ['Находка для коллекции', 'Знахідка для колекції', 'Collection find', 'Nález do sbírky'], ['Нужно хотя бы 4 повтора', 'Потрібно щонайменше 4 повтори', 'You need at least 4 duplicates', 'Potřebujete alespoň 4 duplikáty'],
+ ['Предметы выпадают из монет, сердечек, подарков и заданий дня. За собранную коллекцию монеты над зданиями навсегда дают на 10% больше.', 'Предмети випадають із монет, сердечок, подарунків і завдань дня. За зібрану колекцію монети над будівлями назавжди дають на 10% більше.', 'Items drop from coins, hearts, gifts and daily tasks. Each finished collection makes building coins give 10% more, forever.', 'Předměty padají z mincí, srdíček, dárků a denních úkolů. Každá dokončená sbírka zvýší mince nad budovami o 10 % natrvalo.'],
+ ['Повторов:', 'Повторів:', 'Duplicates:', 'Duplikátů:'], ['4 повтора = 1 💎', '4 повтори = 1 💎', '4 duplicates = 1 💎', '4 duplikáty = 1 💎'], ['Обмен: +1 💎', 'Обмін: +1 💎', 'Swap: +1 💎', 'Výměna: +1 💎']
+].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+const lvUpDeco = lvUp;
+lvUp = function (l) { const r = lvUpDeco.apply(this, arguments); const nw = Object.keys(DECO).filter(k => DECO[k].lvl === l).map(k => DECO[k].name); if (nw.length) setTimeout(() => toast(`Открыт новый декор: ${nw.join(', ')}. Вкладка «Декор»`, 'gold'), 1200); if (cat === 'deco') renderCards(); return r; };
+I18.set('Открыт новый декор:', ['Відкрито новий декор:', 'New decor unlocked:', 'Nová dekorace odemčena:']); I18.set('. Вкладка «Декор»', ['. Вкладка «Декор»', '. "Decor" tab', '. Karta „Dekorace"']);
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
