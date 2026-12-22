@@ -7488,6 +7488,88 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .conf{position:fixed;inset:0;z-index:25;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:cf linear forwards}
 @keyframes cf{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 </style>`);
+// ---------- причал и морские экспедиции
+T.pier = { cat: 'svc', tab: 'deco', name: 'Причал экспедиций', cost: 600, up: 2, s: 1, r: 2, unlock: 0, svc: 'park', lvl: 3, need: '', tour: 2, uniq: 1, bank: 1 };
+GH.pier = .45; FLOORS.pier = 0; ROOFA.pier = ROOFA.park; WALL.pier = WALL.park;
+const pierHull = () => { const g = new THREE.BoxGeometry(.13, .06, .32, 1, 1, 2); const p = g.attributes.position; for (let q = 0; q < p.count; q++) { const z = p.getZ(q); if (z > .1) p.setX(q, p.getX(q) * .15); if (p.getY(q) < 0) p.setX(q, p.getX(q) * .7); } g.computeVertexNormals(); return g; };
+B.pier = (k) => {
+  k.box(.96, .025, .96, MAT.sand, 0, 0, 0);
+  k.box(.3, .04, 1.0, DM.wood, .2, .04, .22); for (let q = 0; q < 9; q++) k.box(.3, .006, .01, DM.woodD, .2, .081, -.25 + q * .115);
+  for (const z of [-.2, .1, .4, .7]) for (const x of [.06, .34]) k.cyl(.018, .018, .14, DM.woodD, x, -.06, z, 6);
+  for (const z of [.3, .7]) k.cyl(.012, .016, .05, MAT.dark, .33, .08, z, 6);
+  k.add(pierHull(), MAT.white, -.08, .03, .55); k.box(.07, .05, .08, DM.blue, -.08, .06, .5); k.box(.12, .012, .2, DM.wood, -.08, .055, .55);
+  k.cyl(.005, .005, .24, MAT.dark, -.08, .06, .58, 5); k.add(new THREE.ConeGeometry(.045, .15, 3), MAT.white, -.08, .23, .6, 0, 0, 0, .3, 1, 1);
+  k.box(.26, .2, .26, MAT.white, -.25, .02, -.25); k.pyr(.21, .1, DM.blue, -.25, .22, -.25, 1.3, 1.3); k.box(.06, .1, .005, DM.woodD, -.2, .02, -.118); k.box(.06, .05, .005, MAT.glass, -.32, .1, -.118);
+  for (const [x, z] of [[-.4, .38], [-.42, .05]]) { k.cyl(.035, .035, .05, DM.red, x, .02, z, 8); k.cyl(.02, .02, .06, MAT.white, x, .06, z, 8); }
+  k.box(.1, .08, .1, DM.wood, .38, .02, -.4); k.box(.08, .06, .08, DM.woodD, .4, .1, -.4); dLamp(k, .06, -.08);
+};
+const ROUTES = [
+  { id: 'bay', n: 'Ближние бухты', d: 'Короткий выход вдоль берега', min: 3, m: 150, g: 0, rw: [250, 500], gem: [0, 1], it: .45 },
+  { id: 'reef', n: 'Коралловый риф', d: 'Красивые места и затонувшие лодки', min: 15, m: 600, g: 0, rw: [900, 1800], gem: [1, 2], it: .75 },
+  { id: 'isle', n: 'Затерянный остров', d: 'Дальний поход за настоящими сокровищами', min: 45, m: 1500, g: 2, rw: [3000, 6000], gem: [3, 6], it: 1.6 },
+];
+const expF = () => funF();
+const pierB = () => blds.find(b => b.type === 'pier' && b.born === -1 && !b.burnt);
+function expStart(r) {
+  const F = expF(); if (F.exp) return;
+  if (r.g && F.gem < r.g) { toast(`Не хватает кристаллов: нужно ${r.g} 💎`); return; }
+  ask(`Отправить экспедицию «${r.n}» за ${fmt(r.m)} ₰${r.g ? ' и ' + r.g + ' 💎' : ''}? Вернётся через ${r.min} мин реального времени.`, 'Отправить', () => {
+    if (!pay(r.m)) return; F.gem -= r.g; F.exp = { id: r.id, end: Date.now() + r.min * 60000 }; sailOut(); toast(`Экспедиция «${r.n}» вышла в море ⛵`, 'gold'); sfx(); hudFun(); renderInfo(); save();
+  });
+}
+function expReward() {
+  const F = expF(), e = F.exp; if (!e || Date.now() < e.end) return; const r = ROUTES.find(x => x.id === e.id) || ROUTES[0];
+  const m = Math.round((r.rw[0] + Math.random() * (r.rw[1] - r.rw[0])) * (1 + F.lv * .05)), g = r.gem[0] + Math.floor(Math.random() * (r.gem[1] - r.gem[0] + 1));
+  G.money += m; if (g) addGem(g); addXp(20 + r.min);
+  let p = r.it; while (p > 0) { collDrop(Math.min(1, p)); p -= 1; }
+  F.exp = null; F.expN = (F.expN || 0) + 1;
+  showPop(`<div class="fbig">⛵</div><h2>Экспедиция вернулась!</h2><p>«${r.n}»: команда привезла добычу.</p><div class="frew"><span>+${fmt(m)} ₰</span>${g ? `<span>+${g} 💎</span>` : ''}</div><button class="btn pri" data-x>Отлично</button>`);
+  beep('ach'); updStats(); save();
+}
+function expHTML() {
+  const F = expF(), e = F.exp;
+  if (e) { const r = ROUTES.find(x => x.id === e.id), left = Math.max(0, e.end - Date.now()), mn = Math.ceil(left / 60000), g = Math.max(1, Math.ceil(mn / 5));
+    return `<div class="reqbox"><b>⛵ Экспедиция «${r.n}» в море</b><span>${left ? `Вернётся через ${mn} мин` : 'Вернулась! Нажмите на кораблик над причалом'}</span>${left ? `<button class="btn pri" id="expNow">Вернуть сразу за ${g} 💎</button>` : `<button class="btn pri" id="expGet">Забрать добычу</button>`}</div>`; }
+  return `<p class="cap">Экспедиции</p><p>Отправьте катер в море. Он вернётся через реальное время с деньгами, кристаллами и находками для коллекций.</p><div class="ups">${ROUTES.map(r => `<div class="up"><div><b>${r.n} · ${r.min} мин</b><small>${r.d}. Добыча ${fmt(r.rw[0])}–${fmt(r.rw[1])} ₰${r.gem[1] ? `, до ${r.gem[1]} 💎` : ''}</small></div><button class="btn" data-exp="${r.id}">${fmt(r.m)} ₰${r.g ? ' + ' + r.g + ' 💎' : ''}</button></div>`).join('')}</div><small>Походов всего: ${F.expN || 0}</small>`;
+}
+const renderInfoSea = renderInfo;
+renderInfo = function () {
+  renderInfoSea.apply(this, arguments);
+  const b = infoB; if (!b || b.type !== 'pier' || b.born !== -1) return;
+  const el = $('#info'); el.querySelector('.itabs')?.insertAdjacentHTML('beforebegin', `<div id="expBox" data-s="${(() => { const F = expF(); return F.exp ? (Date.now() >= F.exp.end ? 'r' : 'a' + Math.ceil((F.exp.end - Date.now()) / 60000)) : 'n'; })()}">${expHTML()}</div>`);
+  el.querySelectorAll('[data-exp]').forEach(x => x.onclick = () => expStart(ROUTES.find(r => r.id === x.dataset.exp)));
+  const now = el.querySelector('#expNow'); if (now) now.onclick = () => { const F = expF(), mn = Math.ceil(Math.max(0, F.exp.end - Date.now()) / 60000), g = Math.max(1, Math.ceil(mn / 5)); if (F.gem < g) { toast(`Не хватает кристаллов: нужно ${g} 💎`); return; } F.gem -= g; F.exp.end = Date.now(); hudFun(); renderInfo(); };
+  const gt = el.querySelector('#expGet'); if (gt) gt.onclick = () => { const p = pierB(); if (p?.bub === 'e') bubDrop(p); expReward(); renderInfo(); };
+};
+// кораблик над причалом, когда экспедиция вернулась
+const bubTakeSea = bubTake;
+bubTake = function (b, quiet) { if (b.bub === 'e') { if (quiet) return 0; bubDrop(b); expReward(); return 0; } return bubTakeSea.apply(this, arguments); };
+let expT = 0;
+// катер, уходящий в море
+let sail = null;
+function sailOut() {
+  const p = pierB(); if (!p) return;
+  const hull = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(.3, .06, .1), MAT.white), cab = new THREE.Mesh(new THREE.BoxGeometry(.08, .06, .07), DM.blue), sl = new THREE.Mesh(new THREE.ConeGeometry(.05, .16, 3), MAT.white);
+  body.position.y = .03; cab.position.set(-.04, .08, 0); sl.position.set(.02, .2, 0); sl.scale.set(.4, 1, 1); hull.add(body, cab, sl); hull.position.set(wx(p.i), .02, wx(p.j)); scene.add(hull);
+  let dir = null, best = 0; for (const [a, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let n = 0; for (let s = 1; s < 12; s++) { const c = cell(p.i + a * s, p.j + q * s); if (!c || c.sea) n++; } if (n > best) { best = n; dir = [a, q]; } }
+  dir = dir || [1, 0]; hull.rotation.y = Math.atan2(-dir[1], dir[0]);
+  sail = { m: hull, d: dir, t: 0 };
+}
+const renderFrameSea = renderFrame;
+renderFrame = function (dt, now) {
+  try {
+    if (sail) { sail.t += dt; const s = Math.min(1, sail.t / 9); sail.m.position.x += sail.d[0] * dt * .6; sail.m.position.z += sail.d[1] * dt * .6; sail.m.position.y = .02 + Math.sin(sail.t * 3) * .01; sail.m.scale.setScalar(1 - s * .6); if (s >= 1) { scene.remove(sail.m); sail.m.traverse(o => o.geometry?.dispose()); sail = null; } }
+    if (now - expT > 2000) { expT = now; const F = funF(); if (F.exp && Date.now() >= F.exp.end) { const p = pierB(); if (p && p.bub !== 'e') { if (p.bub) bubDrop(p); bubAdd(p, 'e'); if (p.bubEl) { p.bubEl.innerHTML = '<span>⛵</span>'; p.bubEl.className = 'bub x e'; } toast('Экспедиция вернулась! Нажмите на кораблик над причалом ⛵', 'gold'); } } if (infoB?.type === 'pier' && $('#expBox')) { const st = F.exp ? (Date.now() >= F.exp.end ? 'r' : 'a' + Math.ceil((F.exp.end - Date.now()) / 60000)) : 'n'; if ($('#expBox').dataset.s !== st) { if ($('#expBox').dataset.s) renderInfo(); else $('#expBox').dataset.s = st; } } }
+  } catch (e) { console.warn(e); }
+  return renderFrameSea.apply(this, arguments);
+};
+DECO.pier = { name: T.pier.name, lvl: 3 };
+[['Причал экспедиций', 'Причал експедицій', 'Expedition pier', 'Přístaviště výprav'], ['Ближние бухты', 'Ближні бухти', 'Nearby coves', 'Blízké zátoky'], ['Коралловый риф', 'Кораловий риф', 'Coral reef', 'Korálový útes'], ['Затерянный остров', 'Загублений острів', 'Lost island', 'Ztracený ostrov'],
+ ['Короткий выход вдоль берега', 'Короткий вихід уздовж берега', 'A short trip along the shore', 'Krátká plavba podél břehu'], ['Красивые места и затонувшие лодки', 'Гарні місця й затонулі човни', 'Beautiful spots and sunken boats', 'Krásná místa a potopené lodě'], ['Дальний поход за настоящими сокровищами', 'Далекий похід по справжні скарби', 'A long voyage for real treasure', 'Dlouhá plavba za skutečným pokladem'],
+ ['Экспедиции', 'Експедиції', 'Expeditions', 'Výpravy'], ['Отправьте катер в море. Он вернётся через реальное время с деньгами, кристаллами и находками для коллекций.', 'Відправте катер у море. Він повернеться через реальний час із грошима, кристалами й знахідками для колекцій.', 'Send a boat out to sea. It returns after real time with money, crystals and collection finds.', 'Pošlete člun na moře. Po skutečném čase se vrátí s penězi, krystaly a nálezy do sbírek.'],
+ ['Экспедиция вернулась!', 'Експедиція повернулася!', 'The expedition is back!', 'Výprava se vrátila!'], ['Забрать добычу', 'Забрати здобич', 'Collect the loot', 'Vyzvednout kořist'], ['Отправить', 'Відправити', 'Send', 'Poslat'], ['Походов всего:', 'Походів усього:', 'Voyages in total:', 'Celkem výprav:'], ['Вернулась! Нажмите на кораблик над причалом', 'Повернулася! Натисніть на кораблик над причалом', 'Back! Tap the boat above the pier', 'Vrátila se! Klepněte na lodičku nad přístavištěm'],
+ ['Экспедиция вернулась! Нажмите на кораблик над причалом ⛵', 'Експедиція повернулася! Натисніть на кораблик над причалом ⛵', 'The expedition is back! Tap the boat above the pier ⛵', 'Výprava se vrátila! Klepněte na lodičku nad přístavištěm ⛵'], ['Вернётся через', 'Повернеться через', 'Returns in', 'Vrátí se za'], ['мин', 'хв', 'min', 'min'], ['Вернуть сразу за', 'Повернути одразу за', 'Bring back now for', 'Vrátit hned za'], ['Добыча', 'Здобич', 'Loot', 'Kořist']
+].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
