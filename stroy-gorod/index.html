@@ -7010,6 +7010,283 @@ function batUpdate() {
     return g;
   };
 }
+// ---------- интерес: уровень мэра, монеты над зданиями, награды дня, задания дня, кристаллы
+const FUN0 = () => ({ xp: 0, lv: 1, gem: 5, tk: null, st: {}, bst: {}, gift: 0, tot: { c: 0, m: 0 } });
+G.fun = G.fun || FUN0();
+const funF = () => (G.fun = G.fun || FUN0());
+const xpNeed = l => Math.round(60 * Math.pow(l, 1.55));
+const LVREW = l => ({ m: Math.round(400 * l + 150 * l * l / 4), g: 2 + (l % 5 === 0 ? 8 : 0) + (l % 10 === 0 ? 10 : 0) });
+const DAYREW = [{ m: 500 }, { m: 800, g: 1 }, { m: 1500 }, { m: 1000, g: 3 }, { m: 2500 }, { m: 1500, g: 5 }, { m: 5000, g: 10 }];
+const BOOST = {
+  rush: { n: 'Золотая лихорадка', d: 'Монеты над зданиями появляются вдвое чаще и дают вдвое больше. 1 игровой день', g: 8, h: 24, ic: '💰' },
+  fest: { n: 'Городской праздник', d: 'Довольство +8% на 2 игровых дня, жители чаще дарят опыт', g: 6, h: 48, ic: '🎉' },
+  build: { n: 'Экспресс-стройка', d: 'Все стройки идут в 3 раза быстрее. 1 игровой день', g: 7, h: 24, ic: '🏗️' },
+  xp: { n: 'Двойной опыт', d: 'Весь опыт мэра ×2. 1 игровой день', g: 5, h: 24, ic: '⭐' },
+};
+const TASKS = [
+  { k: 'coin', n: 'Собрать монеты над зданиями', a: [8, 12, 16] },
+  { k: 'build', n: 'Построить здания', a: [2, 3, 4] },
+  { k: 'upg', n: 'Сделать улучшения зданий', a: [2, 3, 4] },
+  { k: 'road', n: 'Проложить клеток дороги', a: [8, 14, 20] },
+  { k: 'fix', n: 'Залатать ямы', a: [1, 2, 3] },
+  { k: 'heart', n: 'Собрать сердечки у жилых домов', a: [4, 6, 9] },
+  { k: 'earn', n: 'Собрать ₰ монетами', a: [600, 1200, 2500] },
+  { k: 'pop', n: 'Привлечь новых жителей', a: [30, 80, 150] },
+];
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const boostOn = k => (funF().bst[k] || 0) > G.day * 24 + G.hour;
+function addXp(v, at) {
+  const F = funF(); if (G.sandbox) return;
+  v = Math.max(1, Math.round(v * (boostOn('xp') ? 2 : 1))); F.xp += v;
+  while (F.xp >= xpNeed(F.lv)) { F.xp -= xpNeed(F.lv); F.lv++; lvUp(F.lv); }
+  hudFun();
+}
+function addGem(n) { funF().gem += n; hudFun(); }
+function lvUp(l) {
+  const r = LVREW(l); G.money += r.m; addGem(r.g);
+  beep('ach'); burst(controls.target.x, 5, controls.target.z);
+  showPop(`<div class="fbig">🏅</div><h2>Уровень мэра ${l}!</h2><p>Город растёт, и область это замечает.</p><div class="frew"><span>+${fmt(r.m)} ₰</span><span>+${r.g} 💎</span></div><button class="btn pri" data-x>Отлично</button>`);
+  news(`Мэр получил уровень ${l}`);
+}
+// ---- всплывающее окно
+function showPop(html, bind) {
+  let p = $('#funPop'); if (!p) { p = document.createElement('div'); p.id = 'funPop'; document.body.append(p); }
+  p.innerHTML = `<div class="fpc">${html}</div>`; p.hidden = false;
+  p.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { p.hidden = true; sfx(); });
+  p.onclick = e => { if (e.target === p) p.hidden = true; };
+  if (bind) bind(p);
+}
+// ---- монеты и сердечки над зданиями
+const bubL = document.createElement('div'); bubL.id = 'bubs'; document.body.append(bubL);
+const bubs = new Set(); const _bv = new THREE.Vector3();
+function bubVal(b) {
+  const t = T[b.type];
+  if (b.bub === 'c') return Math.round((10 + (t.jobs || 6) * .9 + t.cost * .012) * (dk().inc || 1) * (boostOn('rush') ? 2 : 1) * (1 + level(b) * .03));
+  if (b.bub === 'h') return Math.round(4 + (t.pop || 8) * .05);
+  if (b.bub === 'g') return 1;
+  return 0;
+}
+function bubAdd(b, k) {
+  if (b.bub || b.born !== -1 || b.burnt) return;
+  b.bub = k; const el = document.createElement('button'); el.className = 'bub ' + k;
+  el.innerHTML = k === 'c' ? '<span>₰</span>' : k === 'h' ? '<span>♥</span>' : k === 'g' ? '<span>💎</span>' : '<span>🎁</span>';
+  el.setAttribute('aria-label', k === 'c' ? 'Собрать монеты' : k === 'h' ? 'Собрать сердечко' : k === 'g' ? 'Собрать кристалл' : 'Открыть подарок');
+  el.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); bubTake(b); };
+  b.bubEl = el; bubL.append(el); bubs.add(b); if (k === 'x') b.bubT = performance.now() + 90000;
+  bubAll();
+}
+function bubDrop(b) { if (b.bubEl) b.bubEl.remove(); b.bubEl = null; b.bub = null; bubs.delete(b); bubAll(); }
+function bubTake(b, quiet) {
+  const k = b.bub; if (!k) return 0; const v = bubVal(b); const F = funF();
+  if (k === 'c') { if (!G.sandbox) G.money += v; F.tot.c++; F.tot.m += v; addXp(1 + v / 25); taskAdd('coin', 1); taskAdd('earn', v); if (!quiet) { floatAt(b, '+' + fmt(v) + ' ₰', '#ffd34d'); beep('coin'); } }
+  else if (k === 'h') { addXp(v); taskAdd('heart', 1); if (!quiet) { floatAt(b, '+' + v + ' опыта', '#ff7ab0'); beep('coin'); } }
+  else if (k === 'g') { addGem(1); addXp(5); if (!quiet) { floatAt(b, '+1 💎', '#7fd8ff'); beep('ach'); } }
+  else if (k === 'x') { giftOpen(b); }
+  if (b.bubEl && !quiet) { const el = b.bubEl; el.classList.add('pop'); b.bubEl = null; setTimeout(() => el.remove(), 260); }
+  bubDrop(b); updStats(); return k === 'c' ? v : 0;
+}
+function bubAll() {
+  let a = $('#bubAll'); const n = [...bubs].filter(b => b.bub === 'c' || b.bub === 'h').length;
+  if (!a) { a = document.createElement('button'); a.id = 'bubAll'; a.onclick = () => { let s = 0, c = 0; for (const b of [...bubs]) if (b.bub === 'c' || b.bub === 'h') { s += bubTake(b, true); c++; } beep('coin'); toast(`Собрано ${c}: +${fmt(s)} ₰`, ''); save(); }; document.body.append(a); }
+  a.hidden = n < 4; a.style.bottom = (($('#bar')?.offsetHeight || 180) + 10) + 'px'; a.textContent = `Собрать всё · ${n}`;
+}
+function bubSpawn() {
+  if (G.sandbox || !blds.length) return;
+  const rush = boostOn('rush') ? 2 : 1, fest = boostOn('fest') ? 2 : 1;
+  for (const b of blds) {
+    if (b.bub || b.born !== -1 || b.burnt || bubs.size > 45) continue;
+    const t = T[b.type];
+    if (t.jobs && b.el !== 0 && Math.random() < .07 * rush) bubAdd(b, Math.random() < .015 ? 'g' : 'c');
+    else if (t.pop && b.pop > 2 && Math.random() < .04 * fest) bubAdd(b, Math.random() < .01 ? 'g' : 'h');
+    else if (t.tour && Math.random() < .06 * rush) bubAdd(b, 'c');
+  }
+}
+function bubFrame(now) {
+  if (!bubs.size) return;
+  const hide = document.body.classList.contains('photo') || document.body.classList.contains('front') || !!ride;
+  bubL.style.display = hide ? 'none' : ''; if (hide) return;
+  const w = innerWidth, h = innerHeight;
+  for (const b of bubs) {
+    if (!blds.includes(b)) { bubDrop(b); continue; }
+    if (b.bub === 'x' && now > b.bubT) { bubDrop(b); continue; }
+    const s = T[b.type].s; _bv.set(wx(b.i) + (s - 1) / 2, (GH[b.type] || 1) * (b.obj?.scale.y || 1) + .9, wx(b.j) + (s - 1) / 2).project(camera);
+    const el = b.bubEl; if (!el) continue;
+    if (_bv.z > 1 || Math.abs(_bv.x) > 1.1 || Math.abs(_bv.y) > 1.1) { el.style.visibility = 'hidden'; continue; }
+    el.style.visibility = ''; el.style.transform = `translate3d(${((_bv.x + 1) / 2 * w).toFixed(1)}px,${((1 - _bv.y) / 2 * h + Math.sin(now / 400 + b.id) * 3).toFixed(1)}px,0) translate(-50%,-100%)`;
+  }
+}
+// ---- подарок (появляется сам, держится полторы минуты)
+function giftTry() {
+  const F = funF(); if (G.sandbox || document.body.classList.contains('front')) return;
+  const nowR = Date.now(); if (nowR < (F.gift || 0)) return;
+  F.gift = nowR + (150 + Math.random() * 150) * 1000;
+  const c = blds.filter(b => b.born === -1 && !b.bub && !b.burnt); if (!c.length) return;
+  const b = c[Math.floor(Math.random() * c.length)]; bubAdd(b, 'x');
+  toast('Над городом появился подарок 🎁 Найдите его!', '');
+}
+function giftOpen(b) {
+  const F = funF(), r = Math.random(), lv = F.lv; let txt;
+  if (r < .45) { const m = Math.round((300 + Math.random() * 500) * (1 + lv * .15)); G.money += m; txt = `+${fmt(m)} ₰`; }
+  else if (r < .8) { const g = 1 + Math.floor(Math.random() * 3); addGem(g); txt = `+${g} 💎`; }
+  else { const ks = Object.keys(BOOST), k = ks[Math.floor(Math.random() * ks.length)]; boostStart(k); txt = `${BOOST[k].ic} ${BOOST[k].n}`; }
+  addXp(15); floatAt(b, txt, '#ffd34d'); beep('ach'); burst(wx(b.i), 2, wx(b.j));
+  toast('Подарок: ' + txt, 'gold');
+}
+// ---- бусты
+function boostStart(k) { const F = funF(), t0 = Math.max(G.day * 24 + G.hour, F.bst[k] || 0); F.bst[k] = t0 + BOOST[k].h; if (k === 'fest') tmpAdd('hap', 8, 2); hudFun(); }
+function boostBuy(k) {
+  const B = BOOST[k], F = funF();
+  if (F.gem < B.g) { toast(`Не хватает кристаллов: нужно ${B.g} 💎`); return; }
+  ask(`Включить «${B.n}» за ${B.g} 💎?`, 'Включить', () => { F.gem -= B.g; boostStart(k); toast(`${B.ic} ${B.n} включён`, 'gold'); sfx(); renderFun(); save(); });
+}
+// ---- задания дня
+function rndS(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+function tasksFor() {
+  const F = funF(), d = today();
+  if (F.tk && F.tk.d === d) return F.tk;
+  const r = rndS(d + (G.isl?.seed || NS)), pool = TASKS.slice(), list = [];
+  while (list.length < 3) { const t = pool.splice(Math.floor(r() * pool.length), 1)[0]; const tier = Math.min(2, Math.floor(r() * 3)); list.push({ k: t.k, g: t.a[tier], n: 0, tier, done: 0, p0: Math.round(G.pop || 0) }); }
+  F.tk = { d, list, all: 0 }; return F.tk;
+}
+function taskAdd(k, v) {
+  const tk = tasksFor(); let ch = false;
+  for (const t of tk.list) if (t.k === k && !t.done) { t.n = Math.min(t.g, t.n + v); ch = true; if (t.n >= t.g) taskDone(t); }
+  if (ch && !$('#fun').hidden) renderFun();
+}
+function taskDone(t) {
+  const F = funF(); t.done = 1; const m = Math.round((300 + t.tier * 300) * (1 + F.lv * .1)), g = 1 + t.tier;
+  G.money += m; addGem(g); addXp(20 + t.tier * 15);
+  toast(`Задание дня выполнено! +${fmt(m)} ₰, +${g} 💎`, 'gold'); beep('ach');
+  const tk = tasksFor(); if (!tk.all && tk.list.every(x => x.done)) { tk.all = 1; addGem(3); G.money += 1000; setTimeout(() => toast('Все задания дня выполнены! Бонус +1 000 ₰ и +3 💎', 'gold'), 1400); }
+  hudFun();
+}
+function taskName(t) { const d = TASKS.find(x => x.k === t.k); return d.n; }
+// ---- награда за вход
+const DKEY = 'stroy-gorod-daily';
+function dayState() { let s = null; try { s = JSON.parse(localStorage.getItem(DKEY)); } catch (e) {} return s || { last: '', streak: 0 }; }
+function dailyCheck() {
+  if (G.sandbox || document.body.classList.contains('front') || ($('#funPop') && !$('#funPop').hidden) || !$('#ask').hidden || !$('#isle').hidden || !$('#start').hidden) return;
+  const s = dayState(), d = today(); if (s.last === d) return;
+  const y = new Date(); y.setDate(y.getDate() - 1); const yd = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  const streak = s.last === yd ? s.streak % 7 + 1 : 1, k = 1 + funF().lv * .1;
+  const cells = DAYREW.map((r, n) => `<div class="dcell${n + 1 < streak ? ' got' : n + 1 === streak ? ' now' : ''}"><small>День ${n + 1}</small><b>${r.g ? r.g + ' 💎' : ''}${r.g && r.m ? '<br>' : ''}${r.m ? fmt(Math.round(r.m * k)) + ' ₰' : ''}</b></div>`).join('');
+  showPop(`<div class="fbig">🎁</div><h2>Награда за вход</h2><p>Заходите каждый день: на седьмой день будет большой приз. Пропустите день, и счёт начнётся заново.</p><div class="dgrid">${cells}</div><button class="btn pri" id="dClaim">Забрать</button>`, p => {
+    p.querySelector('#dClaim').onclick = () => {
+      const r = DAYREW[streak - 1]; if (r.m) G.money += Math.round(r.m * k); if (r.g) addGem(r.g); addXp(10 * streak);
+      try { localStorage.setItem(DKEY, JSON.stringify({ last: d, streak })); } catch (e) {}
+      p.hidden = true; beep('ach'); toast(`Награда дня ${streak}: ${r.m ? '+' + fmt(Math.round(r.m * k)) + ' ₰ ' : ''}${r.g ? '+' + r.g + ' 💎' : ''}`, 'gold'); updStats(); save();
+    };
+  });
+}
+// ---- окно «Мэр»
+let funTab = 'lv';
+const funSheet = document.createElement('div'); funSheet.id = 'fun'; funSheet.className = 'sheet'; funSheet.hidden = true; document.body.append(funSheet);
+function renderFun() {
+  const F = funF(), tk = tasksFor(), need = xpNeed(F.lv), rw = LVREW(F.lv + 1), nowH = G.day * 24 + G.hour;
+  let body = '';
+  if (funTab === 'lv') body = `<div class="flv"><div class="fbadge">${F.lv}</div><div><b>Уровень мэра ${F.lv}</b><div class="xpbar"><i style="width:${Math.min(100, F.xp / need * 100).toFixed(1)}%"></i></div><small>${fmt(F.xp)} / ${fmt(need)} опыта</small></div></div>
+    <p class="cap">Следующий уровень</p><div class="frew"><span>+${fmt(rw.m)} ₰</span><span>+${rw.g} 💎</span></div>
+    <p class="cap">Как получать опыт</p><ul><li>Собирайте монеты ₰ над работающими зданиями и сердечки ♥ над домами</li><li>Стройте и улучшайте здания</li><li>Выполняйте задания дня и кампании</li><li>Ищите подарки 🎁 над городом</li></ul>
+    <p class="cap">Статистика</p><p>Монет собрано: ${fmt(F.tot.c)} раз, на ${fmt(F.tot.m)} ₰. Кристаллов сейчас: ${F.gem} 💎</p>`;
+  if (funTab === 'tk') body = `<p>Каждый день новые три задания. За все три сразу бонус +1 000 ₰ и +3 💎.</p><div class="ups">${tk.list.map(t => `<div class="up${t.done ? ' got' : ''}"><div><b>${taskName(t)}</b><div class="xpbar"><i style="width:${(t.n / t.g * 100).toFixed(0)}%"></i></div><small>${fmt(t.n)} / ${fmt(t.g)} · награда ${1 + t.tier} 💎</small></div>${t.done ? '<span class="ok">Готово</span>' : ''}</div>`).join('')}</div>`;
+  if (funTab === 'bst') body = `<p>Кристаллы 💎 дают за уровни, задания дня, награды за вход и подарки. Их можно потратить на ускорения.</p><div class="ups">${Object.entries(BOOST).map(([k, B]) => { const on = boostOn(k); return `<div class="up${on ? ' got' : ''}"><div><b>${B.ic} ${B.n}</b><small>${B.d}${on ? ` · ещё ${Math.ceil(F.bst[k] - nowH)} ч` : ''}</small></div><button class="btn${F.gem >= B.g ? ' pri' : ''}" data-b="${k}">${B.g} 💎</button></div>`; }).join('')}</div>`;
+  funSheet.innerHTML = `<div class="ihead"><h2>Мэр</h2><button class="btn" id="funClose" aria-label="Закрыть">✕</button></div>
+    <div class="seg itabs"><button data-t="lv" class="${funTab === 'lv' ? 'on' : ''}">Уровень</button><button data-t="tk" class="${funTab === 'tk' ? 'on' : ''}">Задания дня ${tk.list.filter(t => t.done).length}/3</button><button data-t="bst" class="${funTab === 'bst' ? 'on' : ''}">Ускорения</button></div>${body}`;
+  funSheet.querySelectorAll('.itabs button').forEach(x => x.onclick = () => { funTab = x.dataset.t; renderFun(); });
+  funSheet.querySelectorAll('[data-b]').forEach(x => x.onclick = () => boostBuy(x.dataset.b));
+  $('#funClose').onclick = () => { funSheet.hidden = true; };
+}
+// ---- значок в верхней панели
+$('#money').parentElement.insertAdjacentHTML('afterend', `<button class="stat" id="lvB" aria-label="Мэр: уровень и задания"><b><span id="lvN">1</span> <em>ур.</em> · <span id="gemN">0</span> 💎</b><span class="xpbar"><i id="lvX"></i></span></button>`);
+$('#lvB').onclick = () => { const v = funSheet.hidden; [...document.querySelectorAll('.sheet')].forEach(s => s.hidden = true); hideInfo(); funSheet.hidden = !v; if (v) renderFun(); sfx(); };
+function hudFun() {
+  const F = funF(); const n = $('#lvN'); if (!n) return;
+  n.textContent = F.lv; $('#gemN').textContent = F.gem; $('#lvX').style.width = Math.min(100, F.xp / xpNeed(F.lv) * 100).toFixed(1) + '%';
+  const bs = Object.keys(BOOST).filter(boostOn).map(k => BOOST[k].ic).join(''); $('#lvB').dataset.b = bs;
+}
+// ---- кристаллы в карточке стройки
+const renderInfoFun = renderInfo;
+renderInfo = function () {
+  renderInfoFun.apply(this, arguments);
+  const b = infoB; if (!b || b.born === -1 || G.sandbox) return;
+  const left = Math.max(1, Math.ceil(buildTime(b) * (1 - (b.prog || 0)))), g = Math.max(1, Math.ceil(left / 3));
+  const p = [...$('#info').querySelectorAll('p')].find(x => /Идёт стройка/.test(x.textContent)); if (!p) return;
+  p.insertAdjacentHTML('afterend', `<button class="btn pri" id="gemBuild">Достроить сразу за ${g} 💎</button>`);
+  $('#gemBuild').onclick = () => { const F = funF(); if (F.gem < g) { toast(`Не хватает кристаллов: нужно ${g} 💎`); return; } ask(`Достроить «${T[b.type].name}» сразу за ${g} 💎?`, 'Достроить', () => { F.gem -= g; b.prog = .999; hudFun(); sfx(); save(); }); };
+};
+// ---- обёртки событий игры
+const endConstructionFun = endConstruction;
+endConstruction = function (b, fx) { const r = endConstructionFun.apply(this, arguments); if (fx && !G.sandbox) { addXp(Math.max(5, T[b.type].cost / 25)); taskAdd('build', 1); } return r; };
+const doUpgFun = doUpg;
+doUpg = function (b, n, u, c) { const m = G.money; const r = doUpgFun.apply(this, arguments); if (G.money < m || G.sandbox) { addXp(Math.max(3, c / 40)); taskAdd('upg', 1); } return r; };
+const doRoadFun = doRoad;
+doRoad = function (path) { const m = G.money; const r = doRoadFun.apply(this, arguments); if (G.money < m) { taskAdd('road', path.length); addXp(path.length * .5); } return r; };
+const doFixFun = doFix;
+doFix = function (i, j) { const c = cell(i, j), ph = c?.ph || 0; const r = doFixFun.apply(this, arguments); if (ph && c.ph === 0) { taskAdd('fix', 1); addXp(3); } return r; };
+const checkGoalsFun = checkGoals;
+checkGoals = function () { const q = G.quest ?? 0, a = Object.keys(G.ach || {}).length; const r = checkGoalsFun.apply(this, arguments); if ((G.quest ?? 0) > q) { addXp(60); addGem(2); } if (Object.keys(G.ach || {}).length > a) addXp(30); return r; };
+const simHourFun = simHour;
+simHour = function (quiet) { const r = simHourFun.apply(this, arguments); if (!quiet) try { bubSpawn(); const tk = tasksFor(); for (const t of tk.list) if (t.k === 'pop' && !t.done) { t.n = clamp(Math.round(G.pop) - t.p0, 0, t.g); if (t.n >= t.g) taskDone(t); } } catch (e) { console.warn(e); } return r; };
+const renderFrameFun = renderFrame;
+let funT = 0;
+renderFrame = function (dt, now) {
+  try {
+    bubFrame(now);
+    if (boostOn('build') && G.speed) for (const b of blds) if (b.born !== -1) b.prog = Math.min(.999, (b.prog || 0) + dt * G.speed / 2.5 / buildTime(b) * 2);
+    if (now - funT > 2000) { funT = now; giftTry(); dailyCheck(); }
+  } catch (e) { console.warn(e); }
+  return renderFrameFun.apply(this, arguments);
+};
+const serializeFun = serialize;
+serialize = function () { const o = serializeFun.apply(this, arguments); o.fun = funF(); return o; };
+const loadDataFun = loadData;
+loadData = function (d) { for (const b of [...bubs]) bubDrop(b); const r = loadDataFun.apply(this, arguments); G.fun = (d && d.fun) ? Object.assign(FUN0(), d.fun) : FUN0(); hudFun(); return r; };
+const newGameFun = newGame;
+newGame = function () { for (const b of [...bubs]) bubDrop(b); const r = newGameFun.apply(this, arguments); G.fun = FUN0(); hudFun(); return r; };
+hudFun();
+// ---- стили
+document.head.insertAdjacentHTML('beforeend', `<style>
+#lvB{pointer-events:auto;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;gap:3px;position:relative}
+#lvB b{font-size:15px}#lvB em{font-style:normal;font-weight:600;font-size:12px;color:var(--mut)}
+#lvB[data-b]:not([data-b=""])::after{content:attr(data-b);position:absolute;right:-4px;top:-6px;font-size:12px;background:#fff;border-radius:8px;padding:0 3px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.xpbar{display:block;height:5px;border-radius:3px;background:#e6e8ee;overflow:hidden;margin:3px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb400,#ffd34d);border-radius:3px;transition:width .3s}
+#bubs{position:fixed;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
+.bub{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 17px/1 system-ui,sans-serif;color:#5a3b00;background:radial-gradient(circle at 35% 30%,#fff6c4,#ffcf33 55%,#e09a00);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 -2px 0 rgba(0,0,0,.15);cursor:pointer;touch-action:manipulation}
+.bub::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#e09a00;border-bottom:0}
+.bub.h{color:#fff;background:radial-gradient(circle at 35% 30%,#ffd1e4,#ff5c9a 60%,#d6336f)}.bub.h::after{border-top-color:#d6336f}
+.bub.g{background:radial-gradient(circle at 35% 30%,#e8fbff,#5ccfff 60%,#1d8fd6)}.bub.g::after{border-top-color:#1d8fd6}
+.bub.x{width:44px;height:44px;font-size:24px;background:radial-gradient(circle at 35% 30%,#fff,#ff8a5c 60%,#e0452b);animation:gift 1s ease-in-out infinite alternate}.bub.x::after{border-top-color:#e0452b}
+@keyframes gift{to{filter:brightness(1.25)}}
+.bub.pop{animation:bpop .25s ease-out forwards;pointer-events:none}@keyframes bpop{to{opacity:0;scale:1.8}}
+#bubAll{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(var(--barH,190px) + 12px);border:0;border-radius:20px;padding:8px 16px;font:700 14px system-ui,sans-serif;background:#ffd34d;color:#3a2a00;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+#bubAll[hidden]{display:none}
+#funPop{position:fixed;inset:0;z-index:20;background:rgba(5,8,16,.55);display:grid;place-items:center;padding:16px}#funPop[hidden]{display:none}
+.fpc{background:var(--pan);border-radius:20px;padding:20px;width:min(360px,100%);display:grid;gap:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:tin .3s ease-out}
+.fpc h2{margin:0;font-size:22px}.fpc p{margin:0;color:var(--mut);font-size:14px}.fbig{font-size:46px;line-height:1}
+.frew{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.frew span{background:#fff4cc;border-radius:10px;padding:6px 12px;font-weight:800}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dcell{border:2px solid var(--line);border-radius:12px;padding:6px 2px;display:grid;gap:2px;font-size:12px}.dcell b{font-size:12px}
+.dcell.got{opacity:.45}.dcell.now{border-color:#ffb400;background:#fff6d6}.dcell:last-child{grid-column:span 2;background:#f1f6ff}
+.flv{display:flex;gap:12px;align-items:center}.flv>div:last-child{flex:1}.fbadge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:900 24px system-ui;color:#5a3b00;background:radial-gradient(circle at 35% 30%,#fff6c4,#ffcf33 55%,#e09a00);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+</style>`);
+// ---- переводы
+[['Уровень мэра', 'Рівень мера', 'Mayor level', 'Úroveň starosty'], ['ур.', 'рів.', 'lv', 'úr.'], ['Мэр', 'Мер', 'Mayor', 'Starosta'], ['Уровень', 'Рівень', 'Level', 'Úroveň'], ['Задания дня', 'Завдання дня', 'Daily tasks', 'Denní úkoly'], ['Ускорения', 'Прискорення', 'Boosts', 'Zrychlení'],
+ ['Следующий уровень', 'Наступний рівень', 'Next level', 'Další úroveň'], ['Как получать опыт', 'Як отримувати досвід', 'How to earn XP', 'Jak získat zkušenosti'], ['Статистика', 'Статистика', 'Statistics', 'Statistika'],
+ ['Собирайте монеты ₰ над работающими зданиями и сердечки ♥ над домами', 'Збирайте монети ₰ над робочими будівлями й сердечка ♥ над будинками', 'Collect ₰ coins above working buildings and ♥ hearts above homes', 'Sbírejte mince ₰ nad pracovišti a srdíčka ♥ nad domy'],
+ ['Стройте и улучшайте здания', 'Будуйте й покращуйте будівлі', 'Build and upgrade buildings', 'Stavte a vylepšujte budovy'], ['Выполняйте задания дня и кампании', 'Виконуйте завдання дня й кампанії', 'Complete daily and campaign tasks', 'Plňte denní úkoly a kampaň'], ['Ищите подарки 🎁 над городом', 'Шукайте подарунки 🎁 над містом', 'Look for 🎁 gifts over the city', 'Hledejte dárky 🎁 nad městem'],
+ ['Каждый день новые три задания. За все три сразу бонус +1 000 ₰ и +3 💎.', 'Щодня три нові завдання. За всі три одразу бонус +1 000 ₰ і +3 💎.', 'Three new tasks every day. Finish all three for a bonus of +1 000 ₰ and +3 💎.', 'Každý den tři nové úkoly. Za všechny tři bonus +1 000 ₰ a +3 💎.'],
+ ['Кристаллы 💎 дают за уровни, задания дня, награды за вход и подарки. Их можно потратить на ускорения.', 'Кристали 💎 дають за рівні, завдання дня, нагороди за вхід і подарунки. Їх можна витратити на прискорення.', 'You get 💎 crystals for levels, daily tasks, login rewards and gifts. Spend them on boosts.', 'Krystaly 💎 získáte za úrovně, denní úkoly, odměny za přihlášení a dárky. Utratíte je za zrychlení.'],
+ ['Собрать монеты над зданиями', 'Зібрати монети над будівлями', 'Collect coins above buildings', 'Sebrat mince nad budovami'], ['Построить здания', 'Побудувати будівлі', 'Build buildings', 'Postavit budovy'], ['Сделать улучшения зданий', 'Зробити покращення будівель', 'Upgrade buildings', 'Vylepšit budovy'], ['Проложить клеток дороги', 'Прокласти клітинок дороги', 'Lay road tiles', 'Postavit políčka silnice'], ['Залатать ямы', 'Залатати ями', 'Patch potholes', 'Opravit výmoly'], ['Собрать сердечки у жилых домов', 'Зібрати сердечка біля житлових будинків', 'Collect hearts at homes', 'Sebrat srdíčka u domů'], ['Собрать ₰ монетами', 'Зібрати ₰ монетами', 'Collect ₰ from coins', 'Sebrat ₰ v mincích'], ['Привлечь новых жителей', 'Залучити нових мешканців', 'Attract new residents', 'Přilákat nové obyvatele'],
+ ['Золотая лихорадка', 'Золота лихоманка', 'Gold rush', 'Zlatá horečka'], ['Городской праздник', 'Міське свято', 'City festival', 'Městská slavnost'], ['Экспресс-стройка', 'Експрес-будівництво', 'Express building', 'Expresní stavba'], ['Двойной опыт', 'Подвійний досвід', 'Double XP', 'Dvojité zkušenosti'],
+ ['Монеты над зданиями появляются вдвое чаще и дают вдвое больше. 1 игровой день', 'Монети над будівлями з\'являються вдвічі частіше й дають удвічі більше. 1 ігровий день', 'Coins above buildings appear twice as often and give twice as much. 1 game day', 'Mince nad budovami se objevují dvakrát častěji a dávají dvakrát víc. 1 herní den'],
+ ['Довольство +8% на 2 игровых дня, жители чаще дарят опыт', 'Задоволення +8% на 2 ігрові дні, мешканці частіше дарують досвід', 'Happiness +8% for 2 game days, residents give XP more often', 'Spokojenost +8 % na 2 herní dny, obyvatelé častěji dávají zkušenosti'],
+ ['Все стройки идут в 3 раза быстрее. 1 игровой день', 'Усі будівництва йдуть утричі швидше. 1 ігровий день', 'All construction is 3× faster. 1 game day', 'Všechny stavby jsou 3× rychlejší. 1 herní den'], ['Весь опыт мэра ×2. 1 игровой день', 'Увесь досвід мера ×2. 1 ігровий день', 'All mayor XP ×2. 1 game day', 'Veškeré zkušenosti ×2. 1 herní den'],
+ ['Награда за вход', 'Нагорода за вхід', 'Login reward', 'Odměna za přihlášení'], ['Заходите каждый день: на седьмой день будет большой приз. Пропустите день, и счёт начнётся заново.', 'Заходьте щодня: на сьомий день буде великий приз. Пропустите день, і відлік почнеться заново.', 'Come back every day: day seven brings a big prize. Miss a day and the count starts over.', 'Přicházejte každý den: sedmý den čeká velká cena. Vynecháte-li den, počítání začne znovu.'],
+ ['Забрать', 'Забрати', 'Claim', 'Vyzvednout'], ['Отлично', 'Чудово', 'Great', 'Skvělé'], ['Город растёт, и область это замечает.', 'Місто росте, і область це помічає.', 'The city is growing and the region has noticed.', 'Město roste a kraj si toho všiml.'], ['Готово', 'Готово', 'Done', 'Hotovo'],
+ ['Над городом появился подарок 🎁 Найдите его!', 'Над містом з\'явився подарунок 🎁 Знайдіть його!', 'A gift 🎁 appeared over the city. Find it!', 'Nad městem se objevil dárek 🎁 Najděte ho!'], ['Включить', 'Увімкнути', 'Turn on', 'Zapnout'], ['Достроить', 'Добудувати', 'Finish', 'Dostavět'],
+ ['Собрать всё', 'Зібрати все', 'Collect all', 'Sebrat vše'], ['опыта', 'досвіду', 'XP', 'zkušeností'], ['Достроить сразу за', 'Добудувати одразу за', 'Finish now for', 'Dostavět hned za'], ['Задание дня выполнено!', 'Завдання дня виконано!', 'Daily task done!', 'Denní úkol splněn!'], ['Награда дня', 'Нагорода дня', 'Daily reward', 'Denní odměna'], ['Подарок:', 'Подарунок:', 'Gift:', 'Dárek:'], ['Не хватает кристаллов: нужно', 'Бракує кристалів: потрібно', 'Not enough crystals: you need', 'Nedostatek krystalů: potřebujete'],
+ ['награда', 'нагорода', 'reward', 'odměna'], ['Собрано', 'Зібрано', 'Collected', 'Sebráno'], ['День', 'День', 'Day', 'Den'], ['Все задания дня выполнены! Бонус +1 000 ₰ и +3 💎', 'Усі завдання дня виконано! Бонус +1 000 ₰ і +3 💎', 'All daily tasks done! Bonus +1 000 ₰ and +3 💎', 'Všechny denní úkoly splněny! Bonus +1 000 ₰ a +3 💎'],
+ ['Монет собрано:', 'Монет зібрано:', 'Coins collected:', 'Sebráno mincí:'], ['раз, на', 'разів, на', 'times, worth', 'krát, za'], ['Кристаллов сейчас:', 'Кристалів зараз:', 'Crystals now:', 'Krystalů teď:'], ['ещё', 'ще', 'left', 'ještě'], ['опыта', 'досвіду', 'XP', 'zkušeností'], ['Мэр получил уровень', 'Мер отримав рівень', 'The mayor reached level', 'Starosta dosáhl úrovně']
+].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
