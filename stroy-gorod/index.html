@@ -7652,6 +7652,84 @@ renderFrame = function (dt, now) { if (!awayDone && now - awT > 1500) { awT = no
 const newGameP = newGame;
 newGame = function () { awayAt = 0; awayDone = true; return newGameP.apply(this, arguments); };
 [['Пока вас не было', 'Поки вас не було', 'While you were away', 'Zatímco jste byli pryč'], ['×2 за 3 💎', '×2 за 3 💎', '×2 for 3 💎', '×2 za 3 💎'], ['Город работал', 'Місто працювало', 'The city worked for', 'Město pracovalo'], ['без вас и заработал деньги.', 'без вас і заробило гроші.', 'without you and earned money.', 'bez vás a vydělalo peníze.'], ['Не хватает кристаллов: нужно 3 💎', 'Бракує кристалів: потрібно 3 💎', 'Not enough crystals: you need 3 💎', 'Nedostatek krystalů: potřebujete 3 💎']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+// ---------- новогоднее событие (реальная дата 15 декабря — 15 января)
+const xmasOn = () => { const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 15) || (m === 0 && day <= 15); };
+const XM = { snowW: M('#f7f9fc'), ice: new THREE.MeshStandardMaterial({ color: '#bfe6ff', roughness: .08, metalness: .1, transparent: true, opacity: .78 }), carrot: M('#f08a24'), coal: M('#1a1a1a'), red: M('#c8262e'), green: M('#1f6b3a'), greenL: M('#2f8a4a'), rib: M('#f2c230'), star: S('#ffd34d', 1), bulbs: [S('#ff4b5c', .9), S('#3fa1ff', .9), S('#ffcc33', .9), S('#3ee08f', .9)] };
+const XDECO = {
+  snowman: { name: 'Снеговик', p: 20, h: .45, r: 2 },
+  icesculpt: { name: 'Ледяная скульптура', p: 40, h: .6, r: 2.6, tour: 2 },
+  giftpile: { name: 'Гора подарков', p: 60, h: .35, r: 2.6, tour: 2 },
+  xtree: { name: 'Главная ёлка', p: 100, h: 1.4, r: 4, tour: 6 },
+};
+for (const [k, d] of Object.entries(XDECO)) { T[k] = { cat: 'svc', tab: 'deco', name: d.name, cost: 0, up: 0, s: 1, r: d.r, unlock: 0, svc: 'park', xm: d.p, need: '', ...(d.tour ? { tour: d.tour } : {}) }; GH[k] = d.h; FLOORS[k] = 0; ROOFA[k] = ROOFA.park; WALL[k] = WALL.park; }
+const xBase = k => { k.box(.96, .025, .96, XM.snowW, 0, 0, 0); };
+Object.assign(B, {
+  snowman(k) { xBase(k); k.add(new THREE.SphereGeometry(.13, 14, 10), XM.snowW, 0, .14, 0); k.add(new THREE.SphereGeometry(.095, 14, 10), XM.snowW, 0, .33, 0); k.add(new THREE.SphereGeometry(.065, 12, 9), XM.snowW, 0, .46, 0);
+    k.add(new THREE.ConeGeometry(.014, .07, 8), XM.carrot, .07, .46, 0, 0, 0, -Math.PI / 2); for (const z of [-.022, .022]) k.add(new THREE.SphereGeometry(.009, 6, 5), XM.coal, .055, .48, z); for (const y of [.3, .34, .38]) k.add(new THREE.SphereGeometry(.01, 6, 5), XM.coal, .093, y, 0);
+    k.cyl(.05, .05, .07, XM.coal, 0, .5, 0, 12); k.cyl(.075, .075, .01, XM.coal, 0, .5, 0, 14); k.add(new THREE.TorusGeometry(.07, .015, 6, 14), XM.red, 0, .4, 0, 0, Math.PI / 2); k.add(new THREE.BoxGeometry(.03, .1, .015), XM.red, .02, .36, .06, 0, 0, .2);
+    k.add(new THREE.CylinderGeometry(.006, .006, .22), MAT.trunk, 0, .34, .13, 0, .9); k.add(new THREE.CylinderGeometry(.006, .006, .22), MAT.trunk, 0, .34, -.13, 0, -.9);
+    for (let q = 0; q < 5; q++) k.add(new THREE.SphereGeometry(.04 + R() * .03, 8, 6), XM.snowW, (R() - .5) * .8, .02, (R() - .5) * .8, 0, 0, 0, 1, .5, 1); },
+  icesculpt(k) { xBase(k); k.box(.36, .08, .36, XM.ice, 0, .02, 0); k.add(new THREE.SphereGeometry(.12, 12, 9), XM.ice, 0, .2, 0, 0, 0, 0, 1.3, .9, .8); k.add(new THREE.TorusGeometry(.1, .025, 8, 16, Math.PI * 1.2), XM.ice, .1, .32, 0, 0, 0, Math.PI * .1);
+    k.add(new THREE.ConeGeometry(.025, .06, 8), XM.ice, .2, .43, 0, 0, 0, -1.2); for (const s of [-1, 1]) k.add(new THREE.ConeGeometry(.08, .22, 4), XM.ice, -.06, .28, s * .08, 0, s * .9, .5, 1, 1, .3);
+    for (const [x, z] of [[-.36, -.36], [.36, -.36], [-.36, .36], [.36, .36]]) { k.add(new THREE.OctahedronGeometry(.06, 0), XM.ice, x, .08, z, 0, 0, 0, .8, 1.6, .8); } },
+  giftpile(k) { xBase(k); const cs = [XM.red, XM.green, MAT.sign[1], XM.rib, MAT.white];
+    const box = (w, h, x, y, z, ry, c) => { k.add(new THREE.BoxGeometry(w, h, w), c, x, y + h / 2, z, ry); k.add(new THREE.BoxGeometry(w + .004, h + .004, w * .18), XM.rib, x, y + h / 2, z, ry); k.add(new THREE.BoxGeometry(w * .18, h + .004, w + .004), XM.rib, x, y + h / 2, z, ry); k.add(new THREE.TorusGeometry(w * .14, w * .05, 5, 10), XM.rib, x, y + h + w * .05, z, ry, 0, 0); };
+    box(.2, .16, -.12, .02, -.1, .2, cs[0]); box(.16, .12, .14, .02, -.12, -.3, cs[1]); box(.18, .14, 0, .02, .16, .6, cs[2]); box(.13, .1, -.06, .18, -.08, 0, cs[3]); box(.11, .09, .12, .14, -.1, .4, cs[4]); box(.1, .1, .3, .02, .25, .1, cs[0]); box(.09, .08, -.3, .02, .26, .7, cs[1]); box(.08, .07, -.02, .28, -.07, .3, cs[2]); },
+  xtree(k) { xBase(k); k.cyl(.3, .32, .05, MAT.walk, 0, .02, 0, 18); k.cyl(.05, .06, .14, MAT.trunk, 0, .06, 0, 8);
+    const lv = [[.34, .4, .16], [.27, .36, .44], [.2, .3, .7], [.13, .24, .93]]; for (const [r, h, y] of lv) k.add(new THREE.ConeGeometry(r, h, 12), y > .6 ? XM.greenL : XM.green, 0, y + h / 2, 0);
+    for (let q = 0; q < 34; q++) { const t = q / 34, a = t * 6.283 * 4.3, y = .2 + t * .95, r = .33 * (1 - (y - .16) / 1.15) + .02; k.add(new THREE.SphereGeometry(.018, 6, 5), XM.bulbs[q % 4], Math.cos(a) * r, y, Math.sin(a) * r); }
+    k.add(new THREE.OctahedronGeometry(.06, 0), XM.star, 0, 1.24, 0, 0, 0, 0, 1, 1.3, .5);
+    for (const [x, z, c] of [[.28, .1, XM.red], [-.22, .22, MAT.sign[1]], [.05, -.3, XM.rib]]) { k.box(.09, .07, .09, c, x, .05, z, .4); k.box(.095, .075, .02, XM.rib, x, .05, z, .4); } },
+});
+const xF = () => { const F = funF(); F.snow = F.snow || 0; F.snowT = F.snowT || 0; F.xU = F.xU || {}; return F; };
+// карточки декора: новогодние открываются за снежинки
+const renderCardsX = renderCards;
+renderCards = function () {
+  renderCardsX.apply(this, arguments);
+  if (cat !== 'deco') return;
+  const F = xF(), on = xmasOn();
+  for (const c of document.querySelectorAll('#cards .card[data-t]')) { const k = c.dataset.t, t = T[k]; if (!t?.xm) continue;
+    if (!on && !F.xU[k] && !G.sandbox) { c.remove(); continue; }
+    const s = c.querySelector('small'); if (!F.xU[k] && !G.sandbox) { c.disabled = true; c.classList.add('lock'); if (s) s.textContent = `за ${t.xm} ❄`; } else if (s) s.textContent = 'бесплатно'; c.classList.add('xmas'); } if (on) for (const c of [...document.querySelectorAll('#cards .card.xmas')].reverse()) c.parentElement.prepend(c);
+};
+const setToolX = setTool;
+setTool = function (t) { if (t && T[t]?.xm && !xF().xU[t] && !G.sandbox) { toast(`Откройте в окне «Мэр» → «Новый год» за ${T[t].xm} ❄`); return; } return setToolX.apply(this, arguments); };
+// снежинки над домами
+const bubSpawnX = bubSpawn;
+bubSpawn = function () { bubSpawnX.apply(this, arguments); if (!xmasOn() || G.sandbox) return; for (const b of blds) { if (b.bub || b.born !== -1 || b.burnt || bubs.size > 45) continue; if (Math.random() < .025) { bubAdd(b, 's'); if (b.bubEl) { b.bubEl.innerHTML = '<span>❄</span>'; b.bubEl.className = 'bub s'; b.bubEl.setAttribute('aria-label', 'Собрать снежинку'); } } } };
+const bubTakeX = bubTake;
+bubTake = function (b, quiet) {
+  if (b.bub !== 's') return bubTakeX.apply(this, arguments);
+  const F = xF(), n = 1 + (Math.random() < .3 ? 1 : 0) + (Math.random() < .08 ? 2 : 0); F.snow += n; F.snowT += n; addXp(2);
+  if (!quiet && b.bubEl) { const r = b.bubEl.getBoundingClientRect(); flyCoins(r.left + r.width / 2, r.top + r.height / 2, n, '❄', '#lvB'); floatAt(b, '+' + n + ' ❄', '#bfe6ff'); beep('coin'); }
+  bubDrop(b); xMile(); return 0;
+};
+const XMILE = [[50, 5], [150, 10], [300, 20], [500, 40]];
+function xMile() { const F = xF(); F.xm = F.xm || 0; while (XMILE[F.xm] && F.snowT >= XMILE[F.xm][0]) { const [s, g] = XMILE[F.xm]; F.xm++; addGem(g); toast(`Новогодняя награда: собрано ${s} ❄, +${g} 💎`, 'gold'); beep('ach'); } }
+function xmasHTML() {
+  const F = xF(), next = XMILE[F.xm || 0];
+  return `<div class="xhead">🎄 <b>Новогодний праздник</b><small>до 15 января</small></div><p>Над зданиями падают снежинки ❄. Собирайте их и открывайте праздничный декор. Он останется в городе и после праздника.</p>
+  <div class="flv"><div class="fbadge xb">❄</div><div><b>${F.snow} снежинок</b>${next ? `<div class="xpbar"><i style="width:${Math.min(100, F.snowT / next[0] * 100).toFixed(0)}%"></i></div><small>Всего ${F.snowT} / ${next[0]} → +${next[1]} 💎</small>` : '<small>Все награды праздника получены!</small>'}</div></div>
+  <div class="ups">${Object.entries(XDECO).map(([k, d]) => `<div class="up${F.xU[k] ? ' got' : ''}"><div><b>${d.name}</b><small>${F.xU[k] ? 'Открыто: ставьте из вкладки «Декор» бесплатно' : 'Праздничный декор, поднимает довольство вокруг'}</small></div>${F.xU[k] ? '<span class="ok">Есть</span>' : `<button class="btn${F.snow >= d.p ? ' pri' : ''}" data-xu="${k}">${d.p} ❄</button>`}</div>`).join('')}</div>`;
+}
+const renderFunX = renderFun;
+renderFun = function () {
+  if (funTab !== 'xmas') renderFunX.apply(this, arguments);
+  else { funTab = 'lv'; renderFunX.apply(this, arguments); funTab = 'xmas'; [...funSheet.children].slice(2).forEach(e => e.remove()); funSheet.insertAdjacentHTML('beforeend', xmasHTML());
+    funSheet.querySelectorAll('[data-xu]').forEach(x => x.onclick = () => { const F = xF(), k = x.dataset.xu, d = XDECO[k]; if (F.snow < d.p) { toast(`Нужно ${d.p} ❄, у вас ${F.snow}`); return; } F.snow -= d.p; F.xU[k] = 1; toast(`Открыт праздничный декор: ${d.name}`, 'gold'); confetti(40); beep('ach'); renderFun(); if (cat === 'deco') renderCards(); save(); }); }
+  if (xmasOn() || Object.keys(xF().xU).length) { const tabs = funSheet.querySelector('.itabs'); tabs.insertAdjacentHTML('afterbegin', `<button data-t="xmas">🎄 Новый год</button>`); tabs.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x.dataset.t === funTab); x.onclick = () => { funTab = x.dataset.t; renderFun(); }; }); }
+};
+if (xmasOn()) funTab = 'xmas';
+document.head.insertAdjacentHTML('beforeend', `<style>
+.bub.s{color:#1d6fb0;font-size:20px;background:radial-gradient(circle at 35% 30%,#ffffff,#d6f0ff 60%,#8fc8f0)}.bub.s::after{border-top-color:#8fc8f0}
+.xhead{display:flex;gap:8px;align-items:baseline;font-size:18px}.xhead small{color:var(--mut)}.fbadge.xb{color:#1d6fb0;background:radial-gradient(circle at 35% 30%,#fff,#d6f0ff 60%,#8fc8f0)}
+.card.xmas{background:linear-gradient(#fff,#eef7ff)}
+</style>`);
+[['Снеговик', 'Сніговик', 'Snowman', 'Sněhulák'], ['Ледяная скульптура', 'Крижана скульптура', 'Ice sculpture', 'Ledová socha'], ['Гора подарков', 'Гора подарунків', 'Gift pile', 'Hora dárků'], ['Главная ёлка', 'Головна ялинка', 'Main Christmas tree', 'Hlavní stromek'], ['🎄 Новый год', '🎄 Новий рік', '🎄 New Year', '🎄 Nový rok'], ['Новогодний праздник', 'Новорічне свято', 'New Year festival', 'Novoroční svátky'], ['до 15 января', 'до 15 січня', 'until January 15', 'do 15. ledna'],
+ ['Над зданиями падают снежинки ❄. Собирайте их и открывайте праздничный декор. Он останется в городе и после праздника.', 'Над будівлями падають сніжинки ❄. Збирайте їх і відкривайте святковий декор. Він залишиться в місті й після свята.', 'Snowflakes ❄ fall over buildings. Collect them to unlock festive decor. It stays in your city after the holidays.', 'Nad budovami padají vločky ❄. Sbírejte je a odemykejte sváteční dekorace. Zůstanou ve městě i po svátcích.'],
+ ['снежинок', 'сніжинок', 'snowflakes', 'vloček'], ['Всего', 'Усього', 'Total', 'Celkem'], ['Все награды праздника получены!', 'Усі нагороди свята отримано!', 'All festival rewards earned!', 'Všechny sváteční odměny získány!'], ['Открыто: ставьте из вкладки «Декор» бесплатно', 'Відкрито: ставте з вкладки «Декор» безкоштовно', 'Unlocked: place it free from the "Decor" tab', 'Odemčeno: stavte zdarma z karty „Dekorace"'], ['Праздничный декор, поднимает довольство вокруг', 'Святковий декор, підвищує задоволення навколо', 'Festive decor, raises happiness nearby', 'Sváteční dekorace, zvyšuje spokojenost okolí'],
+ ['бесплатно', 'безкоштовно', 'free', 'zdarma'], ['Новогодняя награда: собрано', 'Новорічна нагорода: зібрано', 'New Year reward: collected', 'Novoroční odměna: sebráno'], ['Открыт праздничный декор:', 'Відкрито святковий декор:', 'Festive decor unlocked:', 'Odemčena sváteční dekorace:'], ['Откройте в окне «Мэр» → «Новый год» за', 'Відкрийте у вікні «Мер» → «Новий рік» за', 'Unlock in "Mayor" → "New Year" for', 'Odemkněte v okně „Starosta" → „Nový rok" za']
+].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
