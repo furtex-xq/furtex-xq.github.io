@@ -7629,6 +7629,29 @@ document.head.insertAdjacentHTML('beforeend', `<style>
  ['Туристов в день от 50', 'Туристів на день від 50', '50+ tourists a day', 'Alespoň 50 turistů denně'], ['Туристов в день от 200', 'Туристів на день від 200', '200+ tourists a day', 'Alespoň 200 turistů denně'], ['Культура: 3 здания', 'Культура: 3 будівлі', 'Culture: 3 buildings', 'Kultura: 3 budovy'], ['Собрана 1 коллекция', 'Зібрано 1 колекцію', '1 collection complete', '1 dokončená sbírka'], ['Собраны 3 коллекции', 'Зібрано 3 колекції', '3 collections complete', '3 dokončené sbírky'],
  ['У города пока нет звёзд.', 'У міста поки немає зірок.', 'The city has no stars yet.', 'Město zatím nemá hvězdy.'], ['Следующая звезда:', 'Наступна зірка:', 'Next star:', 'Další hvězda:'], ['Ура!', 'Ура!', 'Hooray!', 'Hurá!'], ['Есть', 'Є', 'Done', 'Hotovo'], ['Все пять звёзд получены! Ваш город — настоящий мегаполис.', 'Усі п\'ять зірок отримано! Ваше місто — справжній мегаполіс.', 'All five stars earned! Your city is a true metropolis.', 'Všech pět hvězd! Vaše město je skutečná metropole.']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+// ---------- доход, пока игрока не было
+let awayAt = 0;
+const loadDataP = loadData;
+loadData = function (d) { const r = loadDataP.apply(this, arguments); try { awayAt = d?.meta?.at || 0; } catch (e) {} return r; };
+let awayDone = false;
+function awayCheck() {
+  if (awayDone || G.sandbox || document.body.classList.contains('front') || !awayAt) return;
+  awayDone = true;
+  const hrs = Math.min(8, (Date.now() - awayAt) / 3600000); if (hrs < 1 / 6 || !(G.delta > 0)) return;
+  const m = Math.round(G.delta * hrs * .3 / 10) * 10; if (m < 50) return;
+  const h = Math.floor(hrs), mn = Math.round((hrs - h) * 60);
+  showPop(`<div class="fbig">🌙</div><h2>Пока вас не было</h2><p>Город работал ${h ? h + ' ч ' : ''}${mn} мин без вас и заработал деньги.</p><div class="frew"><span>+${fmt(m)} ₰</span></div><div class="row" style="justify-content:center;gap:8px"><button class="btn" id="awT">Забрать</button><button class="btn pri" id="awX">×2 за 3 💎</button></div>`, p => {
+    p.querySelector('#awT').onclick = () => { G.money += m; p.hidden = true; flyCoins(innerWidth / 2, innerHeight / 2, 6); beep('coin'); updStats(); save(); };
+    p.querySelector('#awX').onclick = () => { const F = funF(); if (F.gem < 3) { toast('Не хватает кристаллов: нужно 3 💎'); return; } F.gem -= 3; hudFun(); G.money += m * 2; p.hidden = true; flyCoins(innerWidth / 2, innerHeight / 2, 10); beep('ach'); updStats(); save(); };
+  });
+}
+const renderFrameP = renderFrame;
+let awT = 0;
+renderFrame = function (dt, now) { if (!awayDone && now - awT > 1500) { awT = now; try { awayCheck(); } catch (e) { console.warn(e); } } return renderFrameP.apply(this, arguments); };
+// новая игра не должна давать «доход за отсутствие»
+const newGameP = newGame;
+newGame = function () { awayAt = 0; awayDone = true; return newGameP.apply(this, arguments); };
+[['Пока вас не было', 'Поки вас не було', 'While you were away', 'Zatímco jste byli pryč'], ['×2 за 3 💎', '×2 за 3 💎', '×2 for 3 💎', '×2 za 3 💎'], ['Город работал', 'Місто працювало', 'The city worked for', 'Město pracovalo'], ['без вас и заработал деньги.', 'без вас і заробило гроші.', 'without you and earned money.', 'bez vás a vydělalo peníze.'], ['Не хватает кристаллов: нужно 3 💎', 'Бракує кристалів: потрібно 3 💎', 'Not enough crystals: you need 3 💎', 'Nedostatek krystalů: potřebujete 3 💎']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
