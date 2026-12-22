@@ -5407,6 +5407,30 @@ function facWall(g, W, H, o, nrm) {
     step();
   }).catch(() => {});
 }
+// комната за окном: ночью видно свет, мебель, шторы и людей
+function roomPaint(g, x, y, w, h, col, rnd, gf) {
+  const a0 = g.globalAlpha;
+  const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, col); gr.addColorStop(.7, col); gr.addColorStop(1, '#6a4a2a'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  if (w < 6 || h < 6) return;
+  const lx = x + w * (.3 + rnd() * .4), lg = g.createRadialGradient(lx, y + h * .12, 0, lx, y + h * .12, Math.max(w, h) * .7); lg.addColorStop(0, 'rgba(255,250,225,.9)'); lg.addColorStop(1, 'rgba(255,250,225,0)'); g.fillStyle = lg; g.fillRect(x, y, w, h);
+  g.globalAlpha = a0 * .75; g.fillStyle = '#2a1a10'; const k = rnd();
+  if (gf) { for (let q = 0; q < 3; q++) g.fillRect(x + w * (.1 + q * .3), y + h * .55, w * .18, h * .45); }
+  else if (k < .3) { g.fillRect(x + w * .12, y + h * .62, w * .5, h * .2); g.fillRect(x + w * .12, y + h * .5, w * .1, h * .3); }
+  else if (k < .55) { for (let q = 0; q < 3; q++) g.fillRect(x + w * .66, y + h * (.18 + q * .22), w * .26, h * .03); g.fillRect(x + w * .66, y + h * .15, w * .03, h * .8); }
+  else if (k < .75) { g.beginPath(); g.arc(x + w * .5, y + h * .42, w * .07, 0, 7); g.fill(); g.fillRect(x + w * .44, y + h * .5, w * .12, h * .5); }
+  else { g.fillStyle = 'rgba(120,170,255,.8)'; g.fillRect(x + w * .3, y + h * .45, w * .32, h * .2); }
+  if (rnd() < .6) { g.globalAlpha = a0 * .55; g.fillStyle = rnd() < .5 ? '#c06040' : '#806040'; g.fillRect(x, y, w * .16, h); g.fillRect(x + w * .84, y, w * .16, h); }
+  if (rnd() < .2) { g.globalAlpha = a0 * .5; g.fillStyle = '#7a5a3a'; for (let q = 0; q < h; q += 3) g.fillRect(x, y + q, w, 1); }
+  g.globalAlpha = a0;
+}
+function paneInner(g, x, y, w, h, rnd) {
+  const a0 = g.globalAlpha, k = rnd();
+  g.fillStyle = 'rgba(10,14,20,.22)'; g.fillRect(x, y + h * .55, w, h * .45);
+  if (k < .35) { g.fillStyle = 'rgba(240,235,220,.35)'; g.fillRect(x, y, w * .18, h); g.fillRect(x + w * .82, y, w * .18, h); }
+  else if (k < .5) { g.fillStyle = 'rgba(235,230,215,.3)'; for (let q = 0; q < h * .6; q += 2) g.fillRect(x, y + q, w, 1); }
+  else if (k < .62) { g.fillStyle = 'rgba(40,70,40,.4)'; g.beginPath(); g.arc(x + w * .8, y + h * .7, w * .12, 0, 7); g.fill(); }
+  g.globalAlpha = a0;
+}
 function fac2(o) {
   const W = o.W || 256, H = o.H || 256, cells = [], glassC = []; let rnd = mrand(o.seed || 7);
   const rows = o.rows, cols = o.cols, mx = W * (o.mx ?? .04), mt = H * (o.mt ?? .03), mb = H * (o.mb ?? .03);
@@ -5416,6 +5440,7 @@ function fac2(o) {
     gr.addColorStop(0, tint || o.glassT || '#9cc3dc'); gr.addColorStop(.55, o.glass || '#3f6580'); gr.addColorStop(1, o.glassB || '#2a465c');
     g.fillStyle = gr; g.fillRect(x, y, w, h);
     if (o.refl !== 0) { g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.moveTo(x + w * .15, y); g.lineTo(x + w * .45, y); g.lineTo(x + w * .1, y + h); g.lineTo(x - w * .2 + 1, y + h); g.closePath(); g.save(); g.clip(); g.fill(); g.restore(); }
+    if (w > 5 && h > 5 && o.inner !== 0) paneInner(g, x, y, w, h, rnd);
     glassC.push([x, y, w, h]);
   };
   const drawMap = g => {
@@ -5466,7 +5491,7 @@ function fac2(o) {
   const map = canvasTex(W, H, drawMap);
   const emissiveMap = canvasTex(W, H, g => {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    for (const [x, y, w, h, gf] of cells) if (gf || rnd() < (o.lit ?? .5)) { g.fillStyle = gf ? '#ffe6b0' : rnd() < .7 ? '#ffc678' : (rnd() < .5 ? '#dfeaff' : '#ffe2a6'); g.globalAlpha = gf ? 1 : .55 + rnd() * .45; g.fillRect(x, y, w, h); }
+    for (const [x, y, w, h, gf] of cells) if (gf || rnd() < (o.lit ?? .5)) { const col = gf ? '#ffe6b0' : rnd() < .7 ? '#ffc678' : (rnd() < .5 ? '#dfeaff' : '#ffe2a6'); g.globalAlpha = gf ? 1 : .6 + rnd() * .4; roomPaint(g, x, y, w, h, col, rnd, gf); }
     g.globalAlpha = 1;
   });
   const rm = canvasTex(W / 2, H / 2, g => { // шероховатость (G) и металл (B): стекло блестит и отражает
@@ -7731,7 +7756,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
  ['бесплатно', 'безкоштовно', 'free', 'zdarma'], ['Новогодняя награда: собрано', 'Новорічна нагорода: зібрано', 'New Year reward: collected', 'Novoroční odměna: sebráno'], ['Открыт праздничный декор:', 'Відкрито святковий декор:', 'Festive decor unlocked:', 'Odemčena sváteční dekorace:'], ['Откройте в окне «Мэр» → «Новый год» за', 'Відкрийте у вікні «Мер» → «Новий рік» за', 'Unlock in "Mayor" → "New Year" for', 'Odemkněte v okně „Starosta" → „Nový rok" za']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- окно «Что нового» (один раз после обновления)
-const WN_V = 49, WN_KEY = 'stroy-gorod-news';
+const WN_V = 50, WN_KEY = 'stroy-gorod-news';
 let wnDone = false;
 function wnCheck() {
   if (wnDone || document.body.classList.contains('front')) return; wnDone = true;
@@ -7746,6 +7771,7 @@ function wnCheck() {
     <li><b>⭐ Пять звёзд города</b> с целями и бонусом к доходу</li>
     <li><b>🌙 Доход, пока вас не было</b>, и <b>🎄 новогоднее событие</b> со снежинками</li>
     <li><b>☁️ Новое небо:</b> живые облака, закаты и дымка у горизонта</li>
+    <li><b>🪟 Комнаты за окнами:</b> ночью видно мебель, шторы и людей</li>
     <li><b>🚶 Люди</b> с руками, ногами и походкой, <b>🚗 машины</b> с фарами и колёсами</li>
   </ul><button class="btn pri" data-x>Играть</button>`);
 }
@@ -7756,6 +7782,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>.wn{text-align:left;margin
 [['Что нового', 'Що нового', "What's new", 'Co je nového'], ['Играть', 'Грати', 'Play', 'Hrát'], ['Уровень мэра.', 'Рівень мера.', 'Mayor level.', 'Úroveň starosty.'], ['Значок наверху: опыт, награды, кристаллы 💎', 'Значок угорі: досвід, нагороди, кристали 💎', 'Badge at the top: XP, rewards, crystals 💎', 'Odznak nahoře: zkušenosti, odměny, krystaly 💎'], ['над зданиями: нажимайте, чтобы собрать', 'над будівлями: натискайте, щоб зібрати', 'above buildings: tap to collect', 'nad budovami: klepněte a seberte'], ['каждый день и', 'щодня і', 'every day and', 'každý den a'], ['3 задания дня', '3 завдання дня', '3 daily tasks', '3 denní úkoly'], ['12 украшений, открываются уровнями', '12 прикрас, відкриваються рівнями', '12 decorations unlocked by level', '12 dekorací, odemykají se úrovněmi'], ['с целями и бонусом к доходу', 'з цілями й бонусом до доходу', 'with goals and an income bonus', 's cíli a bonusem k příjmu'], ['со снежинками', 'зі сніжинками', 'with snowflakes', 's vločkami']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 I18.set('Новое небо:', ['Нове небо:', 'New sky:', 'Nová obloha:']); I18.set('живые облака, закаты и дымка у горизонта', ['живі хмари, заходи сонця й серпанок на обрії', 'living clouds, sunsets and horizon haze', 'živé mraky, západy slunce a opar na obzoru']);
 I18.set('Люди', ['Люди', 'People', 'Lidé']); I18.set('с руками, ногами и походкой,', ['з руками, ногами й ходою,', 'with arms, legs and a walk,', 's rukama, nohama a chůzí,']); I18.set('машины', ['машини', 'cars', 'auta']); I18.set('с фарами и колёсами', ['з фарами й колесами', 'with headlights and wheels', 's reflektory a koly']);
+I18.set('Комнаты за окнами:', ['Кімнати за вікнами:', 'Rooms behind windows:', 'Pokoje za okny:']); I18.set('ночью видно мебель, шторы и людей', ['уночі видно меблі, штори й людей', 'at night you see furniture, curtains and people', 'v noci je vidět nábytek, závěsy a lidi']);
 // ---------- небо 2.0: облака в куполе неба, дымка у горизонта, закатное свечение
 Object.assign(skyU, { uT: { value: 0 }, uCov: { value: .35 }, uNight: { value: 0 }, uQ: { value: 1 } });
 skyMat.fragmentShader = `uniform vec3 top, hor, sunDir, sunCol; uniform float sunVis, uT, uCov, uNight, uQ; varying vec3 vD;
