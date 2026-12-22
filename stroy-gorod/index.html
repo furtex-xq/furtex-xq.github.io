@@ -7049,7 +7049,10 @@ function lvUp(l) {
   news(`Мэр получил уровень ${l}`);
 }
 // ---- всплывающее окно
+const popQ = [];
+setInterval(() => { const p = $('#funPop'); if (popQ.length && (!p || p.hidden)) { const [h, b] = popQ.shift(); showPop(h, b); } }, 600);
 function showPop(html, bind) {
+  if ($('#funPop') && !$('#funPop').hidden) { popQ.push([html, bind]); return; }
   let p = $('#funPop'); if (!p) { p = document.createElement('div'); p.id = 'funPop'; document.body.append(p); }
   p.innerHTML = `<div class="fpc">${html}</div>`; p.hidden = false;
   p.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { p.hidden = true; sfx(); });
@@ -7569,6 +7572,62 @@ DECO.pier = { name: T.pier.name, lvl: 3 };
  ['Экспедиции', 'Експедиції', 'Expeditions', 'Výpravy'], ['Отправьте катер в море. Он вернётся через реальное время с деньгами, кристаллами и находками для коллекций.', 'Відправте катер у море. Він повернеться через реальний час із грошима, кристалами й знахідками для колекцій.', 'Send a boat out to sea. It returns after real time with money, crystals and collection finds.', 'Pošlete člun na moře. Po skutečném čase se vrátí s penězi, krystaly a nálezy do sbírek.'],
  ['Экспедиция вернулась!', 'Експедиція повернулася!', 'The expedition is back!', 'Výprava se vrátila!'], ['Забрать добычу', 'Забрати здобич', 'Collect the loot', 'Vyzvednout kořist'], ['Отправить', 'Відправити', 'Send', 'Poslat'], ['Походов всего:', 'Походів усього:', 'Voyages in total:', 'Celkem výprav:'], ['Вернулась! Нажмите на кораблик над причалом', 'Повернулася! Натисніть на кораблик над причалом', 'Back! Tap the boat above the pier', 'Vrátila se! Klepněte na lodičku nad přístavištěm'],
  ['Экспедиция вернулась! Нажмите на кораблик над причалом ⛵', 'Експедиція повернулася! Натисніть на кораблик над причалом ⛵', 'The expedition is back! Tap the boat above the pier ⛵', 'Výprava se vrátila! Klepněte na lodičku nad přístavištěm ⛵'], ['Вернётся через', 'Повернеться через', 'Returns in', 'Vrátí se za'], ['мин', 'хв', 'min', 'min'], ['Вернуть сразу за', 'Повернути одразу за', 'Bring back now for', 'Vrátit hned za'], ['Добыча', 'Здобич', 'Loot', 'Kořist']
+].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+// ---------- звёзды города: долгие цели с наградами
+const liveB = t => blds.filter(b => b.born === -1 && !b.burnt && (typeof t === 'function' ? t(b) : b.type === t));
+const hasSvc = s => liveB(b => T[b.type].svc === s).length > 0;
+const STARS = [
+  { n: 'Посёлок', c: [['Жителей не меньше 100', () => G.pop >= 100, () => [G.pop, 100]], ['Довольство от 50%', () => G.hap >= 50, () => [G.hap, 50]], ['Хотя бы 1 магазин', () => liveB(b => T[b.type].tab === 'shops' || b.type === 'shop').length >= 1, () => [liveB(b => T[b.type].tab === 'shops' || b.type === 'shop').length, 1]]] },
+  { n: 'Городок', c: [['Жителей не меньше 500', () => G.pop >= 500, () => [G.pop, 500]], ['Довольство от 55%', () => G.hap >= 55, () => [G.hap, 55]], ['Парков и декора: 5', () => liveB(b => T[b.type].svc === 'park').length >= 5, () => [liveB(b => T[b.type].svc === 'park').length, 5]], ['Есть школа', () => hasSvc('school'), () => [+hasSvc('school'), 1]]] },
+  { n: 'Город', c: [['Жителей не меньше 1 500', () => G.pop >= 1500, () => [G.pop, 1500]], ['Довольство от 60%', () => G.hap >= 60, () => [G.hap, 60]], ['Поликлиника, полиция и пожарная часть', () => hasSvc('hosp') && hasSvc('police') && hasSvc('fire'), () => [+hasSvc('hosp') + hasSvc('police') + hasSvc('fire'), 3]], ['Уровень мэра 8', () => funF().lv >= 8, () => [funF().lv, 8]]] },
+  { n: 'Большой город', c: [['Жителей не меньше 4 000', () => G.pop >= 4000, () => [G.pop, 4000]], ['Довольство от 65%', () => G.hap >= 65, () => [G.hap, 65]], ['Туристов в день от 50', () => (G.tourists || 0) >= 50, () => [G.tourists || 0, 50]], ['Культура: 3 здания', () => liveB(b => T[b.type].svc === 'culture' || T[b.type].tab === 'cult').length >= 3, () => [liveB(b => T[b.type].svc === 'culture' || T[b.type].tab === 'cult').length, 3]], ['Собрана 1 коллекция', () => (funF().cb || 0) >= 1, () => [funF().cb || 0, 1]]] },
+  { n: 'Мегаполис', c: [['Жителей не меньше 10 000', () => G.pop >= 10000, () => [G.pop, 10000]], ['Довольство от 70%', () => G.hap >= 70, () => [G.hap, 70]], ['Туристов в день от 200', () => (G.tourists || 0) >= 200, () => [G.tourists || 0, 200]], ['Уровень мэра 20', () => funF().lv >= 20, () => [funF().lv, 20]], ['Собраны 3 коллекции', () => (funF().cb || 0) >= 3, () => [funF().cb || 0, 3]]] },
+];
+const starN = () => funF().stars || 0;
+function starCheck() {
+  const F = funF(); if (G.sandbox) return; const n = F.stars || 0, s = STARS[n]; if (!s) return;
+  let ok = false; try { ok = s.c.every(c => c[1]()); } catch (e) {}
+  if (!ok) return;
+  F.stars = n + 1; const g = 10 * (n + 1), m = 3000 * (n + 1) * (n + 1); G.money += m; addGem(g); addXp(100 * (n + 1));
+  showPop(`<div class="fbig">${'⭐'.repeat(n + 1)}</div><h2>${s.n}!</h2><p>Город получил ${n + 1}-ю звезду. Теперь каждый день область доплачивает ${(n + 1) * 4}% к доходу.</p><div class="frew"><span>+${fmt(m)} ₰</span><span>+${g} 💎</span></div><button class="btn pri" data-x>Ура!</button>`);
+  confetti(90); beep('ach'); news(`Город получил звезду: «${s.n}»`); hudFun(); save();
+}
+function starsHTML() {
+  const n = starN(), s = STARS[n];
+  const row = `<div class="strow">${STARS.map((x, q) => `<span class="${q < n ? 'on' : ''}">★</span>`).join('')}</div>`;
+  if (!s) return `${row}<p>Все пять звёзд получены! Ваш город — настоящий мегаполис.</p>`;
+  return `${row}<p>${n ? `Сейчас: «${STARS[n - 1].n}». Бонус к доходу +${n * 4}% каждый день.` : 'У города пока нет звёзд.'} Следующая звезда: <b>«${s.n}»</b></p>
+  <div class="ups">${s.c.map(c => { let ok = false, p = [0, 1]; try { ok = c[1](); p = c[2](); } catch (e) {} return `<div class="up${ok ? ' got' : ''}"><div><b>${c[0]}</b><div class="xpbar"><i style="width:${Math.min(100, p[0] / p[1] * 100).toFixed(0)}%"></i></div><small>${fmt(Math.min(p[0], p[1]))} / ${fmt(p[1])}</small></div>${ok ? '<span class="ok">Есть</span>' : ''}</div>`; }).join('')}</div>
+  <p>Награда: +${fmt(3000 * (n + 1) * (n + 1))} ₰, +${10 * (n + 1)} 💎 и +4% к доходу навсегда.</p>`;
+}
+const renderFunS = renderFun;
+renderFun = function () {
+  if (funTab !== 'star') renderFunS.apply(this, arguments);
+  else { funTab = 'lv'; renderFunS.apply(this, arguments); funTab = 'star'; [...funSheet.children].slice(2).forEach(e => e.remove()); funSheet.insertAdjacentHTML('beforeend', starsHTML()); }
+  const tabs = funSheet.querySelector('.itabs'); tabs.insertAdjacentHTML('afterbegin', `<button data-t="star">Звёзды ${'★'.repeat(starN()) || '☆'}</button>`);
+  tabs.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x.dataset.t === funTab); x.onclick = () => { funTab = x.dataset.t; renderFun(); }; });
+};
+const newDayS = newDay;
+newDay = function () {
+  const r = newDayS.apply(this, arguments);
+  try { const n = starN(); if (n && !G.sandbox && G.delta > 0) { const bon = Math.round(G.delta * .04 * n / 10) * 10; G.money += bon; if (bon) floatText(controls.target.x, 3, controls.target.z, `★ +${fmt(bon)} ₰`, '#ffd34d'); } } catch (e) { console.warn(e); }
+  return r;
+};
+const simHourS = simHour;
+simHour = function (quiet) { const r = simHourS.apply(this, arguments); if (!quiet) try { starCheck(); } catch (e) { console.warn(e); } return r; };
+const hudFunS = hudFun;
+hudFun = function () { const r = hudFunS.apply(this, arguments); const e = $('#lvN'); if (e) { let s = $('#stN'); if (!s) { e.parentElement.insertAdjacentHTML('afterbegin', '<span id="stN"></span>'); s = $('#stN'); } s.textContent = starN() ? '★'.repeat(starN()) + ' ' : ''; } return r; };
+hudFun();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.strow{display:flex;gap:4px;justify-content:center;font-size:34px;line-height:1;color:#d9dce3}.strow .on{color:#ffb400;text-shadow:0 2px 6px rgba(255,160,0,.5)}
+#stN{color:#ffb400;font-size:13px;letter-spacing:-1px}
+</style>`);
+[['Звёзды', 'Зірки', 'Stars', 'Hvězdy'], ['Посёлок', 'Селище', 'Village', 'Vesnice'], ['Городок', 'Містечко', 'Small town', 'Městečko'], ['Город', 'Місто', 'City', 'Město'], ['Большой город', 'Велике місто', 'Big city', 'Velkoměsto'], ['Мегаполис', 'Мегаполіс', 'Metropolis', 'Metropole'],
+ ['Жителей не меньше 100', 'Мешканців не менше 100', 'At least 100 residents', 'Alespoň 100 obyvatel'], ['Жителей не меньше 500', 'Мешканців не менше 500', 'At least 500 residents', 'Alespoň 500 obyvatel'], ['Жителей не меньше 1 500', 'Мешканців не менше 1 500', 'At least 1 500 residents', 'Alespoň 1 500 obyvatel'], ['Жителей не меньше 4 000', 'Мешканців не менше 4 000', 'At least 4 000 residents', 'Alespoň 4 000 obyvatel'], ['Жителей не меньше 10 000', 'Мешканців не менше 10 000', 'At least 10 000 residents', 'Alespoň 10 000 obyvatel'],
+ ['Довольство от 50%', 'Задоволення від 50%', 'Happiness 50%+', 'Spokojenost od 50 %'], ['Довольство от 55%', 'Задоволення від 55%', 'Happiness 55%+', 'Spokojenost od 55 %'], ['Довольство от 60%', 'Задоволення від 60%', 'Happiness 60%+', 'Spokojenost od 60 %'], ['Довольство от 65%', 'Задоволення від 65%', 'Happiness 65%+', 'Spokojenost od 65 %'], ['Довольство от 70%', 'Задоволення від 70%', 'Happiness 70%+', 'Spokojenost od 70 %'],
+ ['Хотя бы 1 магазин', 'Хоча б 1 магазин', 'At least 1 shop', 'Alespoň 1 obchod'], ['Парков и декора: 5', 'Парків і декору: 5', 'Parks and decor: 5', 'Parků a dekorací: 5'], ['Есть школа', 'Є школа', 'Has a school', 'Je tu škola'], ['Поликлиника, полиция и пожарная часть', 'Поліклініка, поліція й пожежна частина', 'Clinic, police and fire station', 'Poliklinika, policie a hasiči'], ['Уровень мэра 8', 'Рівень мера 8', 'Mayor level 8', 'Úroveň starosty 8'], ['Уровень мэра 20', 'Рівень мера 20', 'Mayor level 20', 'Úroveň starosty 20'],
+ ['Туристов в день от 50', 'Туристів на день від 50', '50+ tourists a day', 'Alespoň 50 turistů denně'], ['Туристов в день от 200', 'Туристів на день від 200', '200+ tourists a day', 'Alespoň 200 turistů denně'], ['Культура: 3 здания', 'Культура: 3 будівлі', 'Culture: 3 buildings', 'Kultura: 3 budovy'], ['Собрана 1 коллекция', 'Зібрано 1 колекцію', '1 collection complete', '1 dokončená sbírka'], ['Собраны 3 коллекции', 'Зібрано 3 колекції', '3 collections complete', '3 dokončené sbírky'],
+ ['У города пока нет звёзд.', 'У міста поки немає зірок.', 'The city has no stars yet.', 'Město zatím nemá hvězdy.'], ['Следующая звезда:', 'Наступна зірка:', 'Next star:', 'Další hvězda:'], ['Ура!', 'Ура!', 'Hooray!', 'Hurá!'], ['Есть', 'Є', 'Done', 'Hotovo'], ['Все пять звёзд получены! Ваш город — настоящий мегаполис.', 'Усі п\'ять зірок отримано! Ваше місто — справжній мегаполіс.', 'All five stars earned! Your city is a true metropolis.', 'Všech pět hvězd! Vaše město je skutečná metropole.']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- цикл
 const clock = new THREE.Clock();
