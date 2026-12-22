@@ -7730,6 +7730,28 @@ document.head.insertAdjacentHTML('beforeend', `<style>
  ['снежинок', 'сніжинок', 'snowflakes', 'vloček'], ['Всего', 'Усього', 'Total', 'Celkem'], ['Все награды праздника получены!', 'Усі нагороди свята отримано!', 'All festival rewards earned!', 'Všechny sváteční odměny získány!'], ['Открыто: ставьте из вкладки «Декор» бесплатно', 'Відкрито: ставте з вкладки «Декор» безкоштовно', 'Unlocked: place it free from the "Decor" tab', 'Odemčeno: stavte zdarma z karty „Dekorace"'], ['Праздничный декор, поднимает довольство вокруг', 'Святковий декор, підвищує задоволення навколо', 'Festive decor, raises happiness nearby', 'Sváteční dekorace, zvyšuje spokojenost okolí'],
  ['бесплатно', 'безкоштовно', 'free', 'zdarma'], ['Новогодняя награда: собрано', 'Новорічна нагорода: зібрано', 'New Year reward: collected', 'Novoroční odměna: sebráno'], ['Открыт праздничный декор:', 'Відкрито святковий декор:', 'Festive decor unlocked:', 'Odemčena sváteční dekorace:'], ['Откройте в окне «Мэр» → «Новый год» за', 'Відкрийте у вікні «Мер» → «Новий рік» за', 'Unlock in "Mayor" → "New Year" for', 'Odemkněte v okně „Starosta" → „Nový rok" za']
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+// ---------- окно «Что нового» (один раз после обновления)
+const WN_V = 47, WN_KEY = 'stroy-gorod-news';
+let wnDone = false;
+function wnCheck() {
+  if (wnDone || document.body.classList.contains('front')) return; wnDone = true;
+  let v = 0; try { v = +localStorage.getItem(WN_KEY) || 0; } catch (e) {} if (v >= WN_V) return;
+  try { localStorage.setItem(WN_KEY, WN_V); } catch (e) {}
+  showPop(`<div class="fbig">🎉</div><h2>Что нового</h2><ul class="wn">
+    <li><b>🏅 Уровень мэра.</b> Значок наверху: опыт, награды, кристаллы 💎</li>
+    <li><b>₰ Монеты и ♥ сердечки</b> над зданиями: нажимайте, чтобы собрать</li>
+    <li><b>🎁 Награда за вход</b> каждый день и <b>3 задания дня</b></li>
+    <li><b>🌸 Вкладка «Декор»:</b> 12 украшений, открываются уровнями</li>
+    <li><b>🐚 Коллекции находок</b> и <b>⛵ морские экспедиции</b> с причала</li>
+    <li><b>⭐ Пять звёзд города</b> с целями и бонусом к доходу</li>
+    <li><b>🌙 Доход, пока вас не было</b>, и <b>🎄 новогоднее событие</b> со снежинками</li>
+  </ul><button class="btn pri" data-x>Играть</button>`);
+}
+const renderFrameWN = renderFrame;
+let wnT = 0;
+renderFrame = function (dt, now) { if (!wnDone && now - wnT > 1200) { wnT = now; try { wnCheck(); } catch (e) {} } return renderFrameWN.apply(this, arguments); };
+document.head.insertAdjacentHTML('beforeend', '<style>.wn{text-align:left;margin:0;padding-left:4px;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mut)}.wn b{color:var(--ink)}</style>');
+[['Что нового', 'Що нового', "What's new", 'Co je nového'], ['Играть', 'Грати', 'Play', 'Hrát'], ['Уровень мэра.', 'Рівень мера.', 'Mayor level.', 'Úroveň starosty.'], ['Значок наверху: опыт, награды, кристаллы 💎', 'Значок угорі: досвід, нагороди, кристали 💎', 'Badge at the top: XP, rewards, crystals 💎', 'Odznak nahoře: zkušenosti, odměny, krystaly 💎'], ['над зданиями: нажимайте, чтобы собрать', 'над будівлями: натискайте, щоб зібрати', 'above buildings: tap to collect', 'nad budovami: klepněte a seberte'], ['каждый день и', 'щодня і', 'every day and', 'každý den a'], ['3 задания дня', '3 завдання дня', '3 daily tasks', '3 denní úkoly'], ['12 украшений, открываются уровнями', '12 прикрас, відкриваються рівнями', '12 decorations unlocked by level', '12 dekorací, odemykají se úrovněmi'], ['с целями и бонусом к доходу', 'з цілями й бонусом до доходу', 'with goals and an income bonus', 's cíli a bonusem k příjmu'], ['со снежинками', 'зі сніжинками', 'with snowflakes', 's vločkami']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- цикл
 const clock = new THREE.Clock();
 let acc = 0, uiT = 0, miniT = 0;
