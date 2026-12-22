@@ -7140,7 +7140,7 @@ function bubFrame(now) {
   for (const b of bubs) {
     if (!blds.includes(b)) { bubDrop(b); continue; }
     if (b.bub === 'x' && now > b.bubT) { bubDrop(b); continue; }
-    const s = T[b.type].s; _bv.set(wx(b.i) + (s - 1) / 2, (GH[b.type] || 1) * (b.obj?.scale.y || 1) + .9, wx(b.j) + (s - 1) / 2).project(camera);
+    const s = T[b.type].s; _bv.set(wx(b.i) + (s - 1) / 2, (GH[b.type] || 1) * (b.obj?.scale.y || 1) + (b.icon || reqs.some(r => r.b === b) ? 1.45 : .9), wx(b.j) + (s - 1) / 2).project(camera);
     const el = b.bubEl; if (!el) continue;
     if (_bv.z > 1 || Math.abs(_bv.x) > 1.1 || Math.abs(_bv.y) > 1.1) { el.style.visibility = 'hidden'; continue; }
     el.style.visibility = ''; el.style.transform = `translate3d(${((_bv.x + 1) / 2 * w).toFixed(1)}px,${((1 - _bv.y) / 2 * h + Math.sin(now / 400 + b.id) * 3).toFixed(1)}px,0) translate(-50%,-100%)`;
