@@ -7089,11 +7089,13 @@ const bubL = document.createElement('div'); bubL.id = 'bubs'; document.body.appe
 const bubs = new Set(); const _bv = new THREE.Vector3();
 function bubVal(b) {
   const t = T[b.type];
-  if (b.bub === 'c') return Math.round((10 + (t.jobs || 6) * .9 + t.cost * .012) * (dk().inc || 1) * (boostOn('rush') ? 2 : 1) * (1 + level(b) * .03));
+  if (b.bub === 'c') return Math.max(5, Math.round(.25 * Math.max(G.income || 0, 240) * bubW(b) / Math.max(bubWS, 1) / 1.7 * (boostOn('rush') ? 2 : 1) * (1 + level(b) * .03)));
   if (b.bub === 'h') return Math.round(4 + (t.pop || 8) * .05);
   if (b.bub === 'g') return 1;
   return 0;
 }
+let bubWS = 1;
+const bubW = b => { const t = T[b.type]; return t.jobs ? 10 + t.jobs : 10 + (t.tour || 0) * 2; };
 function bubAdd(b, k) {
   if (b.bub || b.born !== -1 || b.burnt) return;
   b.bub = k; const el = document.createElement('button'); el.className = 'bub ' + k;
@@ -7121,6 +7123,7 @@ function bubAll() {
 function bubSpawn() {
   if (G.sandbox || !blds.length) return;
   const rush = boostOn('rush') ? 2 : 1, fest = boostOn('fest') ? 2 : 1;
+  bubWS = 0; for (const b of blds) { const t = T[b.type]; if (b.born === -1 && !b.burnt && ((t.jobs && b.el !== 0) || t.tour)) bubWS += bubW(b); }
   for (const b of blds) {
     if (b.bub || b.born !== -1 || b.burnt || bubs.size > 45) continue;
     const t = T[b.type];
@@ -7757,11 +7760,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 ].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 // ---------- окно «Что нового» (один раз после обновления)
 const WN_V = 50, WN_KEY = 'stroy-gorod-news';
-let wnDone = false;
+let wnDone = false; const wnHad = (() => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } })();
 function wnCheck() {
   if (wnDone || document.body.classList.contains('front')) return; wnDone = true;
   let v = 0; try { v = +localStorage.getItem(WN_KEY) || 0; } catch (e) {} if (v >= WN_V) return;
   try { localStorage.setItem(WN_KEY, WN_V); } catch (e) {}
+  if (!wnHad) { showPop(`<div class="fbig">🏝️</div><h2>Добро пожаловать, мэр!</h2><ul class="wn">
+    <li><b>1. Дорога.</b> Вкладка «Дороги»: нажмите начало и конец</li>
+    <li><b>2. Дома и магазин</b> ставьте вдоль дороги, иначе никто не заселится</li>
+    <li><b>3. Нажимайте на монеты ₰</b> над зданиями и выполняйте задания</li>
+    <li><b>4. Значок уровня</b> наверху: задания дня, звёзды города и ускорения</li>
+  </ul><p>Текущее задание всегда написано внизу над кнопками.</p><button class="btn pri" data-x>Начать</button>`); return; }
   showPop(`<div class="fbig">🎉</div><h2>Что нового</h2><ul class="wn">
     <li><b>🏅 Уровень мэра.</b> Значок наверху: опыт, награды, кристаллы 💎</li>
     <li><b>₰ Монеты и ♥ сердечки</b> над зданиями: нажимайте, чтобы собрать</li>
@@ -7779,7 +7788,7 @@ const renderFrameWN = renderFrame;
 let wnT = 0;
 renderFrame = function (dt, now) { if (!wnDone && now - wnT > 1200) { wnT = now; try { wnCheck(); } catch (e) {} } return renderFrameWN.apply(this, arguments); };
 document.head.insertAdjacentHTML('beforeend', '<style>.wn{text-align:left;margin:0;padding-left:4px;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mut)}.wn b{color:var(--ink)}</style>');
-[['Что нового', 'Що нового', "What's new", 'Co je nového'], ['Играть', 'Грати', 'Play', 'Hrát'], ['Уровень мэра.', 'Рівень мера.', 'Mayor level.', 'Úroveň starosty.'], ['Значок наверху: опыт, награды, кристаллы 💎', 'Значок угорі: досвід, нагороди, кристали 💎', 'Badge at the top: XP, rewards, crystals 💎', 'Odznak nahoře: zkušenosti, odměny, krystaly 💎'], ['над зданиями: нажимайте, чтобы собрать', 'над будівлями: натискайте, щоб зібрати', 'above buildings: tap to collect', 'nad budovami: klepněte a seberte'], ['каждый день и', 'щодня і', 'every day and', 'každý den a'], ['3 задания дня', '3 завдання дня', '3 daily tasks', '3 denní úkoly'], ['12 украшений, открываются уровнями', '12 прикрас, відкриваються рівнями', '12 decorations unlocked by level', '12 dekorací, odemykají se úrovněmi'], ['с целями и бонусом к доходу', 'з цілями й бонусом до доходу', 'with goals and an income bonus', 's cíli a bonusem k příjmu'], ['со снежинками', 'зі сніжинками', 'with snowflakes', 's vločkami']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
+[['Добро пожаловать, мэр!', 'Ласкаво просимо, мере!', 'Welcome, mayor!', 'Vítejte, starosto!'], ['1. Дорога.', '1. Дорога.', '1. Road.', '1. Silnice.'], ['Вкладка «Дороги»: нажмите начало и конец', 'Вкладка «Дороги»: натисніть початок і кінець', 'The "Roads" tab: tap the start and the end', 'Karta „Silnice": klepněte na začátek a konec'], ['2. Дома и магазин', '2. Будинки й магазин', '2. Homes and a shop', '2. Domy a obchod'], ['ставьте вдоль дороги, иначе никто не заселится', 'ставте вздовж дороги, інакше ніхто не заселиться', 'go along the road, or nobody moves in', 'stavte podél silnice, jinak se nikdo nenastěhuje'], ['3. Нажимайте на монеты ₰', '3. Натискайте на монети ₰', '3. Tap the ₰ coins', '3. Klepejte na mince ₰'], ['над зданиями и выполняйте задания', 'над будівлями й виконуйте завдання', 'above buildings and complete tasks', 'nad budovami a plňte úkoly'], ['4. Значок уровня', '4. Значок рівня', '4. The level badge', '4. Odznak úrovně'], ['наверху: задания дня, звёзды города и ускорения', 'угорі: завдання дня, зірки міста й прискорення', 'at the top: daily tasks, city stars and boosts', 'nahoře: denní úkoly, hvězdy města a zrychlení'], ['Текущее задание всегда написано внизу над кнопками.', 'Поточне завдання завжди написано внизу над кнопками.', 'The current task is always shown at the bottom above the buttons.', 'Aktuální úkol je vždy napsán dole nad tlačítky.'], ['Начать', 'Почати', 'Start', 'Začít'], ['Что нового', 'Що нового', "What's new", 'Co je nového'], ['Играть', 'Грати', 'Play', 'Hrát'], ['Уровень мэра.', 'Рівень мера.', 'Mayor level.', 'Úroveň starosty.'], ['Значок наверху: опыт, награды, кристаллы 💎', 'Значок угорі: досвід, нагороди, кристали 💎', 'Badge at the top: XP, rewards, crystals 💎', 'Odznak nahoře: zkušenosti, odměny, krystaly 💎'], ['над зданиями: нажимайте, чтобы собрать', 'над будівлями: натискайте, щоб зібрати', 'above buildings: tap to collect', 'nad budovami: klepněte a seberte'], ['каждый день и', 'щодня і', 'every day and', 'každý den a'], ['3 задания дня', '3 завдання дня', '3 daily tasks', '3 denní úkoly'], ['12 украшений, открываются уровнями', '12 прикрас, відкриваються рівнями', '12 decorations unlocked by level', '12 dekorací, odemykají se úrovněmi'], ['с целями и бонусом к доходу', 'з цілями й бонусом до доходу', 'with goals and an income bonus', 's cíli a bonusem k příjmu'], ['со снежинками', 'зі сніжинками', 'with snowflakes', 's vločkami']].forEach(r => { if (!I18.has(r[0])) I18.set(r[0], [r[1], r[2], r[3]]); });
 I18.set('Новое небо:', ['Нове небо:', 'New sky:', 'Nová obloha:']); I18.set('живые облака, закаты и дымка у горизонта', ['живі хмари, заходи сонця й серпанок на обрії', 'living clouds, sunsets and horizon haze', 'živé mraky, západy slunce a opar na obzoru']);
 I18.set('Люди', ['Люди', 'People', 'Lidé']); I18.set('с руками, ногами и походкой,', ['з руками, ногами й ходою,', 'with arms, legs and a walk,', 's rukama, nohama a chůzí,']); I18.set('машины', ['машини', 'cars', 'auta']); I18.set('с фарами и колёсами', ['з фарами й колесами', 'with headlights and wheels', 's reflektory a koly']);
 I18.set('Комнаты за окнами:', ['Кімнати за вікнами:', 'Rooms behind windows:', 'Pokoje za okny:']); I18.set('ночью видно мебель, шторы и людей', ['уночі видно меблі, штори й людей', 'at night you see furniture, curtains and people', 'v noci je vidět nábytek, závěsy a lidi']);
