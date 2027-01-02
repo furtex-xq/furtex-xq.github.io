@@ -1,0 +1,721 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss
+	version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+    xmlns:media="http://search.yahoo.com/mrss/"
+	>
+	<channel>
+		<title>Bits.media News</title>
+
+		<link>https://bits.media</link>
+		<description>Bits.media - новостной сайт и форум  о криптовалютах, биткоине, майнинге и блокчейне. Помимо ежедневных финтех новостей на сайте доступны мониторинг крипто-обменников, майнинг калькулятор, курсы криптовалют, обзоры оборудования для майнинга и многое другое.</description>
+		<generator>bits.media</generator>
+		<lastBuildDate>Sat, 02 Jan 2027 09:32:16 +0300</lastBuildDate>
+		<language>ru-RU</language>
+		<sy:updatePeriod>hourly</sy:updatePeriod>
+		<sy:updateFrequency>1</sy:updateFrequency>
+
+								
+				<image>
+					<title>Bits.media News</title>
+					<url>https://bits.media/upload/iblock/993/bitsmedia600.png</url>
+					<link>https://bits.media</link>
+					<description>Bits.media - новостной сайт и форум  о криптовалютах, биткоине, майнинге и блокчейне. Помимо ежедневных финтех новостей на сайте доступны мониторинг крипто-обменников, майнинг калькулятор, курсы криптовалют, обзоры оборудования для майнинга и многое другое.</description>
+				</image>
+					
+		
+<item>
+				<title>Майнер эпохи Сатоши Накамото переместил биткоины на $714 млн и оказался связан с Крейгом Райтом</title>
+				<link>https://bits.media/mayner-epokhi-satoshi-nakamoto-peremestil-bitkoiny-na-714-mln-i-okazalsya-svyazan-s-kreygom-raytom/</link>
+				<guid isPermaLink="false">https://bits.media/mayner-epokhi-satoshi-nakamoto-peremestil-bitkoiny-na-714-mln-i-okazalsya-svyazan-s-kreygom-raytom/</guid>
+				<description><![CDATA[Биткоин-майнер переместил биткоины на $714 млн после почти 17 лет бездействия. Тысячи монет были добыты во времена активности создателя первой криптовалюты эпохи Сатоши Накамото и оказались связаны с анонимным сообщением, которое в 2020 году опровергало претензии бизнесмена Крейга Райта (Craig Wright) на владение этими BTC.]]></description>
+
+									<category><![CDATA[Сатоши Накамото]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Крейг Райт]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Транзакция]]></category>
+									<category><![CDATA[Закрытый ключ]]></category>
+									<category><![CDATA[Аналитика]]></category>
+									<category><![CDATA[Суд]]></category>
+									<category><![CDATA[Мошенник]]></category>
+				
+				<pubDate>Sat, 02 Jan 2027 04:52:35 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/474/12wfpccv6aivsy1mzc56ufd3b57aoeva/mayner_epokhi_satoshi_nakamoto_peremestil_bitkoiny_na_714_mln_i_okazalsya_svyazan_s_kreygom_raytom.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/474/12wfpccv6aivsy1mzc56ufd3b57aoeva/mayner_epokhi_satoshi_nakamoto_peremestil_bitkoiny_na_714_mln_i_okazalsya_svyazan_s_kreygom_raytom.webp" length="21948" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Доплата за хранение стейблкоинов перестает действовать в США</title>
+				<link>https://bits.media/doplata-za-khranenie-steyblkoinov-perestaet-deystvovat-v-ssha/</link>
+				<guid isPermaLink="false">https://bits.media/doplata-za-khranenie-steyblkoinov-perestaet-deystvovat-v-ssha/</guid>
+				<description><![CDATA[В январе американцы перестанут получать вознаграждение за хранение, использование или удержание стейблкоинов. 18 января окончательно вступает в силу закон GENIUS. С этого дня эмитенты и криптоплощадки должны будут придумывать специальные программы, если хотят продолжать выдавать клиентам любые бонусы за стейблкоины.]]></description>
+
+									<category><![CDATA[Стейблкоин]]></category>
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[USDC]]></category>
+									<category><![CDATA[Регулирование]]></category>
+									<category><![CDATA[Платформа]]></category>
+									<category><![CDATA[Платеж]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Биржа криптовалют]]></category>
+									<category><![CDATA[Coinbase]]></category>
+				
+				<pubDate>Fri, 01 Jan 2027 19:01:58 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/628/jgi17drux8v4l33fdf7nqf3udyzwjd6p/doplata_za_khranenie_steyblkoinov_perestaet_deystvovat_v_ssha.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/628/jgi17drux8v4l33fdf7nqf3udyzwjd6p/doplata_za_khranenie_steyblkoinov_perestaet_deystvovat_v_ssha.webp" length="10034" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Власти США нашли применение конфискованным у Ирана 475 млн USDT</title>
+				<link>https://bits.media/vlasti-ssha-nashli-primenenie-konfiskovannym-u-irana-475-mln-usdt/</link>
+				<guid isPermaLink="false">https://bits.media/vlasti-ssha-nashli-primenenie-konfiskovannym-u-irana-475-mln-usdt/</guid>
+				<description><![CDATA[Накануне Нового года, 31 декабря, Центральное командование США (CENTCOM) объявило, что конфисковало криптовалюту почти на $475 млн, принадлежавшую властям Ирана. Эти средства CENTCOM собирается раздать семьям погибших от терактов в Афганистане и Ираке, а также заслуженным американским военным, прошедшим через кампании на Ближнем Востоке.]]></description>
+
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[Иран]]></category>
+									<category><![CDATA[USDT]]></category>
+									<category><![CDATA[Афганистан]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Суд]]></category>
+									<category><![CDATA[Стейблкоин]]></category>
+									<category><![CDATA[Нью-Йорк]]></category>
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Банк]]></category>
+				
+				<pubDate>Fri, 01 Jan 2027 16:04:52 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/a03/f7c810zw9m60xjr8wltney4xj0juufg4/vlasti_ssha_nashli_primenenie_konfiskovannym_u_irana_475_mln_usdt.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/a03/f7c810zw9m60xjr8wltney4xj0juufg4/vlasti_ssha_nashli_primenenie_konfiskovannym_u_irana_475_mln_usdt.webp" length="52594" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>«ИИ-доминирование, жесткое регулирование, мир во всем мире и биткоин ниже $40 000?» Чего мы все ждем от 2027 года</title>
+				<link>https://bits.media/ii-dominirovanie-zhestkoe-regulirovanie-mir-vo-vsem-mire-i-bitkoin-nizhe-40-000-chego-my-vse-zhdem-o/</link>
+				<guid isPermaLink="false">https://bits.media/ii-dominirovanie-zhestkoe-regulirovanie-mir-vo-vsem-mire-i-bitkoin-nizhe-40-000-chego-my-vse-zhdem-o/</guid>
+				<description><![CDATA[Главное наследие 2026 года: российский закон о госрегулировании крипторынка, обвал биткоина или пугающе быстрое развитие вычислений на базе искусственного интеллекта? Эксперты Bits media делятся с читателями своими впечатлениями от старого года и ожиданиями от нового.]]></description>
+
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Регулирование]]></category>
+									<category><![CDATA[Искусственный интеллект]]></category>
+									<category><![CDATA[Россия]]></category>
+									<category><![CDATA[ФРС]]></category>
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Взлом]]></category>
+				
+				<pubDate>Thu, 31 Dec 2026 19:45:32 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/cb1/9se3apbnu1m6twrjzg44mot8sx2r09y5/ii_dominirovanie_zhestkoe_regulirovanie_mir_vo_vsem_mire_i_bitkoin_nizhe_40_000_chego_my_vse_zhdem_o.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/cb1/9se3apbnu1m6twrjzg44mot8sx2r09y5/ii_dominirovanie_zhestkoe_regulirovanie_mir_vo_vsem_mire_i_bitkoin_nizhe_40_000_chego_my_vse_zhdem_o.webp" length="28376" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Специалист по квантовой криптографии подсчитал затраты на взлом Биткоина</title>
+				<link>https://bits.media/spetsialist-po-kvantovoy-kriptografii-podschital-zatraty-na-vzlom-bitkoina/</link>
+				<guid isPermaLink="false">https://bits.media/spetsialist-po-kvantovoy-kriptografii-podschital-zatraty-na-vzlom-bitkoina/</guid>
+				<description><![CDATA[Блокчейн Биткоина можно взломать квантовыми компьютерами, но понадобятся мощности, которых не существует пока даже близко, заявил старший директор по услугам квантовых вычислений компании Protiviti Константинос Карагианнис (Konstantinos Karagiannis).]]></description>
+
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Криптография]]></category>
+									<category><![CDATA[Взлом]]></category>
+									<category><![CDATA[Квантовые вычисления]]></category>
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Исследование]]></category>
+									<category><![CDATA[Эллиптические кривые]]></category>
+									<category><![CDATA[Университет]]></category>
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[Стандарт]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 23:42:00 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/c5b/bv9wuhbp1sfe2zh7xujbmtcgfcrlgvx1/spetsialist_po_kvantovoy_kriptografii_podschital_zatraty_na_vzlom_bitkoina.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/c5b/bv9wuhbp1sfe2zh7xujbmtcgfcrlgvx1/spetsialist_po_kvantovoy_kriptografii_podschital_zatraty_na_vzlom_bitkoina.webp" length="58774" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Initia сворачивает свой блокчейн и уходит на Эфириум</title>
+				<link>https://bits.media/initia-svorachivaet-svoy-blokcheyn-i-ukhodit-na-efirium/</link>
+				<guid isPermaLink="false">https://bits.media/initia-svorachivaet-svoy-blokcheyn-i-ukhodit-na-efirium/</guid>
+				<description><![CDATA[Команда проекта Initia объявила о ликвидации собственного блокчейна и переходе на блокчейн Эфириума. Переезд обставлен как план возврата пользовательских активов после серии взломов на миллионы долларов.]]></description>
+
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Взлом]]></category>
+									<category><![CDATA[USDC]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Хакеры]]></category>
+									<category><![CDATA[Хакер]]></category>
+									<category><![CDATA[Уязвимость]]></category>
+									<category><![CDATA[Стейблкоин]]></category>
+									<category><![CDATA[Стандарт]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 22:07:29 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/261/iny9605w2wfitxabdbwlghvqp22ovc1v/initia_svorachivaet_svoy_blokcheyn_i_ukhodit_na_efirium.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/261/iny9605w2wfitxabdbwlghvqp22ovc1v/initia_svorachivaet_svoy_blokcheyn_i_ukhodit_na_efirium.webp" length="17320" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Обработка переводов стейблкоинов сетью Solana сократилась вдвое</title>
+				<link>https://bits.media/obrabotka-perevodov-steyblkoinov-setyu-solana-sokratilas-vdvoe/</link>
+				<guid isPermaLink="false">https://bits.media/obrabotka-perevodov-steyblkoinov-setyu-solana-sokratilas-vdvoe/</guid>
+				<description><![CDATA[Блокчейн Solana за уходящий год обработал переводы в стейблкоинах на более чем $6 трлн. Для сравнения, в 2025 году сеть Solana обработала стейблкоин-переводы на $11,7 трлн.]]></description>
+
+									<category><![CDATA[Solana]]></category>
+									<category><![CDATA[Стейблкоин]]></category>
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Фьючерс]]></category>
+									<category><![CDATA[Фонд]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Платформа]]></category>
+									<category><![CDATA[Отчеты]]></category>
+									<category><![CDATA[Децентрализация]]></category>
+									<category><![CDATA[Валидатор]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 21:24:40 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/8ba/5hdpjfz17nigzj4c5icvg5wef7nhos1v/obrabotka_perevodov_steyblkoinov_setyu_solana_sokratilas_vdvoe.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/8ba/5hdpjfz17nigzj4c5icvg5wef7nhos1v/obrabotka_perevodov_steyblkoinov_setyu_solana_sokratilas_vdvoe.webp" length="4702" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Олег Тиньков: Падение биткоина с хаёв доказало мою правоту</title>
+				<link>https://bits.media/oleg-tinkov-padenie-bitkoina-s-khayev-dokazalo-moyu-pravotu/</link>
+				<guid isPermaLink="false">https://bits.media/oleg-tinkov-padenie-bitkoina-s-khayev-dokazalo-moyu-pravotu/</guid>
+				<description><![CDATA[Создатель «Тинькофф Банка» предприниматель Олег Тиньков увидел в происходящем на крипторынке подтверждение правоты его давнего неверия в криптовалюты. Признанный российским властями «иноагентом» 59-летний бизнесмен в интервью признанной «иноагентом» журналистке-ютуберу Ирине Шихман рассказал о своем взгляде на крипторынок и банковское дело.]]></description>
+
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Интервью с блокчейн специалистами]]></category>
+									<category><![CDATA[Фонд]]></category>
+									<category><![CDATA[Статус криптовалют]]></category>
+									<category><![CDATA[Россия]]></category>
+									<category><![CDATA[Риск]]></category>
+									<category><![CDATA[Мобильное приложение]]></category>
+									<category><![CDATA[Инвестиции]]></category>
+									<category><![CDATA[Банк]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 19:59:44 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/c73/p24cco0kau1ceugyir27m9gvcxafl1q4/oleg_tinkov_padenie_bitkoina_s_khayev_dokazalo_moyu_pravotu.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/c73/p24cco0kau1ceugyir27m9gvcxafl1q4/oleg_tinkov_padenie_bitkoina_s_khayev_dokazalo_moyu_pravotu.webp" length="58221" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Банк России пытался объявить операции с рублевым стейблкоином контрабандой — FT</title>
+				<link>https://bits.media/bank-rossii-pytalsya-priznat-vypusk-rublevogo-steyblkoiina-kontrabandoy-ft/</link>
+				<guid isPermaLink="false">https://bits.media/bank-rossii-pytalsya-priznat-vypusk-rublevogo-steyblkoiina-kontrabandoy-ft/</guid>
+				<description><![CDATA[Между Банком России и сетью А7, выпускающей в Кыргызстане рублевый стейблкоин А7А5, был конфликт из-за непрозрачности операций, выяснили журналисты Financial Times.]]></description>
+
+									<category><![CDATA[Россия]]></category>
+									<category><![CDATA[Банк России]]></category>
+									<category><![CDATA[Стейблкоин]]></category>
+									<category><![CDATA[Кыргызстан]]></category>
+									<category><![CDATA[Банк]]></category>
+									<category><![CDATA[ФСБ]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Росфинмониторинг]]></category>
+									<category><![CDATA[Риск]]></category>
+									<category><![CDATA[Платеж]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 16:55:20 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/055/1gto10g29xpptryqfcn53rmr180o7lni/vladimir_putin_podpisal_zakon_o_kontrole_za_kriptovalyutami_v_rossii.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/055/1gto10g29xpptryqfcn53rmr180o7lni/vladimir_putin_podpisal_zakon_o_kontrole_za_kriptovalyutami_v_rossii.webp" length="64080" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Гендиректор Strategy объяснил отсутствие желания покупать новые биткоины</title>
+				<link>https://bits.media/fong-le-obyasnil-pochemu-strategy-ne-speshit-pokupat-btc/</link>
+				<guid isPermaLink="false">https://bits.media/fong-le-obyasnil-pochemu-strategy-ne-speshit-pokupat-btc/</guid>
+				<description><![CDATA[Генеральный директор Strategy Фонг Ле ( Phong Le) заявил, что компании следует сохранить больше денег от продажи привилегированных акций и пока не покупать биткоины. Накануне его заявления нереализованные убытки созданных компанией запасов первой криптовалюты достигли $23,6 млрд на фоне падения BTC ниже $48 000.]]></description>
+
+									<category><![CDATA[Strategy]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Акции]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Интервью с блокчейн специалистами]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 16:29:05 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/358/9909e3481ads4x9act7fgp39tjannq09/gendirektor_strategy_obyasnil_otsutstvie_zhelaniya_pokupat_novye_bitkoiny.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/358/9909e3481ads4x9act7fgp39tjannq09/gendirektor_strategy_obyasnil_otsutstvie_zhelaniya_pokupat_novye_bitkoiny.webp" length="29084" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>На Кузбассе энергетики уничтожили девять тайных майнинговых ферм</title>
+				<link>https://bits.media/na-kuzbasse-energetiki-unichtozhili-devyat-taynykh-mayningovykh-ferm/</link>
+				<guid isPermaLink="false">https://bits.media/na-kuzbasse-energetiki-unichtozhili-devyat-taynykh-mayningovykh-ferm/</guid>
+				<description><![CDATA[В деревне Мозжуха и соседнем селении Улус под городом Кемерово энергетики компании «Россети» обошли вместе с полицией 14 жилых домов и нашли девять микроферм на 238 устройств для майнинга.]]></description>
+
+									<category><![CDATA[Блокчейн в энергетике]]></category>
+									<category><![CDATA[Майнинг-ферма]]></category>
+									<category><![CDATA[Полиция]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[ASIC]]></category>
+									<category><![CDATA[Электроэнергия]]></category>
+									<category><![CDATA[Россия]]></category>
+									<category><![CDATA[Майнинг]]></category>
+									<category><![CDATA[Майнер]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 14:52:56 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/9fe/lpk6eez40yvstuzzkse1j6riakofuccx/na_kuzbasse_energetiki_unichtozhili_devyat_taynykh_mayningovykh_ferm.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/9fe/lpk6eez40yvstuzzkse1j6riakofuccx/na_kuzbasse_energetiki_unichtozhili_devyat_taynykh_mayningovykh_ferm.webp" length="64390" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Хакер украл у Bittensor токены на $39 млн</title>
+				<link>https://bits.media/khaker-ukral-u-bittensor-tokeny-na-39-mln/</link>
+				<guid isPermaLink="false">https://bits.media/khaker-ukral-u-bittensor-tokeny-na-39-mln/</guid>
+				<description><![CDATA[Блокчейн Bittensor подвергся атаке и остановил работу. Неизвестный хакер вывел 229 000 токенов TAO на примерно $39 млн. Команда проекта назвала причиной «необычные переводы». О подозрительных транзакциях первым сообщил Lookonchain.]]></description>
+
+									<category><![CDATA[хакер]]></category>
+									<category><![CDATA[Хакер]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Транзакция]]></category>
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Искусственный интеллект]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Прогнозирование]]></category>
+									<category><![CDATA[Аналитика]]></category>
+									<category><![CDATA[Upbit]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 13:44:11 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/9dc/zw3kjsz1zbt38dsogzskp0r56ht3j9hz/khaker_ukral_u_bittensor_tokeny_na_39_mln.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/9dc/zw3kjsz1zbt38dsogzskp0r56ht3j9hz/khaker_ukral_u_bittensor_tokeny_na_39_mln.webp" length="28254" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Ликвидаторы биржи BitMart заявили о несанкционированном исчезновении криптоактивов с кошельков</title>
+				<link>https://bits.media/likvidatory-birzhi-bitmart-zayavili-o-nesanktsionirovannom-ischeznovenii-kriptoaktivov-s-koshelkov/</link>
+				<guid isPermaLink="false">https://bits.media/likvidatory-birzhi-bitmart-zayavili-o-nesanktsionirovannom-ischeznovenii-kriptoaktivov-s-koshelkov/</guid>
+				<description><![CDATA[Управляющие-ликвидаторы банкротящейся GBM Global Holding, материнской компании криптобиржи BitMart, заявили, что со связанных с площадкой кошельков без их ведома исчез «значительный объем цифровых активов».]]></description>
+
+									<category><![CDATA[Биржа криптовалют]]></category>
+									<category><![CDATA[Суд]]></category>
+									<category><![CDATA[Платформа]]></category>
+									<category><![CDATA[Кошелек для криптовалют]]></category>
+									<category><![CDATA[Закрытый ключ]]></category>
+									<category><![CDATA[Взлом]]></category>
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Безопасность]]></category>
+									<category><![CDATA[MERCADO BITCOIN]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 11:29:52 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/1f6/1b1y742x090httzfhkweovn071wnmwn7/likvidatory_birzhi_bitmart_zayavili_o_vyvode_kriptoaktivov_s_koshelkov.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/1f6/1b1y742x090httzfhkweovn071wnmwn7/likvidatory_birzhi_bitmart_zayavili_o_vyvode_kriptoaktivov_s_koshelkov.webp" length="33814" type="image/png"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Zcash подорожала на 13% после анонса антиквантовой защиты</title>
+				<link>https://bits.media/zcash-podorozhala-na-13-posle-anonsa-kvantovoy-zashchity/</link>
+				<guid isPermaLink="false">https://bits.media/zcash-podorozhala-na-13-posle-anonsa-kvantovoy-zashchity/</guid>
+				<description><![CDATA[Токен сети приватной криптовалюты Zcash, ZEC, за последние сутки вырос более чем на 13&#37;, до $932. Поводом стал анонс системы Hinoki, которая призвана защищать анонимные переводы от взлома будущими квантовыми компьютерами.]]></description>
+
+									<category><![CDATA[Zcash]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Взлом]]></category>
+									<category><![CDATA[Эллиптические кривые]]></category>
+									<category><![CDATA[Транзакция]]></category>
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[Обновление]]></category>
+									<category><![CDATA[Криптография]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Искусственный интеллект]]></category>
+				
+				<pubDate>Wed, 30 Dec 2026 09:05:02 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/fe5/gm6drkmubku2laku2kr4ed9etfnkn8o0/razrabotchiki_zcash_anonsirovali_novyy_koshelek_spustya_sutki_posle_raskola_v_electric_coin_company.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/fe5/gm6drkmubku2laku2kr4ed9etfnkn8o0/razrabotchiki_zcash_anonsirovali_novyy_koshelek_spustya_sutki_posle_raskola_v_electric_coin_company.webp" length="35682" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Биткоины Сатоши Накамото удастся разблокировать — Джон Д'Агостино</title>
+				<link>https://bits.media/bitkoiny-satoshi-nakamoto-udastsya-razblokirovat-dzhon-d-agostino/</link>
+				<guid isPermaLink="false">https://bits.media/bitkoiny-satoshi-nakamoto-udastsya-razblokirovat-dzhon-d-agostino/</guid>
+				<description><![CDATA[Исполнительный директор криптобиржи Coinbase Джон Д&#39;Агостино (John D&#39;Agostino) выступил против заморозки биткоинов, принадлежащих анонимному создателю биткоина Сатоши Накамото. Хотя, согласен топ-менеджер крупнейшей американской криптоплощадки, эти монеты представляют собой «экзистенциальную угрозу».]]></description>
+
+									<category><![CDATA[Сатоши Накамото]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Биржа криптовалют]]></category>
+									<category><![CDATA[Coinbase]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Квантовые вычисления]]></category>
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Криптография]]></category>
+									<category><![CDATA[Искусственный интеллект]]></category>
+									<category><![CDATA[Взлом]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 23:55:46 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/b1c/rvkzz8ylvl9t5kruhk0c1w3ina9cda2w/bitkoiny_satoshi_nakamoto_udastsya_razblokirovat_dzhon_d_agostino.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/b1c/rvkzz8ylvl9t5kruhk0c1w3ina9cda2w/bitkoiny_satoshi_nakamoto_udastsya_razblokirovat_dzhon_d_agostino.webp" length="52268" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Биткоин впервые преодолел планку в 1 млн ежедневных транзакций</title>
+				<link>https://bits.media/bitkoin-vpervye-preodolel-planku-v-1-mln-ezhednevnykh-tranzaktsiy/</link>
+				<guid isPermaLink="false">https://bits.media/bitkoin-vpervye-preodolel-planku-v-1-mln-ezhednevnykh-tranzaktsiy/</guid>
+				<description><![CDATA[Впервые за сутки, 28 декабря, сеть Биткоина подтвердила более 1 млн транзакций. Большинство транзакций в тот день была связана с Runes — токенами, выпущенными в рамках сети первой криптовалюты, показывают данные Coin Metrics.]]></description>
+
+									<category><![CDATA[Транзакция]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Сложность майнинга]]></category>
+									<category><![CDATA[Рекорд]]></category>
+									<category><![CDATA[Майнинг]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Комиссия]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 23:40:04 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/90a/lqiajk91sksqttvql82uz5zy0ggyudr7/bitkoin_vpervye_preodolel_planku_v_1_mln_ezhednevnykh_tranzaktsiy.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/90a/lqiajk91sksqttvql82uz5zy0ggyudr7/bitkoin_vpervye_preodolel_planku_v_1_mln_ezhednevnykh_tranzaktsiy.webp" length="20856" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Казахстанский госкрипторезерв впервые пополнили за счет майнинга</title>
+				<link>https://bits.media/kazakhstanskiy-goskriptorezerv-vpervye-popolnili-za-schet-mayninga/</link>
+				<guid isPermaLink="false">https://bits.media/kazakhstanskiy-goskriptorezerv-vpervye-popolnili-za-schet-mayninga/</guid>
+				<description><![CDATA[Казахстанский проект, по условиям которого доля от добытой майнерами криптовалюты поступает государству, начал приносить биткоины в госкрипторезерв, заявил министр искусственного интеллекта и цифрового развития республики Жаслан Мадиев.]]></description>
+
+									<category><![CDATA[Майнинг]]></category>
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Искусственный интеллект]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Электроэнергия]]></category>
+									<category><![CDATA[Казахстан]]></category>
+									<category><![CDATA[Фонд]]></category>
+									<category><![CDATA[Лицензия]]></category>
+									<category><![CDATA[Банк]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 22:43:07 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/3e9/7itvnvdoaw726axe0u2t23iiiirmb6qk/kazakhstanskiy_goskriptorezerv_vpervye_popolnili_za_schet_mayninga.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/3e9/7itvnvdoaw726axe0u2t23iiiirmb6qk/kazakhstanskiy_goskriptorezerv_vpervye_popolnili_za_schet_mayninga.webp" length="35834" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Starknet уходит с Эфириума на свой блокчейн — объясняя защитой от ИИ и квантовых компьютеров</title>
+				<link>https://bits.media/starknet-ukhodit-s-efiriuma-na-svoy-blokcheyn-obyasnyaya-zashchitoy-ot-ii-i-kvantovykh-kompyuterov/</link>
+				<guid isPermaLink="false">https://bits.media/starknet-ukhodit-s-efiriuma-na-svoy-blokcheyn-obyasnyaya-zashchitoy-ot-ii-i-kvantovykh-kompyuterov/</guid>
+				<description><![CDATA[Разработчики Starknet, сети второго уровня на Эфириуме, анонсировали отказ от использования блокчейна второй по капитализации криптовалюты. Команда проекта собирается запустить собственный блокчейн первого уровня, Starknet L1, обещая защиту от взлома искусственным интеллектом и квантовых вычислений.]]></description>
+
+									<category><![CDATA[Блокчейн]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Искусственный интеллект]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Квантовые вычисления]]></category>
+									<category><![CDATA[Капитализация]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[Транзакция]]></category>
+									<category><![CDATA[Риск]]></category>
+									<category><![CDATA[Обновление]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 19:39:35 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/fa2/je65m4s8htj11xetx6hyw77fyt4yo0r1/starknet_ukhodit_s_efiriuma_na_svoy_blokcheyn_obyasnyaya_zashchitoy_ot_ii_i_kvantovykh_kompyuterov.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/fa2/je65m4s8htj11xetx6hyw77fyt4yo0r1/starknet_ukhodit_s_efiriuma_na_svoy_blokcheyn_obyasnyaya_zashchitoy_ot_ii_i_kvantovykh_kompyuterov.webp" length="30271" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Распространявшийся через ChatGPT скрытный майнер теперь охотится за данными Claude Code</title>
+				<link>https://bits.media/rasprostranyavshiysya-cherez-chatgpt-skrytnyy-mayner-teper-okhotitsya-za-dannymi-cherez-claude/</link>
+				<guid isPermaLink="false">https://bits.media/rasprostranyavshiysya-cherez-chatgpt-skrytnyy-mayner-teper-okhotitsya-za-dannymi-cherez-claude/</guid>
+				<description><![CDATA[Распространявшаяся через чат-бот ChatGPT вредоносная программа теперь охотится за учетными данными Claude Code и Cursor, сообщили специалисты по кибербезопасности подразделения американской компании Palo Alto Networks.]]></description>
+
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Блокчейн разработки]]></category>
+									<category><![CDATA[Япония]]></category>
+									<category><![CDATA[Хакеры]]></category>
+									<category><![CDATA[Хакер]]></category>
+									<category><![CDATA[Смартфон]]></category>
+									<category><![CDATA[Сингапур]]></category>
+									<category><![CDATA[Отчеты]]></category>
+									<category><![CDATA[Майнинг]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 18:15:57 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/a3d/7kkdrvzqwq7mjmrn1p57vlm9u5ozjyac/okhotivsheesya_na_maynerov_cherez_chatgpt_vredonosnoe_po_teper_okhotitsya_za_dannymi_cherez_claude.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/a3d/7kkdrvzqwq7mjmrn1p57vlm9u5ozjyac/okhotivsheesya_na_maynerov_cherez_chatgpt_vredonosnoe_po_teper_okhotitsya_za_dannymi_cherez_claude.webp" length="52510" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Россиянка продала дом ради криптоинвестиций и потеряла 50 млн рублей</title>
+				<link>https://bits.media/rossiyanka-prodala-dom-radi-kriptoinvestitsiy-i-poteryala-50-mln-rubley/</link>
+				<guid isPermaLink="false">https://bits.media/rossiyanka-prodala-dom-radi-kriptoinvestitsiy-i-poteryala-50-mln-rubley/</guid>
+				<description><![CDATA[Жительница села Михайловка Волгоградской области решила заработать с помощью криптовалют и зарегистрировалась на инвестиционной платформе. Россиянка вложила в общей сложности около 50 млн рублей, но теперь не может забрать свои деньги назад.]]></description>
+
+									<category><![CDATA[Платформа]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Полиция]]></category>
+									<category><![CDATA[Платеж]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 17:24:51 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/ac8/xdf0ld831d1zmwur5lc3fuctnqm0gvnv/rossiyanka_prodala_dom_radi_kriptoinvestitsiy_i_poteryala_50_mln_rubley.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/ac8/xdf0ld831d1zmwur5lc3fuctnqm0gvnv/rossiyanka_prodala_dom_radi_kriptoinvestitsiy_i_poteryala_50_mln_rubley.webp" length="95762" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Сбербанк выпустил рублевый стейблкоин-ЦФА на Эфириуме</title>
+				<link>https://bits.media/sberbank-vypustil-rublevyy-steyblkoin-tsfa-na-efiriume/</link>
+				<guid isPermaLink="false">https://bits.media/sberbank-vypustil-rublevyy-steyblkoin-tsfa-na-efiriume/</guid>
+				<description><![CDATA[Независимый эксперт по налогообложению цифровых активов Кирилл Соппа в своем телеграм-канале рассказал о новой схеме покупки криптовалюты через рублевый стейблкоин Сбербанка RUBS.]]></description>
+
+									<category><![CDATA[Стейблкоин]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Сбербанк]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Налогообложение]]></category>
+									<category><![CDATA[Токен]]></category>
+									<category><![CDATA[ЦФА]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Смарт-контракт]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 13:08:48 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/9ce/211ms2tg3lk21c0q4m47ndxntufkdp58/sber_bez_regulirovaniya_kriptovalyut_v_rossii_pobedit_kibermoshennikov_ne_poluchitsya.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/9ce/211ms2tg3lk21c0q4m47ndxntufkdp58/sber_bez_regulirovaniya_kriptovalyut_v_rossii_pobedit_kibermoshennikov_ne_poluchitsya.webp" length="64996" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Криптобиржи стали реже принудительно закрывать сделки с криптовалютой</title>
+				<link>https://bits.media/kriptobirzhi-stali-rezhe-prinuditelno-zakryvat-sdelki-s-kriptovalyutoy/</link>
+				<guid isPermaLink="false">https://bits.media/kriptobirzhi-stali-rezhe-prinuditelno-zakryvat-sdelki-s-kriptovalyutoy/</guid>
+				<description><![CDATA[На крипторынке начала спадать напряженность, которая длилась более месяца, показывают данные сервиса LiqSonar. За последние сутки на трех крупных биржах, Binance, Bybit и OKX, принудительно ликвидировано позиций только на $154 млн, из них 52&#37; лонги — позиции игроков, ставивших на рост актива.]]></description>
+
+									<category><![CDATA[Биржа криптовалют]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[OKX]]></category>
+									<category><![CDATA[Bybit]]></category>
+									<category><![CDATA[Binance]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Аналитика]]></category>
+									<category><![CDATA[ФРС]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 12:35:23 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/041/3vf5o2njhhtt2tipvzvdybulssoecm24/odinochnyy_mayner_dobyl_blok_bitkoina_shans_na_uspekh_byl_odin_k_100_000.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/041/3vf5o2njhhtt2tipvzvdybulssoecm24/odinochnyy_mayner_dobyl_blok_bitkoina_shans_na_uspekh_byl_odin_k_100_000.webp" length="58749" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Сальвадор сворачивает программу гражданства за биткоины</title>
+				<link>https://bits.media/salvador-svorachivaet-programmu-grazhdanstva-za-bitkoiny/</link>
+				<guid isPermaLink="false">https://bits.media/salvador-svorachivaet-programmu-grazhdanstva-za-bitkoiny/</guid>
+				<description><![CDATA[Власти Сальвадора планируют до начала нового года прекратить действие программы Freedom Visa, которая позволяет получить гражданство этой страны за $1 млн в биткоинах или долларовых стейблкоинах USDT. Как следует из доклада Европейской комиссии, Freedom Visa не вызвала заметного интереса у инвесторов.]]></description>
+
+									<category><![CDATA[Сальвадор]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Комиссия]]></category>
+									<category><![CDATA[Visa]]></category>
+									<category><![CDATA[USDT]]></category>
+									<category><![CDATA[Фонд]]></category>
+									<category><![CDATA[Финансирование]]></category>
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[налоги]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 09:45:01 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/bbb/8wurf8999wmuiigfgz5hd8ljf6jcqtnc/salvador_bolshe_goda_ne_ispolzuet_gosudarstvennye_dengi_dlya_popolneniya_kriptorezerva_mvf.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/bbb/8wurf8999wmuiigfgz5hd8ljf6jcqtnc/salvador_bolshe_goda_ne_ispolzuet_gosudarstvennye_dengi_dlya_popolneniya_kriptorezerva_mvf.webp" length="39948" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Азербайджан запрещает криптокомпаниям работать без лицензии и отчетности</title>
+				<link>https://bits.media/azerbaydzhan-zapreshchaet-kriptokompaniyam-rabotat-bez-litsenzii-i-otchetnosti/</link>
+				<guid isPermaLink="false">https://bits.media/azerbaydzhan-zapreshchaet-kriptokompaniyam-rabotat-bez-litsenzii-i-otchetnosti/</guid>
+				<description><![CDATA[Парламент Азербайджана принял законопроект, устанавливающий лицензионную систему для компаний, оказывающих услуги с цифровыми активами.]]></description>
+
+									<category><![CDATA[Лицензия]]></category>
+									<category><![CDATA[Азербайджан]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Финансирование]]></category>
+									<category><![CDATA[Риск]]></category>
+									<category><![CDATA[Регулирование]]></category>
+									<category><![CDATA[Отмывание денег]]></category>
+									<category><![CDATA[Бизнес]]></category>
+									<category><![CDATA[Банк]]></category>
+				
+				<pubDate>Tue, 29 Dec 2026 08:59:10 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/319/jpxnk04hbm0mkcx6hf2lm0oiz44ersxr/azerbaydzhan_zapretil_platezhi_kriptovalyutami.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/319/jpxnk04hbm0mkcx6hf2lm0oiz44ersxr/azerbaydzhan_zapretil_platezhi_kriptovalyutami.webp" length="10736" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Bitmine продолжила покупать эфир</title>
+				<link>https://bits.media/bitmine-prodolzhila-pokupat-efir/</link>
+				<guid isPermaLink="false">https://bits.media/bitmine-prodolzhila-pokupat-efir/</guid>
+				<description><![CDATA[Компания Bitmine Immersion Technologies, самый крупный держатель эфира из торгующихся на фондовой бирже, продолжила покупать вторую по капитализации криптовалюту. Однако за последнюю неделю Bitmine приобрела всего 1106 ETH ($1,7 млн) — почти в шесть раз меньше, чем неделей ранее (6548 ETH).]]></description>
+
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Капитализация]]></category>
+									<category><![CDATA[Стейкинг]]></category>
+									<category><![CDATA[Том Ли]]></category>
+									<category><![CDATA[Инфляция]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Акции]]></category>
+									<category><![CDATA[Ripple]]></category>
+									<category><![CDATA[ADA]]></category>
+				
+				<pubDate>Mon, 28 Dec 2026 23:58:26 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/500/4r66dq3b3pbr3rprciuqnhdqz4kcq2yw/bitmine_prodolzhila_pokupat_efir_nesmotrya_na_dostizhenie_zayavlennoy_tseli_v_5_vsego_predlozheniya_.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/500/4r66dq3b3pbr3rprciuqnhdqz4kcq2yw/bitmine_prodolzhila_pokupat_efir_nesmotrya_na_dostizhenie_zayavlennoy_tseli_v_5_vsego_predlozheniya_.webp" length="11206" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>На GitHub распространяют поддельные инструменты для ИИ-агентов Bitget Wallet</title>
+				<link>https://bits.media/na-github-rasprostranyayut-poddelnye-ii-instrumenty-dlya-bitget-wallet/</link>
+				<guid isPermaLink="false">https://bits.media/na-github-rasprostranyayut-poddelnye-ii-instrumenty-dlya-bitget-wallet/</guid>
+				<description><![CDATA[Неизвестные выложили на Github код пяти пакетов на языке Python, выдающих себя за инструменты с открытым исходным кодом для ИИ-агента Bitget Wallet. Программы предназначены для кражи приватных ключей и перенаправления переводов на кошельки злоумышленников.]]></description>
+
+									<category><![CDATA[Bitget]]></category>
+									<category><![CDATA[Взлом]]></category>
+									<category><![CDATA[Санкции]]></category>
+									<category><![CDATA[Мобильное приложение]]></category>
+									<category><![CDATA[Кошелек для криптовалют]]></category>
+									<category><![CDATA[Закрытый ключ]]></category>
+									<category><![CDATA[Беларусь]]></category>
+				
+				<pubDate>Mon, 28 Dec 2026 23:12:41 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/f7e/0ca8j5xg12sp3th03wnk7rnjt7h7rr7n/na_github_rasprostranyayut_poddelnye_ii_instrumenty_bitget_wallet.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/f7e/0ca8j5xg12sp3th03wnk7rnjt7h7rr7n/na_github_rasprostranyayut_poddelnye_ii_instrumenty_bitget_wallet.webp" length="13759" type="image/jpeg"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Стала известна дата вступления в силу уголовного наказания за майнинг</title>
+				<link>https://bits.media/stala-izvestna-data-vstupleniya-v-silu-ugolovnogo-nakazaniya-za-mayning/</link>
+				<guid isPermaLink="false">https://bits.media/stala-izvestna-data-vstupleniya-v-silu-ugolovnogo-nakazaniya-za-mayning/</guid>
+				<description><![CDATA[Российский президент Владимир Путин подписал закон об уголовной ответственности за майнинг криптовалют без разрешения государства. Максимальное наказание, согласно тексту документа, — штраф 2,5 млн рублей или пять лет колонии.]]></description>
+
+									<category><![CDATA[Майнинг]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Владимир Путин]]></category>
+									<category><![CDATA[Россия]]></category>
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Госдума]]></category>
+				
+				<pubDate>Mon, 28 Dec 2026 21:16:41 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/dd8/pfdpymr9vz2i1cdjyoy05e8955zrmo84/stala_izvestna_data_vstupleniya_v_silu_ugolovnogo_nakazaniya_za_mayning.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/dd8/pfdpymr9vz2i1cdjyoy05e8955zrmo84/stala_izvestna_data_vstupleniya_v_silu_ugolovnogo_nakazaniya_za_mayning.webp" length="33190" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Майнер попытался спрятать ферму в собственном магазине</title>
+				<link>https://bits.media/mayner-popytalsya-spryatat-fermu-v-sobstvennom-magazine/</link>
+				<guid isPermaLink="false">https://bits.media/mayner-popytalsya-spryatat-fermu-v-sobstvennom-magazine/</guid>
+				<description><![CDATA[В селе Сылва Пермского муниципального округа Пермского края местный житель оборудовал майнинговую ферму. Мужчина-предприниматель добывал криптовалюту, спрятав оборудование в принадлежащем ему помещении.]]></description>
+
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Майнинг-ферма]]></category>
+									<category><![CDATA[Электроэнергия]]></category>
+									<category><![CDATA[Полиция]]></category>
+									<category><![CDATA[Майнинг]]></category>
+									<category><![CDATA[Блокчейн в энергетике]]></category>
+				
+				<pubDate>Mon, 28 Dec 2026 20:02:30 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/abd/31rpdmceuqriqmp4cz6ngsn82a63lqq3/mayner_popytalsya_spryatat_fermu_v_sobstvennom_magazine.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/abd/31rpdmceuqriqmp4cz6ngsn82a63lqq3/mayner_popytalsya_spryatat_fermu_v_sobstvennom_magazine.webp" length="41296" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Strategy прекратила покупки биткоинов</title>
+				<link>https://bits.media/strategy-prekratila-pokupki-bitkoinov/</link>
+				<guid isPermaLink="false">https://bits.media/strategy-prekratila-pokupki-bitkoinov/</guid>
+				<description><![CDATA[Компания Strategy перестала покупать биткоины — на прошлой неделе крупнейший публичный держатель первой криптовалюты не приобрел ни одной цифровой монеты. Напротив, торгующаяся на фондовом рынке компания потратила $242 млн на выкуп собственных акций.]]></description>
+
+									<category><![CDATA[Strategy]]></category>
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Акции]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Фондовый рынок]]></category>
+									<category><![CDATA[Ценные бумаги]]></category>
+									<category><![CDATA[США]]></category>
+									<category><![CDATA[Комиссия]]></category>
+				
+				<pubDate>Mon, 28 Dec 2026 17:33:14 +0300</pubDate>
+													<media:content url="https://bits.media/upload/iblock/0eb/35gxf6766yvm33jptzwm8cxlzv5eytt7/strategy_prekratila_pokupki_bitkoinov.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/iblock/0eb/35gxf6766yvm33jptzwm8cxlzv5eytt7/strategy_prekratila_pokupki_bitkoinov.webp" length="34442" type="image/webp"/>
+				
+				
+			</item>
+		
+<item>
+				<title>Крупные биткоин-инвесторы избавляются от активов — многие с убытками</title>
+				<link>https://bits.media/krupnye-bitkoin-investory-izbavlyayutsya-ot-monet-mnogie-s-ubytkami/</link>
+				<guid isPermaLink="false">https://bits.media/krupnye-bitkoin-investory-izbavlyayutsya-ot-monet-mnogie-s-ubytkami/</guid>
+				<description><![CDATA[Крупные держатели биткоинов продолжают избавляться от первой криптовалюты, в том числе с многомиллионными убытками — транзакции фиксируют аналитики Lookonchain.]]></description>
+
+									<category><![CDATA[Биткоин]]></category>
+									<category><![CDATA[Аналитика]]></category>
+									<category><![CDATA[Транзакция]]></category>
+									<category><![CDATA[Криптовалюта]]></category>
+									<category><![CDATA[Эфириум]]></category>
+									<category><![CDATA[Стейкинг]]></category>
+									<category><![CDATA[Майнер]]></category>
+									<category><![CDATA[Кошелек для криптовалют]]></category>
+									<category><![CDATA[Кит]]></category>
+									<category><![CDATA[OKX]]></category>
+				
+				<pubDate>Mon, 28 Dec 2026 14:35:35 +0300</pubDate>
+													<media:content url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/4bf/lkk98758uq8t80xnw8vdwup9r5dm2zms/investory_vyveli_3_74_mlrd_iz_kriptofondov_za_mesyats.webp" medium="image"/>
+					<enclosure url="https://bits.media/upload/dev2fun.imagecompress/webp/iblock/4bf/lkk98758uq8t80xnw8vdwup9r5dm2zms/investory_vyveli_3_74_mlrd_iz_kriptofondov_za_mesyats.webp" length="38494" type="image/jpeg"/>
+				
+				
+			</item>
+			</channel>
+</rss>
